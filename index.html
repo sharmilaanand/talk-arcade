@@ -165,6 +165,7 @@ main{max-width:1100px;margin:0 auto;padding:18px max(4vw,14px) 40px}
 .hold{position:relative;overflow:hidden}
 .hold i{position:absolute;left:0;bottom:0;height:5px;background:var(--sun);width:0}
 .note{font-size:14px;color:var(--soft)}
+.stage g[filter],.stk.no g[filter],.choices g[filter],.pc g[filter]{filter:none}.war{will-change:transform}.pk,.pinpad button{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}.pk.hit{background:var(--blue);color:#fff;transform:scale(.94)}body.mopen .stage *,body.mopen .war *,body.mopen .snow{animation-play-state:paused!important}
 .modal{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:16px;z-index:9}
 .modal>div{background:var(--card);border-radius:20px;padding:20px;max-width:420px;display:grid;gap:12px}
 header{position:relative;overflow:hidden}
@@ -1414,8 +1415,8 @@ function finish(){
 
 
 /* ---------- parent corner ---------- */
-function modal(html){$('modalBox').innerHTML=html;$('modal').hidden=false}
-function closeModal(){$('modal').hidden=true}
+function modal(html){$('modalBox').innerHTML=html;$('modal').hidden=false;document.body.classList.add('mopen')}
+function closeModal(){$('modal').hidden=true;document.body.classList.remove('mopen')}
 $('modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
 /* ---------- parent PIN ---------- */
 async function pinHash(x){const t='speechmantra:'+x;try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,'0')).join('')}catch(e){let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))|0;return 'h'+h}}
@@ -1424,14 +1425,14 @@ async function setPin(pin){const h=await pinHash(pin);localStorage.setItem('sm_p
 function pinPad(title,sub,onPin,extra){let v='';
  modal('<h2>'+title+'</h2><p class="note" style="margin:0" id="pinSub">'+sub+'</p><div class="pindots" id="pinDots">'+'<i></i>'.repeat(4)+'</div><div class="pinpad">'+[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<span></span>':'<button class="pk" data-k="'+k+'" aria-label="'+(k==='⌫'?'Delete':k)+'">'+k+'</button>').join('')+'</div><div class="small" style="justify-content:center">'+(extra||'')+'<button class="link" id="pinX">Cancel</button></div>');
  const dots=()=>$('pinDots').querySelectorAll('i').forEach((d,i)=>d.classList.toggle('on',i<v.length));
- $('modalBox').querySelectorAll('.pk').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==='⌫')v=v.slice(0,-1);else if(v.length<4)v+=k;dots();if(v.length===4){const got=v;setTimeout(()=>{v='';dots();onPin(got)},180)}});
+ $('modalBox').querySelectorAll('.pk').forEach(b=>b.onpointerdown=e=>{e.preventDefault();b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),140);const k=b.dataset.k;if(k==='⌫')v=v.slice(0,-1);else if(v.length<4)v+=k;dots();if(v.length===4){const got=v;setTimeout(()=>{v='';dots();onPin(got)},120)}});
  $('pinX').onclick=closeModal}
 function pinShake(msg){const d=$('pinDots');if(d){d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake')}const s2=$('pinSub');if(s2)s2.textContent=msg}
 function newPin(then){pinPad('Create a parent PIN','Pick 4 numbers that only grown-ups know.',p1=>{pinPad('Type it again','Type the same 4 numbers to check.',async p2=>{if(p2!==p1){newPin(then);pinShake('Those didn’t match. Let’s try again.');return}await setPin(p1);closeModal();then&&then()})})}
 function forgotPin(){const a=6+Math.floor(Math.random()*4),b=6+Math.floor(Math.random()*4);
  modal('<h2>Forgot the PIN?</h2><p>Grown-up check: what is '+a+' × '+b+'?</p><label class="set">Answer<input type="text" inputmode="numeric" id="fpA" autocomplete="off"></label><div class="small"><button class="go" id="fpOk">Check</button><button class="link" id="fpX">Cancel</button></div><p class="note" id="fpM"></p>');
  $('fpX').onclick=closeModal;$('fpOk').onclick=()=>{if(+$('fpA').value.trim()===a*b){localStorage.removeItem('sm_pinH');newPin(parent)}else $('fpM').textContent='Not quite. Try again.'}}
-function parentGate(){hush();
+function parentGate(){hush();try{stopMic()}catch(e){}
  if(!getPin()){newPin(parent);return}
  pinPad('Parent corner','Grown-ups only. Type your 4-number PIN.',async pin=>{if(await pinHash(pin)===getPin()){closeModal();parent()}else pinShake('That PIN isn’t right. Try again.')},'<button class="link" id="pinF">Forgot PIN?</button>');
  $('pinF').onclick=forgotPin}
