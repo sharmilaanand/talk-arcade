@@ -313,7 +313,7 @@ main,header{position:relative;z-index:1}
 .stage.treeSt .prop{top:6%;bottom:16%;left:28%;right:28%}
 .treewrap{position:relative;width:100%;height:100%;display:grid;place-items:center}
 .xtree{width:100%;height:100%}
-.xtree .dg{opacity:0;transition:opacity .5s}
+.xtree .dg{opacity:0;transition:opacity .5s}.xtree .dkDuck{transition:transform .9s cubic-bezier(.4,0,.3,1);transform-box:view-box;transform-origin:210px 190px}.xtree .dkDuck.swim{animation:dkBob .5s ease-in-out infinite alternate}.xtree .dkHead{transform-box:view-box;transform-origin:232px 160px}.xtree .dkHead.peck{animation:dkPeck .38s ease-in-out}.xtree .dkDuck.yum .dkHead{animation:dkYum .5s ease-in-out}@keyframes dkPeck{40%{transform:rotate(38deg) translate(6px,6px)}100%{transform:none}}@keyframes dkYum{50%{transform:rotate(-12deg)}}@keyframes dkBob{to{translate:0 3px}}.xtree .dg>.gone{opacity:0!important;transform:scale(.2);transform-box:fill-box;transform-origin:center;transition:opacity .25s,transform .25s}.xtree .dg.eaten>*:not(.keep){opacity:0}
 .xtree .dg.on{opacity:1}
 .xtree .dg.seq>*{opacity:0}
 .xtree .dg.seq>.pin{opacity:1;transform-box:fill-box;transform-origin:center;animation:pinPop .55s cubic-bezier(.2,1.6,.4,1)}
@@ -958,10 +958,10 @@ function duckSVG(n,ghost){const happy=n>=DUCKSTEPS.length-1;
  return '<svg class="xtree xmap" viewBox="0 0 400 300" aria-hidden="true"><defs><radialGradient id="dkBody" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fff7b0"/><stop offset=".6" stop-color="#ffd23f"/><stop offset="1" stop-color="#e0a000"/></radialGradient><radialGradient id="dkPond" cx="50%" cy="35%" r="70%"><stop offset="0" stop-color="#bfe6ff"/><stop offset=".7" stop-color="#5fb0ee"/><stop offset="1" stop-color="#3a8fd6"/></radialGradient></defs>'+
   '<ellipse cx="200" cy="236" rx="196" ry="62" fill="#7ed07a"/><ellipse cx="200" cy="238" rx="178" ry="52" fill="url(#dkPond)"/><path d="M60 236q20-6 40 0M250 256q20-6 40 0M140 270q16-5 32 0" stroke="#e8f6ff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>'+
   '<g stroke="#3e9b2f" stroke-width="5" stroke-linecap="round"><path d="M28 220q-4-40 4-70M40 222q2-34 14-56M362 220q4-40-6-66M374 224q-2-30-12-50"/></g><g fill="#8a5a2b"><ellipse cx="32" cy="150" rx="5" ry="14"/><ellipse cx="356" cy="154" rx="5" ry="14"/></g>'+
-  '<g filter="url(#f3d)"><ellipse cx="200" cy="232" rx="66" ry="12" fill="#3a8fd6" opacity=".5"/><path d="M128 206q0-44 56-44h20q30-34 58-6q8 16-10 28q34 8 28 34q-8 28-78 28q-74 0-74-40z" fill="url(#dkBody)"/><circle cx="238" cy="128" r="34" fill="url(#dkBody)"/><path d="M266 128q26-2 30 9q-12 10-30 5z" fill="#ff8c1a"/><path d="M266 137q16 2 28-1" stroke="#c96200" stroke-width="2"/>'+
+  '<g filter="url(#f3d)"><g class="dkDuck"><ellipse cx="200" cy="232" rx="66" ry="12" fill="#3a8fd6" opacity=".5"/><path d="M128 206q0-44 56-44h20q30-34 58-6q8 16-10 28q34 8 28 34q-8 28-78 28q-74 0-74-40z" fill="url(#dkBody)"/><g class="dkHead"><circle cx="238" cy="128" r="34" fill="url(#dkBody)"/><path d="M266 128q26-2 30 9q-12 10-30 5z" fill="#ff8c1a"/><path d="M266 137q16 2 28-1" stroke="#c96200" stroke-width="2"/>'+
   (happy?'<path d="M236 118q6-7 12 0" stroke="#1d1d35" stroke-width="3.5" fill="none" stroke-linecap="round"/>':'<circle cx="244" cy="119" r="6" fill="#1d1d35"/><circle cx="246" cy="117" r="2" fill="#fff"/>')+
-  '<ellipse cx="228" cy="136" rx="7" ry="4" fill="#ff9a8a" opacity=".55"/><path d="M160 196q24 22 60 4" stroke="#e0a000" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M132 186q-14-12-8-26q12 8 16 20z" fill="#ffd23f"/></g>'+
-  DUCKSTEPS.map((d,i)=>'<g class="dg'+(i<n?' on':'')+'" data-d="'+d.id+'">'+DUCKSVG[d.id]+'</g>').join('')+'</svg>'}
+  '<ellipse cx="228" cy="136" rx="7" ry="4" fill="#ff9a8a" opacity=".55"/></g><path d="M160 196q24 22 60 4" stroke="#e0a000" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M132 186q-14-12-8-26q12 8 16 20z" fill="#ffd23f"/></g></g>'+
+  DUCKSTEPS.map((d,i)=>'<g class="dg'+(i<n?' on'+(d.id!=='babies'?' eaten':''):'')+'" data-d="'+d.id+'">'+DUCKSVG[d.id]+'</g>').join('')+'</svg>'}
 const BUILDS={
  duck:{steps:DUCKSTEPS,svg:duckSVG,icon:id=>'<svg viewBox="'+DUCKVB[id]+'"><defs><radialGradient id="dkBody" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fff7b0"/><stop offset=".6" stop-color="#ffd23f"/><stop offset="1" stop-color="#e0a000"/></radialGradient></defs>'+DUCKSVG[id]+'</svg>',bg:()=>SCN.park,done:[['Yay! The duck is full and happy!','Quack quack! Thank you!'],'Look, the ducklings came to eat too!']},
  map:{steps:MAPSTEPS,svg:mapSVG,icon:id=>svg(id),bg:()=>SCN.world,done:[['Wow! We built a world map!','Look at all the places we visited!'],'You are a real explorer!']},
@@ -1360,7 +1360,7 @@ function answer(t,manual){
  $('choices').hidden=true;$('helpBtn').hidden=true;$('hearBtn').hidden=true;$('altRow').hidden=true;if($('typeForm'))$('typeForm').hidden=true;
  (async()=>{
   if(nope){kidEl(A).classList.add('nope');heardMsg('<b>You</b> “'+esc(t)+'” <span class="no">?</span>')}
-  if(addDeco){talking=true;dropInput();setMicUI();await decorate(c.step);stars(sc.stars);talking=false;quietUntil=Date.now()+500;setMicUI()}
+  if(addDeco){talking=true;dropInput();setMicUI();await decorate(c.step);if(c.b==='duck')await duckEat(DUCKSTEPS[c.step].id);stars(sc.stars);talking=false;quietUntil=Date.now()+500;setMicUI()}
   if(!nope&&(ok||!model)&&ST.sfx!==false){cheer();talking=true;dropInput();setMicUI();await new Promise(r=>setTimeout(r,1200));talking=false;quietUntil=Date.now()+500}
   await kid(first[0],first[1]);
   kidEl(A)&&kidEl(A).classList.remove('nope');
@@ -1376,6 +1376,18 @@ function answer(t,manual){
   if(SES.tok===tok){if(modelCard&&ok&&c.kind!=='tree'&&(SES.rep||0)+1<ST.reps){SES.rep=(SES.rep||0)+1;card()}else next()}
  })();
 }
+
+function nom(i){if(ST.sfx===false)return;const c=fxCtx();if(!c)return;const t=c.currentTime+.01,o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.setValueAtTime(520+i*60,t);o.frequency.exponentialRampToValueAtTime(260,t+.12);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.2)}
+function duckEat(id){const g=document.querySelector('.xtree .dg[data-d="'+id+'"]'),dk=document.querySelector('.xtree .dkDuck'),hd=document.querySelector('.xtree .dkHead');
+ if(!g||!dk||id==='babies')return Promise.resolve();
+ const bits=[...g.children];const W=ms=>new Promise(r=>setTimeout(r,ms));
+ if(ST.calm){bits.forEach(b=>b.classList.add('gone'));return W(400)}
+ let bb;try{bb=g.getBBox()}catch(e){bb={x:200,y:220,width:0,height:0}}
+ const fx=bb.x+bb.width/2,fy=bb.y+bb.height/2,flip=fx<205,dx=Math.max(-170,Math.min(170,flip?fx-124:fx-296)),dy=Math.max(-10,Math.min(55,fy-192));
+ const F=flip?' scale(-1,1)':' scale(1,1)';const T=(x,y,f,ms)=>{dk.style.transition='transform '+ms+'ms cubic-bezier(.4,0,.3,1)';dk.style.transform='translate('+x+'px,'+y+'px)'+f};
+ return (async()=>{dk.classList.add('swim');if(flip){T(0,0,F,260);await W(280)}T(dx,dy,F,900);await W(950);
+  const n=Math.max(3,Math.min(5,bits.length));for(let k=0;k<n;k++){hd.classList.remove('peck');void hd.getBBox;hd.getBoundingClientRect();hd.classList.add('peck');await W(180);const per=Math.ceil(bits.length/n);bits.slice(k*per,(k+1)*per).forEach(b=>b.classList.add('gone'));nom(k);await W(240)}
+  hd.classList.remove('peck');dk.classList.add('yum');await W(500);dk.classList.remove('yum');T(0,0,F,800);await W(820);if(flip){T(0,0,' scale(1,1)',260);await W(280)}dk.style.transition='';dk.style.transform='';dk.classList.remove('swim')})()}
 function decorate(i){SES.deco=i+1;const g=document.querySelector('.xtree .dg[data-d="'+BUILDS[SES.cards[SES.i].b].steps[i].id+'"]');const nd=$('nextDeco');nd&&nd.classList.add('fly');
  if(!g)return Promise.resolve();const kids=[...g.children],slow=!ST.calm,gap=slow?Math.max(230,Math.min(650,3600/kids.length)):60;
  g.classList.add('seq','on');
