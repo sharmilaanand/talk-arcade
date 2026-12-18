@@ -78,6 +78,11 @@ main{max-width:1100px;margin:0 auto;padding:18px max(4vw,14px) 40px}
 .world .lv{font-weight:800;font-size:14px;background:rgba(255,255,255,.2);border-radius:999px;padding:2px 10px;display:inline-block}
 .world svg{width:92px;height:92px;background:rgba(255,255,255,.9);border-radius:18px;padding:4px}
 .world.locked{filter:grayscale(.85);opacity:.6;cursor:not-allowed}
+.world.prolock{filter:saturate(.55);opacity:.85;cursor:pointer}.world.prolock .lv{background:#ffd34d;color:#3a2a00}
+.thm{position:relative}.thm .probadge,.ptab .probadge{position:absolute;top:8px;right:8px;background:#ffd34d;color:#3a2a00;font:800 13px/1 Nunito,sans-serif;border-radius:999px;padding:4px 9px;letter-spacing:.5px}.ptab .probadge{position:static;margin-left:6px;font-size:11px;padding:2px 6px}
+.proteaser{position:relative;overflow:hidden}.proteaser .blur{filter:blur(5px);opacity:.55;pointer-events:none;user-select:none}.proteaser .over{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;padding:16px;background:color-mix(in srgb,var(--card) 55%,transparent)}
+.proteaser .over h3{font-size:22px;margin:0}.prolist{margin:6px 0 12px;padding-left:20px;display:grid;gap:6px}.prostate{display:inline-block;font-weight:800;border-radius:999px;padding:4px 12px;background:var(--panel)}.prostate.on{background:#ffd34d;color:#3a2a00}
+.remindbar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#fff6d6;border:2px solid #ffd34d;color:#3a2a00;border-radius:18px;padding:10px 14px;margin:0 0 12px;font-weight:800}
 .world .tag{position:absolute;top:-8px;right:12px;background:var(--sun);color:#1b1f33;font-weight:800;font-size:13px;border-radius:999px;padding:2px 10px}
 .sec h2{font-size:24px;margin-bottom:8px}
 .tabs{display:flex;gap:8px;flex-wrap:wrap}
@@ -671,6 +676,11 @@ const PWORLDS=[
 const THEMES={xmas:{name:'Christmas',worlds:WORLDS,icon:'tree',tc:'#ff5d7a',tb:'#fff0f3'},shelter:{name:'Animal Shelter',worlds:SWORLDS,icon:'dog',tc:'#ffa21f',tb:'#fff6e6'},places:{name:'Places',worlds:PWORLDS,icon:'globe',tc:'#3d9bff',tb:'#eaf4ff'}};
 const ALLW=WORLDS.concat(SWORLDS,PWORLDS);
 const WL=()=>(THEMES[ST.theme]||THEMES.xmas).worlds;
+/* Pro: placeholder unlock (parent switch) until real purchase is added. Pro themes keep their first 'build' world free as a taster. */
+const PROTH={shelter:1,places:1};
+const PRO=()=>!!ST.pro;
+const proW=w=>!!(w&&!w.free&&(PROTH[w.th]||SWORLDS.includes(w)||PWORLDS.includes(w)));
+const proLocked=w=>proW(w)&&!PRO();
 const STICKERS=['tree','snowman','reindeer','bell','phone','robot','headphones','drone','watch','fold','tablet','dog','monkey','owl','penguin','shark','giraffe','elephant','cat','rabbit','bowl','ball','kennel','duck','globe','taj','eiffel','liberty','bigben','pyramid','wall','opera','colosseum'];
 const RANKS=[[0,'Rookie'],[25,'Talker'],[70,'Speaker'],[150,'Storyteller'],[280,'Chat Pro'],[450,'Legend']];
 const CUE={
@@ -683,7 +693,7 @@ const CUE={
 const PRAISE=['Nice talking!','Great try!','Love it!','Boom! Good one.','You said it!','Brilliant!','Great job using your voice!'];
 
 /* ---------- state ---------- */
-const DEF={retries:99,reps:2,name:'',stars:0,days:{},sessions:{},log:[],stickers:[],unlockAll:false,calm:false,big:false,voiceOn:true,rate:0.95,len:5,lastDay:'',streak:0};
+const DEF={pro:false,remind:{on:false,time:'17:00'},retries:99,reps:2,name:'',stars:0,days:{},sessions:{},log:[],stickers:[],unlockAll:false,calm:false,big:false,voiceOn:true,rate:0.95,len:5,lastDay:'',streak:0};
 /* ---------- accounts: guest (this device) or signed-in parent with child profiles ---------- */
 const ACCT={mode:localStorage.getItem('sm_mode')||'',user:null,cid:'',kids:[]};
 let LSKEY='talkarcade';
@@ -699,7 +709,7 @@ migrate();try{localStorage.setItem(LSKEY,JSON.stringify(ST))}catch(e){}
 function applyLook(){document.documentElement.classList.toggle('calm',!!ST.calm);document.documentElement.classList.toggle('big',!!ST.big)}
 function bumpDay(){const t=today();if(ST.lastDay===t)return;ST.streak=(ST.lastDay===dayKey(1))?ST.streak+1:1;ST.lastDay=t}
 function tier(w){return Math.min(3,1+Math.floor((ST.sessions[w]||0)/3))}
-function unlocked(i){const wl=WL();if(ST.unlockAll||wl[i].free)return true;let j=i-1;while(j>=0&&wl[j].free)j--;if(j<0)return true;return (ST.sessions[wl[j].id]||0)>=2}
+function unlocked(i){const wl=WL();if(proLocked(wl[i]))return false;if(ST.unlockAll||wl[i].free)return true;let j=i-1;while(j>=0&&wl[j].free)j--;if(j<0)return true;return (ST.sessions[wl[j].id]||0)>=2}
 function rank(){let r=RANKS[0],n=null;for(let i=0;i<RANKS.length;i++)if(ST.stars>=RANKS[i][0]){r=RANKS[i];n=RANKS[i+1]||null}return{r,n}}
 function header(){$('hStars').textContent=ST.stars;$('hStreak').textContent=ST.lastDay===today()||ST.lastDay===dayKey(1)?ST.streak:0}
 
@@ -1104,11 +1114,12 @@ function home(){
  let rec=-1;for(let i=0;i<wl.length;i++){if(unlocked(i))rec=i}
  const recI=wl.findIndex((w,i)=>unlocked(i)&&(ST.sessions[w.id]||0)<2);
  const tgt=recI<0?rec:recI;
- $('vHome').innerHTML=
- '<div class="rankline"><span>Hi'+(ST.name?' '+esc(ST.name):'')+'!</span><span class="rk">Rank: <b>'+r[1]+'</b> · '+(n?(n[0]-ST.stars)+' stars to '+n[1]:'Top rank!')+'</span></div>'+'<div class="thhead"><h2>Pick a theme</h2><span class="swipe">Swipe for more →</span></div><div class="themes">'+Object.keys(THEMES).map(k=>'<button style="--tc:'+THEMES[k].tc+';--tb:'+THEMES[k].tb+'" class="thm'+(k===openTh?' on':'')+'" aria-expanded="'+(k===openTh)+'" data-th="'+k+'">'+svg3(THEMES[k].icon)+'<span>'+THEMES[k].name+'</span></button>').join('')+'</div><div class="worlds"'+(openTh?'':' hidden')+'>'+wl.map((w,i)=>{const ok=unlocked(i),s=ST.sessions[w.id]||0;return '<button class="world'+(ok?'':' locked')+'" data-w="'+i+'" style="--wc:var('+w.col+')" '+(ok?'':'aria-disabled="true"')+'>'+(i===tgt&&ok?'<span class="tag">Next up</span>':'')+'<div><h3>'+(i+1)+'. '+w.name+'</h3><p>'+w.goal+'</p><span class="lv">'+(ok?'Level '+tier(w.id)+' · '+s+' mission'+(s===1?'':'s'):'Locked: finish 2 missions in '+wl[i-1].name)+'</span></div>'+svg3(w.icon)+'</button>'}).join('')+'</div>'+
+ $('vHome').innerHTML=remindBar()+
+ '<div class="rankline"><span>Hi'+(ST.name?' '+esc(ST.name):'')+'!</span><span class="rk">Rank: <b>'+r[1]+'</b> · '+(n?(n[0]-ST.stars)+' stars to '+n[1]:'Top rank!')+'</span></div>'+'<div class="thhead"><h2>Pick a theme</h2><span class="swipe">Swipe for more →</span></div><div class="themes">'+Object.keys(THEMES).map(k=>'<button style="--tc:'+THEMES[k].tc+';--tb:'+THEMES[k].tb+'" class="thm'+(k===openTh?' on':'')+'" aria-expanded="'+(k===openTh)+'" data-th="'+k+'">'+(PROTH[k]&&!PRO()?'<span class="probadge">PRO</span>':'')+svg3(THEMES[k].icon)+'<span>'+THEMES[k].name+'</span></button>').join('')+'</div><div class="worlds"'+(openTh?'':' hidden')+'>'+wl.map((w,i)=>{const ok=unlocked(i),pl=proLocked(w),s=ST.sessions[w.id]||0;return '<button class="world'+(ok?'':pl?' prolock':' locked')+'" data-w="'+i+'" style="--wc:var('+w.col+')" '+(ok||pl?'':'aria-disabled="true"')+'>'+(i===tgt&&ok?'<span class="tag">Next up</span>':'')+'<div><h3>'+(i+1)+'. '+w.name+'</h3><p>'+w.goal+'</p><span class="lv">'+(ok?'Level '+tier(w.id)+' · '+s+' mission'+(s===1?'':'s'):pl?'⭐ Pro world: ask a grown-up':'Locked: finish 2 missions in '+wl[i-1].name)+'</span></div>'+svg3(w.icon)+'</button>'}).join('')+'</div>'+
  '<div class="sec shelf"><h2>Gift shelf</h2><p class="note" style="margin:0 0 8px">Every surprise gift holds a sticker. '+ST.stickers.length+' of '+STICKERS.length+' collected.</p><div class="garage">'+STICKERS.map(k=>{const got=ST.stickers.includes(k);return '<div class="stk'+(got?'':' no')+'">'+svg(k)+(got?esc(IT[k].n):'?')+'</div>'}).join('')+'</div></div>';
  {const ts=$('vHome').querySelector('.themes'),on=ts&&ts.querySelector('.thm.on');if(on)ts.scrollLeft=Math.max(0,on.offsetLeft-ts.offsetLeft-20)}
- $('vHome').querySelectorAll('.world').forEach(b=>b.onclick=()=>{const i=+b.dataset.w;if(unlocked(i))startWorld(i)});
+ $('vHome').querySelectorAll('.world').forEach(b=>b.onclick=()=>{const i=+b.dataset.w;if(unlocked(i))startWorld(i);else if(proLocked(WL()[i]))proAsk(WL()[i])});
+ const rb=$('rmGo');if(rb)rb.onclick=()=>{const g=$('vHome').querySelector('.themes');g&&g.scrollIntoView({behavior:'smooth',block:'start'})};
  $('vHome').querySelectorAll('.thm').forEach(b=>b.onclick=()=>{const k=b.dataset.th;openTh=openTh===k?null:k;ST.theme=k;save();home();if(openTh){const g=$('vHome').querySelector('.worlds');g&&g.scrollIntoView({behavior:'smooth',block:'start'})}});
  header();show('vHome');
 }
@@ -1389,7 +1400,7 @@ function finish(){
  if(left.length)ST.stickers.push(got);
  ST.stars+=3;bumpDay();const dd=ST.days[today()]||(ST.days[today()]={tries:0,words:0,heard:0,stars:0});dd.stars+=3;dd.sessions=(dd.sessions||0)+1;
  save();header();
- const nextI=SES.wi+1;const justUnlocked=nextI<SES.wl.length&&!ST.unlockAll&&ST.sessions[w]===2;
+ const nextI=SES.wi+1;const justUnlocked=nextI<SES.wl.length&&!ST.unlockAll&&ST.sessions[w]===2&&!proLocked(SES.wl[nextI]);
  const earned=SES.stars+3,wi=SES.wi;let tries=0;
  $('vPlay').innerHTML=sceneHTML('<div class="one gift'+(ST.calm?'':' wiggle')+'">'+svg('gift')+'</div>',{title:'Surprise gift',noType:true,bg:SES.th==='shelter'?SCN.shelter:SES.th==='places'?SCN.world:BG,buttons:'<button class="hb" id="hearBtn" aria-label="Hear it again">'+ICON.replay+'</button>'});
  const [A,B]=SES.cast||['Rio','Maya'];castIn(A,B);
@@ -1472,6 +1483,39 @@ function cropper(src,done,fail,who){
 }
 function avgWords(days){let w=0,h=0;days.forEach(k=>{const d=ST.days[k];if(d){w+=d.words;h+=d.heard}});return h?(w/h):0}
 let PTAB='dash';
+const APPURL='https://sharmilaanand.github.io/talk-arcade/';
+function proWrap(html){if(PRO())return html;return '<div class="proteaser"><div class="blur" aria-hidden="true">'+html+'</div><div class="over"><h3>⭐ Progress reports are part of Pro</h3><p class="note" style="margin:0;max-width:340px">See his streak, words per answer week by week, practice by world, his longest sentence and everything he said.</p><button class="go" id="proSee">See Pro</button></div></div>'}
+function proSection(){const r=ST.remind||{},nm=ST.name||'your child';
+ return '<section class="pt" data-t="pro"><div class="panel"><h3 class="ph">Talk Arcade Pro <span class="prostate'+(PRO()?' on':'')+'">'+(PRO()?'On':'Off')+'</span></h3>'+
+ '<p class="note" style="margin:0 0 6px">Pro adds:</p><ul class="prolist">'+
+ '<li><b>Progress dashboard</b>: streaks, words per answer each week, practice by world, longest sentence and a log of what he said.</li>'+
+ '<li><b>Extra worlds</b>: all of Animal Shelter and Places ('+(SWORLDS.filter(proW).length+PWORLDS.filter(proW).length)+' worlds). Feed the Duck and Build a World Map stay free to try.</li>'+
+ '<li><b>Daily practice reminder</b> at a time you pick.</li></ul>'+
+ '<label style="display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:800;min-height:48px">Turn on Pro<input type="checkbox" id="sPro"'+(PRO()?' checked':'')+'></label>'+
+ '<p class="note" style="margin:4px 0 0">Test switch for now. Payments are not set up yet, so this is free and only grown-ups with the PIN can change it.</p></div>'+
+ '<div class="panel"><h3 class="ph">Daily practice reminder'+(PRO()?'':' <span class="prostate">Pro</span>')+'</h3>'+
+ (PRO()?'<div class="set"><label>Remind me every day<input type="checkbox" id="rmOn"'+(r.on?' checked':'')+'></label>'+
+ '<label>Practice time<input type="time" id="rmTime" value="'+esc(r.time||'17:00')+'"></label>'+
+ '<p class="note" style="margin:-4px 0 0">When the app is open after this time and '+esc(nm)+' hasn’t practised yet today, a “Time to talk!” banner shows on the home screen. To get a reminder even when the app is closed, add it to your calendar:</p>'+
+ '<div class="small"><a class="go" id="rmIcs" style="display:inline-grid;place-items:center;text-decoration:none" download="talk-arcade-reminder.ics" href="#">Add to iPhone / Outlook calendar</a><a class="go alt" id="rmG" style="display:inline-grid;place-items:center;text-decoration:none" target="_blank" rel="noopener" href="#">Add to Google Calendar</a></div>'+
+ '<p class="note" id="rmMsg" style="margin:0"></p></div>':'<p class="note" style="margin:0">Turn on Pro above to set a daily reminder.</p>')+
+ '</div></section>'}
+function icsTime(t){const [h,m]=(t||'17:00').split(':').map(Number),d=new Date();d.setHours(h||0,m||0,0,0);if(d<new Date())d.setDate(d.getDate()+1);const p=n=>String(n).padStart(2,'0');return {loc:d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'T'+p(d.getHours())+p(d.getMinutes())+'00',end:(()=>{const e=new Date(d.getTime()+10*60000);return e.getFullYear()+p(e.getMonth()+1)+p(e.getDate())+'T'+p(e.getHours())+p(e.getMinutes())+'00'})()}}
+function remindLinks(){const r=ST.remind||{},t=icsTime(r.time),who=ST.name?' with '+ST.name:'',title='Talk Arcade practice'+who,desc='5 to 10 minutes of talking practice. Open '+APPURL;
+ const now=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+ const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Talk Arcade//Reminder//EN','CALSCALE:GREGORIAN','BEGIN:VEVENT','UID:talk-arcade-daily-'+Date.now()+'@talk-arcade','DTSTAMP:'+now,'DTSTART:'+t.loc,'DTEND:'+t.end,'RRULE:FREQ=DAILY','SUMMARY:'+title.replace(/[,;]/g,' '),'DESCRIPTION:'+desc.replace(/[,;]/g,' '),'URL:'+APPURL,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Time to talk!','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+ const g='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(title)+'&details='+encodeURIComponent(desc)+'&dates='+t.loc+'/'+t.end+'&recur='+encodeURIComponent('RRULE:FREQ=DAILY');
+ return {ics:'data:text/calendar;charset=utf-8,'+encodeURIComponent(ics),g}}
+function remindDue(){const r=ST.remind||{};if(!PRO()||!r.on)return false;if(((ST.days[today()]||{}).tries||0)>0)return false;const [h,m]=(r.time||'17:00').split(':').map(Number),n=new Date();return n.getHours()*60+n.getMinutes()>=(h||0)*60+(m||0)}
+function remindBar(){return remindDue()?'<div class="remindbar" role="status"><span>⏰ Time to talk! Pick a world and do one mission today.</span><button class="go" id="rmGo" style="min-height:40px">Let’s go</button></div>':''}
+function proAsk(w){modal('<h2>⭐ '+esc(w.name)+' is a Pro world</h2><p>Ask a grown-up to turn on Pro in the parent corner.</p><div class="small"><button class="go" id="paOk">OK</button><button class="go alt" id="paP">I’m a grown-up</button></div>');$('paOk').onclick=closeModal;$('paP').onclick=()=>{closeModal();PTAB='pro';parentGate()}}
+function bindPro(tabGo){
+ if($('proSee'))$('proSee').onclick=()=>{tabGo('pro');scrollTo(0,0)};
+ if($('sPro'))$('sPro').onchange=e=>{ST.pro=e.target.checked;save();PTAB='pro';parent()};
+ const upd=()=>{if(!$('rmIcs'))return;const l=remindLinks();$('rmIcs').href=l.ics;$('rmG').href=l.g};upd();
+ if($('rmOn'))$('rmOn').onchange=e=>{ST.remind=Object.assign({time:'17:00'},ST.remind,{on:e.target.checked});save();$('rmMsg').textContent=e.target.checked?'Reminder on. The banner shows after '+(ST.remind.time)+' on days he hasn’t practised.':'Reminder off.'};
+ if($('rmTime'))$('rmTime').onchange=e=>{ST.remind=Object.assign({on:false},ST.remind,{time:e.target.value||'17:00'});save();upd();$('rmMsg').textContent='Time set to '+ST.remind.time+'. If you already added it to your calendar, add it again and delete the old one.'};
+}
 const LANGS=[['en-IN','Indian English'],['en-US','US English'],['en-GB','British English'],['en-AU','Australian English']];
 function parent(){
  if(SES&&listening)stopMic();
@@ -1484,12 +1528,12 @@ function parent(){
  const wt={};ST.log.forEach(l=>wt[l.w]=(wt[l.w]||0)+1);const maxW=Math.max(1,...Object.values(wt));
  if(FIRSTSET)PTAB='prof';
  const rk=rank(),stk=(ST.stickers||[]).length,nm=ST.name||'';
- const TABS=[['dash','Dashboard'],['prof','Profile'],['models','Model kids'],['set','Settings'],['acct','Account'],['help','How to use']];
+ const TABS=[['dash','Dashboard'],['prof','Profile'],['models','Model kids'],['set','Settings'],['pro','Pro'],['acct','Account'],['help','How to use']];
  const profCard=px=>'<div class="profcard"><div class="pav"><svg viewBox="0 0 200 200" aria-hidden="true">'+veerBust(px)+'</svg></div><div class="pinfo"><div class="pname pName">'+(nm?esc(nm):'Add your child’s name')+'</div><div class="prank">'+rk.r[1]+' · '+ST.stars+' stars'+(rk.n?' · '+(rk.n[0]-ST.stars)+' to '+rk.n[1]:'')+'</div><div class="pchips"><span>🔥 '+ST.streak+' day streak</span><span>🎁 '+stk+' of '+STICKERS.length+' stickers</span><span>🗣️ '+tot+' tries</span></div></div></div>';
  $('vParent').innerHTML=
  '<div class="top2"><button class="back" id="pBack">Back to the app</button><h2 style="font-size:30px">Parent corner</h2></div>'+
- '<div class="ptabs" role="tablist">'+TABS.map(([k,l])=>'<button class="ptab'+(PTAB===k?' on':'')+'" data-t="'+k+'" role="tab">'+l+'</button>').join('')+'</div>'+
- '<section class="pt" data-t="dash"><div class="panel">'+profCard('pq')+'</div>'+('<div class="panel"><h3 style="font-size:22px;margin-bottom:10px">Progress</h3><div class="kpis">'+
+ '<div class="ptabs" role="tablist">'+TABS.map(([k,l])=>'<button class="ptab'+(PTAB===k?' on':'')+'" data-t="'+k+'" role="tab">'+l+(k==='pro'?'<span class="probadge">'+(PRO()?'ON':'⭐')+'</span>':'')+'</button>').join('')+'</div>'+
+ '<section class="pt" data-t="dash"><div class="panel">'+profCard('pq')+'</div>'+proWrap('<div class="panel"><h3 style="font-size:22px;margin-bottom:10px">Progress</h3><div class="kpis">'+
   '<div class="kpi"><b>'+ST.streak+'</b><span>day streak</span></div>'+
   '<div class="kpi"><b>'+practiced+'</b><span>days practised</span></div>'+
   '<div class="kpi"><b>'+tot+'</b><span>talking tries</span></div>'+
@@ -1498,7 +1542,7 @@ function parent(){
  '<p class="lbl" style="margin-top:14px">Tries per day, last 14 days</p><div class="cal">'+last14.map(k=>{const v=(ST.days[k]||{}).tries||0;return '<i class="'+(v?'':'z')+'" style="height:'+Math.max(4,v/maxT*100)+'%" title="'+k+': '+v+'"></i>'}).join('')+'</div>'+
  '<p class="lbl" style="margin-top:14px">Practice by world</p>'+ALLW.map(w=>'<div class="wb"><span>'+w.name+'</span><span class="tr"><i style="width:'+((wt[w.id]||0)/maxW*100)+'%;background:var('+w.col+')"></i></span><span>'+(wt[w.id]||0)+'</span></div>').join('')+
  (longest?'<p class="lbl" style="margin-top:14px">Longest answer heard ('+longest.n+' words)</p><p style="margin:0;font-weight:800">“'+esc(longest.a)+'”</p>':'')+
- '</div>')+('<div class="panel"><h3 style="font-size:22px;margin-bottom:8px">What he said recently</h3><div class="log">'+(ST.log.slice(0,30).map(l=>'<div><small>'+esc(l.d)+' · '+esc((ALLW.find(w=>w.id===l.w)||{}).name||'')+' · '+esc(l.q)+'</small><br>“'+esc(l.a)+'”'+(l.ok===1?' ✓':l.ok===0?' <small>(not matched)</small>':'')+'</div>').join('')||'<p class="note">Nothing yet. Answers show up here after his first mission.</p>')+'</div></div>')+'</section>'+
+ '</div>'+'<div class="panel"><h3 style="font-size:22px;margin-bottom:8px">What he said recently</h3><div class="log">'+(ST.log.slice(0,30).map(l=>'<div><small>'+esc(l.d)+' · '+esc((ALLW.find(w=>w.id===l.w)||{}).name||'')+' · '+esc(l.q)+'</small><br>“'+esc(l.a)+'”'+(l.ok===1?' ✓':l.ok===0?' <small>(not matched)</small>':'')+'</div>').join('')||'<p class="note">Nothing yet. Answers show up here after his first mission.</p>')+'</div></div>')+'</section>'+proSection()+
  '<section class="pt" data-t="prof"><div class="panel">'+profCard('pp')+'<div class="set" style="margin-top:14px">'+('<label>Child’s name<input type="text" id="sName" value="'+esc(ST.name)+'" maxlength="20"></label>')+'<p class="note" style="margin:-4px 0 0">The kids use this name to cheer him on.</p></div>'+
   '<p class="lbl" style="margin-top:14px">Stickers collected</p><div class="pstk">'+(stk?ST.stickers.map(k=>'<span title="'+esc((IT[k]||{}).n||k)+'">'+svg(k)+'</span>').join(''):'<p class="note" style="margin:0">None yet. He earns one at the end of each mission.</p>')+'</div></div></section>'+
  '<section class="pt" data-t="models"><div class="panel"><h3 class="ph">Model kids</h3><p class="note" style="margin:0 0 10px">These kids say each sentence first, so he can copy them. You can rename them and use real photos of friends, cousins or siblings.</p>'+
@@ -1535,6 +1579,7 @@ function parent(){
  const tabGo=k=>{PTAB=k;document.querySelectorAll('.ptab').forEach(b=>{b.classList.toggle('on',b.dataset.t===k);if(b.dataset.t===k){const st=b.parentNode;st.scrollLeft=b.offsetLeft-(st.clientWidth-b.offsetWidth)/2}});document.querySelectorAll('.pt').forEach(x=>x.hidden=x.dataset.t!==k)};
  document.querySelectorAll('.ptab').forEach(b=>b.onclick=()=>{tabGo(b.dataset.t);scrollTo(0,0)});tabGo(PTAB);
  $('pBack').onclick=home;
+ bindPro(tabGo);
  const bind=(id,fn)=>{$(id).onchange=fn};
  bindFaces();
  $('sName').oninput=e=>{ST.name=e.target.value.trim().slice(0,20);save();document.querySelectorAll('.pName').forEach(n=>n.textContent=ST.name||'Add your child’s name')};
@@ -1563,7 +1608,7 @@ function parent(){
  if($('aDel'))$('aDel').onclick=()=>{modal('<h2>Delete your account?</h2><p>This removes your sign-in and every child profile, with all stars, stickers, faces and answer logs. This can’t be undone.</p><div class="small"><button class="go" id="daY">Yes, delete everything</button><button class="go alt" id="daN">Cancel</button></div>');$('daN').onclick=closeModal;
   $('daY').onclick=async()=>{closeModal();am('Deleting…');try{clearTimeout(saveT);cloudDirty=false;const uid=ACCT.user.uid;await FBX.deleteAll(uid);Object.keys(localStorage).filter(k=>k.startsWith('sm_'+uid)).forEach(k=>localStorage.removeItem(k));ACCT.cid='';ACCT.kids=[]}catch(e){am('Couldn’t delete: '+(e.code||e.message)+'. Sign out, sign in again, and retry.')}}};
  $('sCopy').onclick=()=>{try{navigator.clipboard.writeText(JSON.stringify(ST,null,1)).then(()=>$('sMsg').textContent='Copied.',()=>$('sMsg').textContent='Copy was blocked here.')}catch(e){$('sMsg').textContent='Copy was blocked here.'}};
- $('sReset').onclick=()=>{modal('<h2>Reset all progress?</h2><p>Stars, stickers, streak and the answer log will be cleared on this device. Settings stay.</p><div class="small"><button class="go" id="rY">Yes, reset</button><button class="go alt" id="rN">Keep progress</button></div>');$('rN').onclick=closeModal;$('rY').onclick=()=>{const keep={};['v2','v3','reps','retries','name','calm','big','voiceOn','rate','len','faces','theme','strict','sfx','music','handsFree','unlockAll','lang'].forEach(k=>{if(ST[k]!==undefined)keep[k]=ST[k]});ST=Object.assign({},DEF,keep,{days:{},sessions:{},log:[],stickers:[],stars:0,streak:0,lastDay:''});migrate();buildCast();save();closeModal();parent();header()}};
+ $('sReset').onclick=()=>{modal('<h2>Reset all progress?</h2><p>Stars, stickers, streak and the answer log will be cleared on this device. Settings stay.</p><div class="small"><button class="go" id="rY">Yes, reset</button><button class="go alt" id="rN">Keep progress</button></div>');$('rN').onclick=closeModal;$('rY').onclick=()=>{const keep={};['pro','remind','v2','v3','reps','retries','name','calm','big','voiceOn','rate','len','faces','theme','strict','sfx','music','handsFree','unlockAll','lang'].forEach(k=>{if(ST[k]!==undefined)keep[k]=ST[k]});ST=Object.assign({},DEF,keep,{days:{},sessions:{},log:[],stickers:[],stars:0,streak:0,lastDay:''});migrate();buildCast();save();closeModal();parent();header()}};
  if(FIRSTSET){FIRSTSET=false;const d=document.createElement('div');d.className='panel welcomeSet';d.innerHTML='<h3>Welcome! Let’s set things up'+(ST.name?' for '+esc(ST.name):'')+'</h3><p>Here you can add photos of faces for the kids, rename them, pick how many times each sentence repeats, and turn the voice and calm mode on or off. You can change all of this later. Next, you’ll pick a 4-number parent PIN, so only grown-ups can open this corner from the gear button.</p><button class="go" id="wsGo">I’m done, start playing</button>';$('vParent').prepend(d);$('wsGo').onclick=()=>{if(!getPin())newPin(home);else home()};scrollTo(0,0)}
  show('vParent');
 }
