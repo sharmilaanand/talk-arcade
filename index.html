@@ -94,7 +94,7 @@ main{max-width:1100px;margin:0 auto;padding:18px max(4vw,14px) 40px}
 .stk.no svg{filter:grayscale(1) brightness(1.4);opacity:.25}
 /* play */
 .play{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px;align-items:start}
-.top2{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top2{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ptabs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;position:sticky;top:0;z-index:5;background:var(--bg,#f6f3ff);scrollbar-width:none;-webkit-overflow-scrolling:touch}.ptabs::-webkit-scrollbar{display:none}.ptab{flex:0 0 auto;border:2px solid #d9cffc;background:#fff;color:#4a3d8f;font:800 15px Nunito,sans-serif;padding:9px 16px;border-radius:999px;cursor:pointer}.ptab.on{background:linear-gradient(135deg,#7c5cf0,#4cc3e0);border-color:transparent;color:#fff;box-shadow:0 4px 12px #6c4ad633}.pt{display:grid;gap:16px}.pt[hidden]{display:none}.ph{font-size:20px;margin:0 0 10px}.profcard{display:flex;gap:16px;align-items:center}.pav{width:92px;height:92px;flex:0 0 92px;border-radius:50%;background:linear-gradient(135deg,#efe9ff,#d9ecff);box-shadow:0 6px 16px #6c4ad626}.pav svg{width:100%;height:100%}.pname{font-family:'Baloo 2',Nunito,sans-serif;font-weight:800;font-size:26px;line-height:1.1}.prank{color:var(--soft);font-weight:700;margin:2px 0 8px}.pchips{display:flex;flex-wrap:wrap;gap:6px}.pchips span{background:#f3efff;border:1px solid #e1d8ff;border-radius:999px;padding:4px 10px;font-weight:700;font-size:13px}.pstk{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}.pstk span{background:#fff;border:2px solid var(--line);border-radius:12px;padding:4px}.pstk svg{width:100%;height:auto;display:block}.msteps{margin:0 0 12px;padding-left:22px;line-height:1.5}.msteps li{margin:2px 0}
 .back{border:2px solid var(--line);background:var(--card);border-radius:12px;min-height:44px;padding:0 14px;font-weight:800}
 .dots{display:flex;gap:6px;margin-left:auto}
 .dots i{width:16px;height:16px;border-radius:50%;background:var(--line)}
@@ -708,8 +708,8 @@ let TTS=null,DICT=null;
 try{window.claude&&window.claude.use&&window.claude.use('tts').then(t=>{TTS=t}).catch(()=>{})}catch(e){}
 try{window.claude&&window.claude.use&&window.claude.use('dictation').then(d=>{if(d){DICT=d;wireDict()}}).catch(()=>{})}catch(e){}
 const sysVoices=()=>{try{return speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang))}catch(e){return[]}};
-const rankV=v=>(/en[-_]IN/i.test(v.lang)?50:0)+(/enhanced|premium|natural|neural/i.test(v.name)?30:0);
-function sysSay(t,pitch,g,rm){return new Promise(r=>{const cap=setTimeout(r,2500+t.split(/\s+/).length*500);const done=()=>{clearTimeout(cap);r()};try{const ss=speechSynthesis,u=new SpeechSynthesisUtterance(t);window._u=u;u.rate=ST.rate;u.pitch=pitch||1;u.lang='en-IN';const v=g?kidVoice(g):sysVoices().sort((a,b)=>rankV(b)-rankV(a))[0];u.rate=g?Math.min(1.4,ST.rate*(rm||1.05)):ST.rate;if(v){u.voice=v;u.lang=v.lang}u.onend=done;u.onerror=done;ss.cancel();ss.speak(u)}catch(e){done()}})}
+const rankV=v=>(new RegExp((ST.lang||'en-IN').replace('-','[-_]'),'i').test(v.lang)?50:/en[-_]IN/i.test(v.lang)?20:0)+(/enhanced|premium|natural|neural/i.test(v.name)?30:0);
+function sysSay(t,pitch,g,rm){return new Promise(r=>{const cap=setTimeout(r,2500+t.split(/\s+/).length*500);const done=()=>{clearTimeout(cap);r()};try{const ss=speechSynthesis,u=new SpeechSynthesisUtterance(t);window._u=u;u.rate=ST.rate;u.pitch=pitch||1;u.lang=ST.lang||'en-IN';const v=g?kidVoice(g):sysVoices().sort((a,b)=>rankV(b)-rankV(a))[0];u.rate=g?Math.min(1.4,ST.rate*(rm||1.05)):ST.rate;if(v){u.voice=v;u.lang=v.lang}u.onend=done;u.onerror=done;ss.cancel();ss.speak(u)}catch(e){done()}})}
 let speakId=0;
 let talking=false,quietUntil=0,lastSpoken='';
 async function say(t,o){o=o||{};if(!ST.voiceOn||!t||$('vPlay').hidden)return;const id=++speakId;DBG('say: '+t.slice(0,30));talking=true;lastSpoken=t;dropInput();setMicUI();
@@ -746,10 +746,11 @@ function startSR(){try{rec=new SR();rec.lang=SRLANG;rec.interimResults=true;rec.
   rec.onresult=e=>{rec._got=1;NORES=0;DBG('result '+[...e.results].slice(e.resultIndex).map(x=>(x.isFinal?'F:':'p:')+x[0].transcript).join('|')+(ignoring()?' [IGNORED talking='+talking+']':''));let f='',p='';for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal){f+=e.results[i][0].transcript;if(SES&&!ignoring())SES.alts=((SES.alts||'')+' '+[...e.results[i]].slice(1).map(a=>a.transcript).join(' ')).trim()}else p+=e.results[i][0].transcript}if(f)gotFinal(f.trim());else gotPartial(p)};
   rec.onerror=e=>{micErr=e.error||'';DBG('error '+micErr);if(micErr&&!/no-speech|aborted|not-allowed|service-not-allowed|audio-capture/.test(micErr)&&!ignoring())heardMsg('<span class="note">Mic hiccup ('+esc(micErr)+'), still listening…</span>');if(e.error==='not-allowed'||e.error==='service-not-allowed'||e.error==='audio-capture'){micOn=false;listening=false;clearTimeout(restartT);if(e.error==='not-allowed'&&Date.now()-lastTap>1500&&!micDenied){heardMsg('<span class="t">Tap <b>Talk</b> to keep listening.</span><div class="note">iPhone needs a tap to turn the mic back on.</div>');setMicUI()}else{if(e.error==='not-allowed')micDenied=true;micFail(e.error)}}};
   rec.onstart=()=>{DBG('start');listening=true;setMicUI()};
-  rec.onend=()=>{DBG('end micOn='+micOn+(rec._got?'':' (no words)'));if(!rec._got&&!talking&&++NORES>=3){NORES=0;SRLANG=SRLANG==='en-IN'?'en-US':'en-IN';DBG('switch lang '+SRLANG)}listening=false;setMicUI();clearTimeout(restartT);if(micOn)restartT=setTimeout(()=>{if(micOn&&!listening)startSR()},IOS?150:300)};
+  rec.onend=()=>{DBG('end micOn='+micOn+(rec._got?'':' (no words)'));if(!rec._got&&!talking&&++NORES>=3){NORES=0;const L0=ST.lang||'en-IN';SRLANG=SRLANG===L0?(L0==='en-US'?'en-IN':'en-US'):L0;DBG('switch lang '+SRLANG)}listening=false;setMicUI();clearTimeout(restartT);if(micOn)restartT=setTimeout(()=>{if(micOn&&!listening)startSR()},IOS?150:300)};
   DBG('rec.start()');rec.start()}catch(e){DBG('start threw '+(e&&e.name));micErr=(e&&e.name)||'start-failed';micFail(micErr)}}
 function startMic(){
  if(!micAvailable()){micFail();return}
+ SRLANG=ST.lang||'en-IN';NORES=0;
  micOn=true;dropInput();
  if(DICT){DICT.start().then(()=>{listening=true;setMicUI()}).catch(e=>{micErr='dictation: '+((e&&(e.code||e.message))||'failed');listening=false;micOn=false;setMicUI();micFail(e&&e.code==='not_granted'?'not_granted':micErr)});setMicUI();return}
  startSR();setMicUI();
@@ -1470,6 +1471,8 @@ function cropper(src,done,fail,who){
  im.src=src;
 }
 function avgWords(days){let w=0,h=0;days.forEach(k=>{const d=ST.days[k];if(d){w+=d.words;h+=d.heard}});return h?(w/h):0}
+let PTAB='dash';
+const LANGS=[['en-IN','Indian English'],['en-US','US English'],['en-GB','British English'],['en-AU','Australian English']];
 function parent(){
  if(SES&&listening)stopMic();
  const last14=[...Array(14)].map((_,i)=>dayKey(13-i));
@@ -1479,10 +1482,14 @@ function parent(){
  const thisWk=avgWords(last14.slice(7)),lastWk=avgWords(last14.slice(0,7));
  const longest=ST.log.filter(l=>l.n).sort((a,b)=>b.n-a.n)[0];
  const wt={};ST.log.forEach(l=>wt[l.w]=(wt[l.w]||0)+1);const maxW=Math.max(1,...Object.values(wt));
+ if(FIRSTSET)PTAB='prof';
+ const rk=rank(),stk=(ST.stickers||[]).length,nm=ST.name||'';
+ const TABS=[['dash','Dashboard'],['prof','Profile'],['models','Model kids'],['set','Settings'],['acct','Account'],['help','How to use']];
+ const profCard=px=>'<div class="profcard"><div class="pav"><svg viewBox="0 0 200 200" aria-hidden="true">'+veerBust(px)+'</svg></div><div class="pinfo"><div class="pname pName">'+(nm?esc(nm):'Add your child’s name')+'</div><div class="prank">'+rk.r[1]+' · '+ST.stars+' stars'+(rk.n?' · '+(rk.n[0]-ST.stars)+' to '+rk.n[1]:'')+'</div><div class="pchips"><span>🔥 '+ST.streak+' day streak</span><span>🎁 '+stk+' of '+STICKERS.length+' stickers</span><span>🗣️ '+tot+' tries</span></div></div></div>';
  $('vParent').innerHTML=
  '<div class="top2"><button class="back" id="pBack">Back to the app</button><h2 style="font-size:30px">Parent corner</h2></div>'+
- '<div class="panel"><h3 style="font-size:22px;margin-bottom:8px">Parent PIN</h3><p class="note" style="margin:0 0 8px">The parent corner opens only with this PIN.</p><button class="go alt" id="pinChg">'+(getPin()?'Change PIN':'Set a PIN')+'</button></div>'+'<div class="panel"><h3 style="font-size:22px;margin-bottom:8px">Account</h3>'+(ACCT.mode==='cloud'&&ACCT.user?'<p>Signed in as <b>'+esc(ACCT.user.email||'')+'</b>. Playing as <b>'+esc(ST.name||'Player')+'</b>. Progress saves to your account.</p><div class="small"><button class="go alt" id="aSwitch">Switch or add child</button><button class="go alt" id="aOut">Sign out</button><button class="go alt" id="aDelKid">Delete this child’s profile</button><button class="go alt" id="aDel">Delete account and all data</button></div>':'<p>Not signed in. Progress is saved on this device only.</p><div class="small"><button class="go" id="aIn">Sign in to save to the cloud</button></div>')+'<div class="msg" id="aMsg"></div></div>'+
- '<div class="panel"><h3 style="font-size:22px;margin-bottom:10px">Progress</h3><div class="kpis">'+
+ '<div class="ptabs" role="tablist">'+TABS.map(([k,l])=>'<button class="ptab'+(PTAB===k?' on':'')+'" data-t="'+k+'" role="tab">'+l+'</button>').join('')+'</div>'+
+ '<section class="pt" data-t="dash"><div class="panel">'+profCard('pq')+'</div>'+('<div class="panel"><h3 style="font-size:22px;margin-bottom:10px">Progress</h3><div class="kpis">'+
   '<div class="kpi"><b>'+ST.streak+'</b><span>day streak</span></div>'+
   '<div class="kpi"><b>'+practiced+'</b><span>days practised</span></div>'+
   '<div class="kpi"><b>'+tot+'</b><span>talking tries</span></div>'+
@@ -1491,34 +1498,42 @@ function parent(){
  '<p class="lbl" style="margin-top:14px">Tries per day, last 14 days</p><div class="cal">'+last14.map(k=>{const v=(ST.days[k]||{}).tries||0;return '<i class="'+(v?'':'z')+'" style="height:'+Math.max(4,v/maxT*100)+'%" title="'+k+': '+v+'"></i>'}).join('')+'</div>'+
  '<p class="lbl" style="margin-top:14px">Practice by world</p>'+ALLW.map(w=>'<div class="wb"><span>'+w.name+'</span><span class="tr"><i style="width:'+((wt[w.id]||0)/maxW*100)+'%;background:var('+w.col+')"></i></span><span>'+(wt[w.id]||0)+'</span></div>').join('')+
  (longest?'<p class="lbl" style="margin-top:14px">Longest answer heard ('+longest.n+' words)</p><p style="margin:0;font-weight:800">“'+esc(longest.a)+'”</p>':'')+
- '</div>'+
- '<div class="panel"><h3 style="font-size:22px;margin-bottom:8px">What he said recently</h3><div class="log">'+(ST.log.slice(0,30).map(l=>'<div><small>'+esc(l.d)+' · '+esc((ALLW.find(w=>w.id===l.w)||{}).name||'')+' · '+esc(l.q)+'</small><br>“'+esc(l.a)+'”'+(l.ok===1?' ✓':l.ok===0?' <small>(not matched)</small>':'')+'</div>').join('')||'<p class="note">Nothing yet. Answers show up here after his first mission.</p>')+'</div></div>'+
- '<div class="panel"><h3 style="font-size:22px;margin-bottom:8px">Settings</h3><div class="set">'+
-  '<div class="lbl" style="margin:4px 0 0">The kids’ faces and names</div><div class="faces">'+ROLES.map(r=>'<div class="rioset" data-r="'+r.id+'"><div class="rioprev">'+CAST[dispName(r.id)].svg+'</div><div class="set" style="flex:1;gap:6px"><label>Name<input type="text" class="fName" value="'+esc(dispName(r.id))+'" maxlength="14"></label><div class="small"><button class="go alt fUp" type="button">Upload photo</button><button class="go alt fDel" type="button"'+(face(r.id).photo?'':' hidden')+'>Use the drawing</button><input type="file" class="fFile" accept="image/*" hidden><span class="note fMsg"></span></div></div></div>').join('')+'</div><p class="note" style="margin:0">Pick a photo, then crop just the head. With a photo, the kid wears a Santa or elf suit and hat. '+(ACCT.mode==='cloud'?'Photos are saved privately to your account, inside this child’s profile.':'Photos are saved only in this browser on this device.')+'</p>'+  '<label>Child’s name<input type="text" id="sName" value="'+esc(ST.name)+'" maxlength="20"></label>'+
+ '</div>')+('<div class="panel"><h3 style="font-size:22px;margin-bottom:8px">What he said recently</h3><div class="log">'+(ST.log.slice(0,30).map(l=>'<div><small>'+esc(l.d)+' · '+esc((ALLW.find(w=>w.id===l.w)||{}).name||'')+' · '+esc(l.q)+'</small><br>“'+esc(l.a)+'”'+(l.ok===1?' ✓':l.ok===0?' <small>(not matched)</small>':'')+'</div>').join('')||'<p class="note">Nothing yet. Answers show up here after his first mission.</p>')+'</div></div>')+'</section>'+
+ '<section class="pt" data-t="prof"><div class="panel">'+profCard('pp')+'<div class="set" style="margin-top:14px">'+('<label>Child’s name<input type="text" id="sName" value="'+esc(ST.name)+'" maxlength="20"></label>')+'<p class="note" style="margin:-4px 0 0">The kids use this name to cheer him on.</p></div>'+
+  '<p class="lbl" style="margin-top:14px">Stickers collected</p><div class="pstk">'+(stk?ST.stickers.map(k=>'<span title="'+esc((IT[k]||{}).n||k)+'">'+svg(k)+'</span>').join(''):'<p class="note" style="margin:0">None yet. He earns one at the end of each mission.</p>')+'</div></div></section>'+
+ '<section class="pt" data-t="models"><div class="panel"><h3 class="ph">Model kids</h3><p class="note" style="margin:0 0 10px">These kids say each sentence first, so he can copy them. You can rename them and use real photos of friends, cousins or siblings.</p>'+
+  '<ol class="msteps"><li>Type a new name in the <b>Name</b> box.</li><li>Tap <b>Upload photo</b> and pick a clear, front-facing photo.</li><li>Drag and zoom so only the head fits in the circle, then save.</li><li>Tap <b>Use the drawing</b> any time to go back to the cartoon face.</li></ol>'+('<div class="faces">'+ROLES.map(r=>'<div class="rioset" data-r="'+r.id+'"><div class="rioprev">'+CAST[dispName(r.id)].svg+'</div><div class="set" style="flex:1;gap:6px"><label>Name<input type="text" class="fName" value="'+esc(dispName(r.id))+'" maxlength="14"></label><div class="small"><button class="go alt fUp" type="button">Upload photo</button><button class="go alt fDel" type="button"'+(face(r.id).photo?'':' hidden')+'>Use the drawing</button><input type="file" class="fFile" accept="image/*" hidden><span class="note fMsg"></span></div></div></div>').join('')+'</div><p class="note" style="margin:0">Pick a photo, then crop just the head. With a photo, the kid wears a Santa or elf suit and hat. '+(ACCT.mode==='cloud'?'Photos are saved privately to your account, inside this child’s profile.':'Photos are saved only in this browser on this device.')+'</p>')+'</div></section>'+
+ '<section class="pt" data-t="set">'+('<div class="panel"><h3 class="ph">Speech and listening</h3><div class="set">'+
+  '<label>Language and accent<select id="sLang">'+LANGS.map(([v,l])=>'<option value="'+v+'"'+((ST.lang||'en-IN')===v?' selected':'')+'>'+l+'</option>').join('')+'</select></label><p class="note" style="margin:-4px 0 0">Used for the mic and the kids’ voices. Indian English is the default.</p>'+
   '<label>How close his words must be<select id="sStrict">'+[['gentle','Gentle (best for Indian English)'],['normal','Normal'],['strict','Strict']].map(([v,l])=>'<option value="'+v+'"'+((ST.strict||'gentle')===v?' selected':'')+'>'+l+'</option>').join('')+'</select></label>'+
   '<label>Extra tries per sentence<select id="sRet">'+[0,1,2,3,99].map(v=>'<option value="'+v+'"'+(ST.retries===v?' selected':'')+'>'+(v===99?'Until he says it':v)+'</option>').join('')+'</select></label>'+
   '<label>Times to say each sentence<select id="sReps">'+[1,2,3,4,5].map(v=>'<option'+(ST.reps===v?' selected':'')+'>'+v+'</option>').join('')+'</select></label>'+
   '<label>Turns per mission<select id="sLen">'+[3,5,8].map(v=>'<option'+(ST.len===v?' selected':'')+'>'+v+'</option>').join('')+'</select></label>'+
   '<label>Hands-free listening (mic starts with each mission)<input type="checkbox" id="sHF"'+(ST.handsFree!==false?' checked':'')+'></label>'+
   '<div class="mictest"><button class="go alt" id="micTestBtn" type="button">Test the microphone</button><div class="note" id="micTestOut">Mic: '+esc(micEngine())+'. Tap the button and say “hello”.</div></div>'+
+  '</div></div><div class="panel"><h3 class="ph">Sound and look</h3><div class="set">'+
   '<label>Cheering sounds when he gets it<input type="checkbox" id="sSfx"'+(ST.sfx!==false?' checked':'')+'></label>'+
   '<label>Soft background music<input type="checkbox" id="sMus"'+(ST.music!==false?' checked':'')+'></label>'+
   '<label>Characters talk out loud<input type="checkbox" id="sVoice"'+(ST.voiceOn?' checked':'')+'></label>'+
   '<label>Voice speed<select id="sRate">'+[['0.8','Slow'],['0.95','Normal'],['1.1','A bit faster']].map(([v,l])=>'<option value="'+v+'"'+(String(ST.rate)===v?' selected':'')+'>'+l+'</option>').join('')+'</select></label>'+
   '<label>Calm mode (softer colours, no animation)<input type="checkbox" id="sCalm"'+(ST.calm?' checked':'')+'></label>'+
   '<label>Bigger text<input type="checkbox" id="sBig"'+(ST.big?' checked':'')+'></label>'+
+  '</div></div><div class="panel"><h3 class="ph">Progress tools</h3><div class="set">'+
   '<label>Open all worlds<input type="checkbox" id="sAll"'+(ST.unlockAll?' checked':'')+'></label>'+
   '<div class="small"><button class="go alt" id="sCopy">Copy progress</button><button class="go alt" id="sReset">Reset progress</button><span class="note" id="sMsg"></span></div>'+
- '</div></div>'+
- '<div class="panel"><h3 style="font-size:22px;margin-bottom:8px">How to use it</h3><ul style="margin:0;padding-left:20px">'+
+ '</div></div>')+'</section>'+
+ '<section class="pt" data-t="acct">'+('<div class="panel"><h3 style="font-size:22px;margin-bottom:8px">Parent PIN</h3><p class="note" style="margin:0 0 8px">The parent corner opens only with this PIN.</p><button class="go alt" id="pinChg">'+(getPin()?'Change PIN':'Set a PIN')+'</button></div>')+('<div class="panel"><h3 style="font-size:22px;margin-bottom:8px">Account</h3>'+(ACCT.mode==='cloud'&&ACCT.user?'<p>Signed in as <b>'+esc(ACCT.user.email||'')+'</b>. Playing as <b>'+esc(ST.name||'Player')+'</b>. Progress saves to your account.</p><div class="small"><button class="go alt" id="aSwitch">Switch or add child</button><button class="go alt" id="aOut">Sign out</button><button class="go alt" id="aDelKid">Delete this child’s profile</button><button class="go alt" id="aDel">Delete account and all data</button></div>':'<p>Not signed in. Progress is saved on this device only.</p><div class="small"><button class="go" id="aIn">Sign in to save to the cloud</button></div>')+'<div class="msg" id="aMsg"></div></div>')+'</section>'+
+ '<section class="pt" data-t="help">'+('<div class="panel"><h3 style="font-size:22px;margin-bottom:8px">How to use it</h3><ul style="margin:0;padding-left:20px">'+
   '<li>Aim for one mission a day, about 5 to 10 minutes. Stop while it’s still fun.</li>'+
-  '<li>Sit beside him. After BYTE asks, wait at least 5 seconds before helping.</li>'+
+  '<li>Sit beside him. After the kids ask, wait at least 5 seconds before helping.</li>'+
   '<li>Describe It goes one sentence at a time: each picture gets 2 or 3 short sentences (what it is like, what it has, what it can do), each modeled by two kids, and he says just that one sentence.</li><li>Each new scene changes the backdrop and how the picture appears (its stand, angle, size and entrance). Picture colours stay the same so the sentences still match.</li><li>Each turn plays like a short video. Kid characters walk in and talk with subtitles. In Sentence Builder (and Level 1 of Describe It and Story Maker) one kid models the full sentence first, then says “Your turn!”. After two kids say the sentence, one asks “Can you say …?” and the mic listens. If his words match the sentence (small mistakes are allowed) they praise him and move on by themselves. If not, both kids model it again, until he says it (you can limit the extra tries below). Each sentence is said 5 times by default (3 to 10, set below), with new kids and a slightly changed scene each time. If he says nothing for 8 seconds, the kids ask again. Soft music plays and gets quieter while the kids talk and while he answers; the note button turns it off.</li><li>Help goes in steps: a choice question first, then a sentence starter, then a kid models the full sentence to copy.</li>'+
   '<li>Every try earns a star. The kids say his idea back a little longer, and he can copy it once if he wants. Never insist.</li>'+
   '<li>Practice starts at sentences. A level goes up after 3 missions in a world, and the next world opens after 2 missions.</li><li>At the end of each mission he says “open the surprise gift” to unwrap a sticker. After 2 tries it opens anyway.</li>'+
-  '<li>Hands-free: tapping a world turns the mic on, and it stays on for the whole mission. BYTE listens after he finishes talking. He can say “help”, “again” or “next” instead of tapping. Tap the mic button to pause listening.</li><li>If the mic can’t hear him, tap “I said it” or type what he said, so his practice still counts.</li>'+
-  '<li>Progress is saved only on this device and browser.</li>'+
- '</ul><p class="note">This is a practice tool, not therapy. Share the “words per answer” trend with his speech therapist.</p></div>';
+  '<li>Hands-free: tapping a world turns the mic on, and it stays on for the whole mission. The app listens after he finishes talking. He can say “help”, “again” or “next” instead of tapping. Tap the mic button to pause listening.</li><li>If the mic can’t hear him, tap “I said it” or type what he said, so his practice still counts.</li>'+
+  (ACCT.mode==='cloud'?'<li>Progress saves to your account, so it follows him to any device you sign in on.</li>':'<li>Progress is saved only on this device and browser. Sign in to keep it safe in the cloud.</li>')+
+ '</ul><p class="note">This is a practice tool, not therapy. Share the “words per answer” trend with his speech therapist.</p></div>')+'</section>';
+ const tabGo=k=>{PTAB=k;document.querySelectorAll('.ptab').forEach(b=>{b.classList.toggle('on',b.dataset.t===k);if(b.dataset.t===k){const st=b.parentNode;st.scrollLeft=b.offsetLeft-(st.clientWidth-b.offsetWidth)/2}});document.querySelectorAll('.pt').forEach(x=>x.hidden=x.dataset.t!==k)};
+ document.querySelectorAll('.ptab').forEach(b=>b.onclick=()=>{tabGo(b.dataset.t);scrollTo(0,0)});tabGo(PTAB);
  $('pBack').onclick=home;
  const bind=(id,fn)=>{$(id).onchange=fn};
  document.querySelectorAll('.faces .rioset').forEach(box=>{const id=box.dataset.r,q=c=>box.querySelector(c);
@@ -1528,7 +1543,8 @@ function parent(){
   q('.fDel').onclick=()=>{face(id).photo='';save();refresh()};
   q('.fFile').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const fr=new FileReader();fr.onload=()=>cropper(fr.result,url=>{face(id).photo=url;try{localStorage.setItem(LSKEY,JSON.stringify(ST));cloudSave();q('.fMsg').textContent='Photo saved.'}catch(err){face(id).photo='';q('.fMsg').textContent='That photo could not be saved here.'}refresh()},()=>{q('.fMsg').textContent='That file is not a picture I can read.'},dispName(id));fr.readAsDataURL(f);e.target.value=''};
  });
- $('sName').oninput=e=>{ST.name=e.target.value.trim().slice(0,20);save()};
+ $('sName').oninput=e=>{ST.name=e.target.value.trim().slice(0,20);save();document.querySelectorAll('.pName').forEach(n=>n.textContent=ST.name||'Add your child’s name')};
+ bind('sLang',e=>{ST.lang=e.target.value;SRLANG=ST.lang;save()});
  bind('sStrict',e=>{ST.strict=e.target.value;save()});
  bind('sRet',e=>{ST.retries=+e.target.value;save()});
  bind('sReps',e=>{ST.reps=+e.target.value;save()});
