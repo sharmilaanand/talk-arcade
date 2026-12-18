@@ -303,6 +303,18 @@ main,header{position:relative;z-index:1}
 @keyframes treeGlow{50%{filter:drop-shadow(0 0 22px #ffe27a) drop-shadow(0 10px 12px #0004)}}
 .stage.calm .xtree .bulb,.stage.calm .nextdeco,.stage.calm.treedone .xtree{animation:none}
 @media(max-width:700px){.stage.treeSt .prop{left:20%;right:20%;top:9%;bottom:44%}.nextdeco{right:-12%;width:26%}}
+
+.authbox{max-width:520px;margin:24px auto;text-align:center;display:grid;gap:14px;justify-items:center}
+.authbox>svg{width:110px;height:auto}
+.authbox h2{margin:0}
+.gbtn{display:inline-flex;align-items:center;gap:10px;background:#fff!important;color:#1b1f33!important;border:2px solid var(--line)!important;font-size:18px}
+.authbox .msg,.panel .msg{min-height:1.2em;color:var(--coral);font-weight:700}
+.kidgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;width:100%}
+.kidpick{display:grid;justify-items:center;gap:4px;border:3px solid var(--line);background:var(--card);border-radius:20px;padding:12px;font-family:"Baloo 2",Nunito,sans-serif;font-size:20px}
+.kidpick svg{width:70px;height:auto}.kidpick small{font-size:14px;color:var(--soft)}
+.authbox .set{display:grid;gap:6px;text-align:left;width:100%;font-weight:700}
+.authbox input[type=text]{font-size:20px;padding:10px 12px;border-radius:12px;border:2px solid var(--line)}
+.authbox .chk{display:flex;gap:8px;align-items:center;text-align:left}
 @media(max-width:700px){
  .stage{aspect-ratio:3/4.4;max-width:100%;border-width:5px}
  .prop{left:12%;right:12%;top:13%;bottom:50%}
@@ -330,6 +342,7 @@ main,header{position:relative;z-index:1}
  <button class="ib" id="parentBtn" aria-label="Parent corner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button>
 </div><div class="lights" aria-hidden="true"></div></header>
 <main>
+ <section class="view" id="vAuth" hidden></section>
  <section class="view" id="vHome"></section>
  <section class="view" id="vPlay" hidden></section>
  <section class="view" id="vParent" hidden></section>
@@ -564,14 +577,18 @@ const PRAISE=['Nice talking!','Great try!','Love it!','Boom! Good one.','You sai
 
 /* ---------- state ---------- */
 const DEF={retries:99,reps:2,name:'',stars:0,days:{},sessions:{},log:[],stickers:[],unlockAll:false,calm:false,big:false,voiceOn:true,rate:0.95,len:5,lastDay:'',streak:0};
+/* ---------- accounts: guest (this device) or signed-in parent with child profiles ---------- */
+const ACCT={mode:localStorage.getItem('sm_mode')||'',user:null,cid:'',kids:[]};
+let LSKEY='talkarcade';
 let ST=Object.assign({},DEF);
-try{Object.assign(ST,JSON.parse(localStorage.getItem('talkarcade')||'{}'))}catch(e){}
-ST.stickers=(ST.stickers||[]).filter(k=>k!=='stocking');
-if(ST.faces){delete ST.rioName;delete ST.rioPhoto}
-const save=()=>{try{localStorage.setItem('talkarcade',JSON.stringify(ST))}catch(e){}};
-if(!ST.v2){ST.retries=99;ST.v2=1;save()}
-if(!ST.v3){ST.reps=2;ST.v3=1;save()}
-if(!(ST.reps>=1&&ST.reps<=5))ST.reps=2;
+try{Object.assign(ST,JSON.parse(localStorage.getItem(LSKEY)||'{}'))}catch(e){}
+let saveT=null,cloudDirty=false;
+function cloudSave(now){if(ACCT.mode!=='cloud'||!ACCT.user||!ACCT.cid||!window.FBX)return;cloudDirty=true;clearTimeout(saveT);const go=()=>{cloudDirty=false;FBX.saveKid(ACCT.user.uid,ACCT.cid,{name:ST.name||'',st:JSON.stringify(ST)}).catch(e=>console.warn('cloud save',e))};if(now)go();else saveT=setTimeout(go,1500)}
+const save=()=>{try{localStorage.setItem(LSKEY,JSON.stringify(ST))}catch(e){}cloudSave()};
+addEventListener('pagehide',()=>{if(cloudDirty)cloudSave(true)});document.addEventListener('visibilitychange',()=>{if(document.hidden&&cloudDirty)cloudSave(true)});
+function migrate(){if(!ST.faces||typeof ST.faces!=="object"){ST.faces={};if(ST.rioName||ST.rioPhoto)ST.faces.Rio={name:ST.rioName||"",photo:ST.rioPhoto||""}}ST.stickers=(ST.stickers||[]).filter(k=>k!=='stocking');if(ST.faces){delete ST.rioName;delete ST.rioPhoto}
+ if(!ST.v2){ST.retries=99;ST.v2=1}if(!ST.v3){ST.reps=2;ST.v3=1}if(!(ST.reps>=1&&ST.reps<=5))ST.reps=2}
+migrate();try{localStorage.setItem(LSKEY,JSON.stringify(ST))}catch(e){}
 function applyLook(){document.documentElement.classList.toggle('calm',!!ST.calm);document.documentElement.classList.toggle('big',!!ST.big)}
 function bumpDay(){const t=today();if(ST.lastDay===t)return;ST.streak=(ST.lastDay===dayKey(1))?ST.streak+1:1;ST.lastDay=t}
 function tier(w){return Math.min(3,1+Math.floor((ST.sessions[w]||0)/3))}
@@ -836,7 +853,7 @@ function buildSession(wd){
 }
 
 /* ---------- views ---------- */
-function show(v){['vHome','vPlay','vParent'].forEach(x=>$(x).hidden=x!==v);window.scrollTo(0,0)}
+function show(v){['vAuth','vHome','vPlay','vParent'].forEach(x=>$(x).hidden=x!==v);window.scrollTo(0,0)}
 let openTh=null;
 function home(){
  hush();stopMic();stopMusic();onHeard=null;clearTimeout(NUDGE);
@@ -1213,6 +1230,7 @@ function parent(){
  const wt={};ST.log.forEach(l=>wt[l.w]=(wt[l.w]||0)+1);const maxW=Math.max(1,...Object.values(wt));
  $('vParent').innerHTML=
  '<div class="top2"><button class="back" id="pBack">Back to the app</button><h2 style="font-size:30px">Parent corner</h2></div>'+
+ '<div class="panel"><h3 style="font-size:22px;margin-bottom:8px">Account</h3>'+(ACCT.mode==='cloud'&&ACCT.user?'<p>Signed in as <b>'+esc(ACCT.user.email||'')+'</b>. Playing as <b>'+esc(ST.name||'Player')+'</b>. Progress saves to your account.</p><div class="small"><button class="go alt" id="aSwitch">Switch or add child</button><button class="go alt" id="aOut">Sign out</button><button class="go alt" id="aDelKid">Delete this child’s profile</button><button class="go alt" id="aDel">Delete account and all data</button></div>':'<p>Not signed in. Progress is saved on this device only.</p><div class="small"><button class="go" id="aIn">Sign in to save to the cloud</button></div>')+'<div class="msg" id="aMsg"></div></div>'+
  '<div class="panel"><h3 style="font-size:22px;margin-bottom:10px">Progress</h3><div class="kpis">'+
   '<div class="kpi"><b>'+ST.streak+'</b><span>day streak</span></div>'+
   '<div class="kpi"><b>'+practiced+'</b><span>days practised</span></div>'+
@@ -1225,7 +1243,7 @@ function parent(){
  '</div>'+
  '<div class="panel"><h3 style="font-size:22px;margin-bottom:8px">What he said recently</h3><div class="log">'+(ST.log.slice(0,30).map(l=>'<div><small>'+esc(l.d)+' · '+esc((ALLW.find(w=>w.id===l.w)||{}).name||'')+' · '+esc(l.q)+'</small><br>“'+esc(l.a)+'”'+(l.ok===1?' ✓':l.ok===0?' <small>(not matched)</small>':'')+'</div>').join('')||'<p class="note">Nothing yet. Answers show up here after his first mission.</p>')+'</div></div>'+
  '<div class="panel"><h3 style="font-size:22px;margin-bottom:8px">Settings</h3><div class="set">'+
-  '<div class="lbl" style="margin:4px 0 0">The kids’ faces and names</div><div class="faces">'+ROLES.map(r=>'<div class="rioset" data-r="'+r.id+'"><div class="rioprev">'+CAST[dispName(r.id)].svg+'</div><div class="set" style="flex:1;gap:6px"><label>Name<input type="text" class="fName" value="'+esc(dispName(r.id))+'" maxlength="14"></label><div class="small"><button class="go alt fUp" type="button">Upload photo</button><button class="go alt fDel" type="button"'+(face(r.id).photo?'':' hidden')+'>Use the drawing</button><input type="file" class="fFile" accept="image/*" hidden><span class="note fMsg"></span></div></div></div>').join('')+'</div><p class="note" style="margin:0">Pick a photo, then crop just the head. With a photo, the kid wears a Santa or elf suit and hat. Photos are saved only in this browser on this device.</p>'+  '<label>Child’s name<input type="text" id="sName" value="'+esc(ST.name)+'" maxlength="20"></label>'+
+  '<div class="lbl" style="margin:4px 0 0">The kids’ faces and names</div><div class="faces">'+ROLES.map(r=>'<div class="rioset" data-r="'+r.id+'"><div class="rioprev">'+CAST[dispName(r.id)].svg+'</div><div class="set" style="flex:1;gap:6px"><label>Name<input type="text" class="fName" value="'+esc(dispName(r.id))+'" maxlength="14"></label><div class="small"><button class="go alt fUp" type="button">Upload photo</button><button class="go alt fDel" type="button"'+(face(r.id).photo?'':' hidden')+'>Use the drawing</button><input type="file" class="fFile" accept="image/*" hidden><span class="note fMsg"></span></div></div></div>').join('')+'</div><p class="note" style="margin:0">Pick a photo, then crop just the head. With a photo, the kid wears a Santa or elf suit and hat. '+(ACCT.mode==='cloud'?'Photos are saved privately to your account, inside this child’s profile.':'Photos are saved only in this browser on this device.')+'</p>'+  '<label>Child’s name<input type="text" id="sName" value="'+esc(ST.name)+'" maxlength="20"></label>'+
   '<label>How close his words must be<select id="sStrict">'+[['gentle','Gentle (best for Indian English)'],['normal','Normal'],['strict','Strict']].map(([v,l])=>'<option value="'+v+'"'+((ST.strict||'gentle')===v?' selected':'')+'>'+l+'</option>').join('')+'</select></label>'+
   '<label>Extra tries per sentence<select id="sRet">'+[0,1,2,3,99].map(v=>'<option value="'+v+'"'+(ST.retries===v?' selected':'')+'>'+(v===99?'Until he says it':v)+'</option>').join('')+'</select></label>'+
   '<label>Times to say each sentence<select id="sReps">'+[1,2,3,4,5].map(v=>'<option'+(ST.reps===v?' selected':'')+'>'+v+'</option>').join('')+'</select></label>'+
@@ -1257,7 +1275,7 @@ function parent(){
   q('.fName').oninput=e=>{face(id).name=e.target.value.trim().slice(0,14);save();refresh()};
   q('.fUp').onclick=()=>q('.fFile').click();
   q('.fDel').onclick=()=>{face(id).photo='';save();refresh()};
-  q('.fFile').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const fr=new FileReader();fr.onload=()=>cropper(fr.result,url=>{face(id).photo=url;try{localStorage.setItem('talkarcade',JSON.stringify(ST));q('.fMsg').textContent='Photo saved.'}catch(err){face(id).photo='';q('.fMsg').textContent='That photo could not be saved here.'}refresh()},()=>{q('.fMsg').textContent='That file is not a picture I can read.'},dispName(id));fr.readAsDataURL(f);e.target.value=''};
+  q('.fFile').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const fr=new FileReader();fr.onload=()=>cropper(fr.result,url=>{face(id).photo=url;try{localStorage.setItem(LSKEY,JSON.stringify(ST));cloudSave();q('.fMsg').textContent='Photo saved.'}catch(err){face(id).photo='';q('.fMsg').textContent='That photo could not be saved here.'}refresh()},()=>{q('.fMsg').textContent='That file is not a picture I can read.'},dispName(id));fr.readAsDataURL(f);e.target.value=''};
  });
  $('sName').oninput=e=>{ST.name=e.target.value.trim().slice(0,20);save()};
  bind('sStrict',e=>{ST.strict=e.target.value;save()});
@@ -1274,15 +1292,100 @@ function parent(){
  bind('sCalm',e=>{ST.calm=e.target.checked;save();applyLook()});
  bind('sBig',e=>{ST.big=e.target.checked;save();applyLook()});
  bind('sAll',e=>{ST.unlockAll=e.target.checked;save()});
+ const am=t=>{$('aMsg').textContent=t};
+ if($('aIn'))$('aIn').onclick=()=>{ACCT.mode='';localStorage.removeItem('sm_mode');authView()};
+ if($('aSwitch'))$('aSwitch').onclick=()=>{cloudSave(true);ACCT.picked=true;FBX.listKids(ACCT.user.uid).then(k=>{ACCT.kids=k;pickKid()}).catch(e=>am('Couldn’t load profiles: '+(e.code||e.message)))};
+ if($('aOut'))$('aOut').onclick=async()=>{cloudSave(true);try{await FBX.signOut()}catch(e){}ACCT.cid='';ACCT.kids=[]};
+ if($('aDelKid'))$('aDelKid').onclick=()=>{modal('<h2>Delete '+esc(ST.name||'this child')+'’s profile?</h2><p>Their stars, stickers, faces and answer log will be removed from your account. This can’t be undone.</p><div class="small"><button class="go" id="dkY">Yes, delete</button><button class="go alt" id="dkN">Keep it</button></div>');$('dkN').onclick=closeModal;
+  $('dkY').onclick=async()=>{closeModal();try{clearTimeout(saveT);cloudDirty=false;await FBX.deleteKid(ACCT.user.uid,ACCT.cid);localStorage.removeItem(LSKEY);ACCT.kids=ACCT.kids.filter(k=>k.id!==ACCT.cid);ACCT.cid='';if(ACCT.kids.length)pickKid();else newKid(false)}catch(e){am('Couldn’t delete: '+(e.code||e.message))}}};
+ if($('aDel'))$('aDel').onclick=()=>{modal('<h2>Delete your account?</h2><p>This removes your sign-in and every child profile, with all stars, stickers, faces and answer logs. This can’t be undone.</p><div class="small"><button class="go" id="daY">Yes, delete everything</button><button class="go alt" id="daN">Cancel</button></div>');$('daN').onclick=closeModal;
+  $('daY').onclick=async()=>{closeModal();am('Deleting…');try{clearTimeout(saveT);cloudDirty=false;const uid=ACCT.user.uid;await FBX.deleteAll(uid);Object.keys(localStorage).filter(k=>k.startsWith('sm_'+uid)).forEach(k=>localStorage.removeItem(k));ACCT.cid='';ACCT.kids=[]}catch(e){am('Couldn’t delete: '+(e.code||e.message)+'. Sign out, sign in again, and retry.')}}};
  $('sCopy').onclick=()=>{try{navigator.clipboard.writeText(JSON.stringify(ST,null,1)).then(()=>$('sMsg').textContent='Copied.',()=>$('sMsg').textContent='Copy was blocked here.')}catch(e){$('sMsg').textContent='Copy was blocked here.'}};
  $('sReset').onclick=()=>{modal('<h2>Reset all progress?</h2><p>Stars, stickers, streak and the answer log will be cleared on this device. Settings stay.</p><div class="small"><button class="go" id="rY">Yes, reset</button><button class="go alt" id="rN">Keep progress</button></div>');$('rN').onclick=closeModal;$('rY').onclick=()=>{const keep={v2:1,v3:1,reps:ST.reps,retries:ST.retries,name:ST.name,calm:ST.calm,big:ST.big,voiceOn:ST.voiceOn,rate:ST.rate,len:ST.len};ST=Object.assign({},DEF,keep,{days:{},sessions:{},log:[],stickers:[]});save();closeModal();parent();header()}};
  show('vParent');
 }
 
-$('homeBtn').onclick=home;
+$('homeBtn').onclick=()=>{if(ACCT.mode)home()};
 $('logoSvg').innerHTML=BYTE;
-applyLook();home();
+/* ---------- sign-in, child profiles ---------- */
+const GICON='<svg viewBox="0 0 48 48" width="24" height="24" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+function authView(msg){show('vAuth');hush();
+ $('vAuth').innerHTML='<div class="panel authbox">'+svg('byte')+'<h2>Welcome to Speech Mantra</h2><p>A grown-up signs in once. Each child gets their own profile, and progress is saved safely to your account.</p>'+
+  '<button class="go gbtn" id="gIn">'+GICON+'<span>Continue with Google</span></button>'+
+  '<p class="note">Sign in with Apple is coming with the iPhone app.</p>'+
+  '<div class="msg" id="authMsg">'+(msg||'')+'</div>'+
+  '<button class="link" id="guestBtn">Try without an account (saves on this device only)</button></div>';
+ $('gIn').onclick=async()=>{const m=$('authMsg');if(!window.FBX){m.textContent='Still connecting… check the internet and try again.';return}m.textContent='Opening Google…';try{await FBX.signIn()}catch(e){m.textContent=(e&&e.code==='auth/popup-closed-by-user')?'Sign-in was closed. Tap the button to try again.':'Sign-in didn’t work: '+((e&&(e.code||e.message))||'unknown error')}};
+ $('guestBtn').onclick=()=>{ACCT.mode='guest';localStorage.setItem('sm_mode','guest');useGuest()};
 }
+function useGuest(){LSKEY='talkarcade';ST=Object.assign({},DEF);try{Object.assign(ST,JSON.parse(localStorage.getItem(LSKEY)||'{}'))}catch(e){}migrate();buildCast();applyLook();header();home()}
+function useKid(k){ACCT.cid=k.id;LSKEY='sm_'+ACCT.user.uid+'_'+k.id;ST=Object.assign({},DEF);
+ let st=null;try{st=JSON.parse(k.st||'{}')}catch(e){}
+ let loc=null;try{loc=JSON.parse(localStorage.getItem(LSKEY)||'null')}catch(e){}
+ /* use whichever copy has more practice in it (covers saves that hadn't reached the cloud yet) */
+ const score=o=>o?((o.stars||0)*1000+((o.log||[]).length)):-1;Object.assign(ST,score(loc)>score(st)?loc:st||{});
+ migrate();try{localStorage.setItem(LSKEY,JSON.stringify(ST))}catch(e){}
+ FBX.setMeta(ACCT.user.uid,{lastKid:k.id}).catch(()=>{});
+ buildCast();applyLook();header();home()}
+function kidCard(k){let o={};try{o=JSON.parse(k.st||'{}')}catch(e){}return '<button class="kidpick" data-k="'+esc(k.id)+'">'+svg('byte')+'<b>'+esc(k.name||'Player')+'</b><small>'+(o.stars||0)+' stars</small></button>'}
+function pickKid(){show('vAuth');hush();stopMic();
+ $('vAuth').innerHTML='<div class="panel authbox"><h2>Who’s playing?</h2><div class="kidgrid">'+ACCT.kids.map(kidCard).join('')+'</div><button class="go alt" id="addKid">+ Add a child</button><p class="note">Signed in as '+esc(ACCT.user.email||ACCT.user.displayName||'')+'</p></div>';
+ document.querySelectorAll('.kidpick').forEach(b=>b.onclick=()=>useKid(ACCT.kids.find(k=>k.id===b.dataset.k)));
+ $('addKid').onclick=()=>newKid(false);
+}
+function newKid(first){show('vAuth');
+ let local=null;try{local=JSON.parse(localStorage.getItem('talkarcade')||'null')}catch(e){}
+ const has=first&&local&&((local.stars||0)>0||(local.log||[]).length);
+ $('vAuth').innerHTML='<div class="panel authbox"><h2>'+(first?'Add your child':'Add another child')+'</h2><label class="set">Child’s first name or nickname<input type="text" id="kName" maxlength="20" value="'+esc(first&&local&&local.name||'')+'" autocomplete="off"></label>'+
+  (has?'<label class="chk"><input type="checkbox" id="kBring" checked> Bring over the '+(local.stars||0)+' stars, stickers and faces already on this device</label>':'')+
+  '<button class="go" id="kSave">Save and start</button>'+(first?'':'<button class="link" id="kBack">Back</button>')+'<div class="msg" id="kMsg"></div></div>';
+ if($('kBack'))$('kBack').onclick=pickKid;
+ $('kSave').onclick=async()=>{const name=$('kName').value.trim().slice(0,20);if(!name){$('kMsg').textContent='Please type a name.';return}
+  const base=(has&&$('kBring')&&$('kBring').checked)?local:{};const st=Object.assign({},DEF,base,{name});
+  $('kMsg').textContent='Saving…';try{const k=await FBX.addKid(ACCT.user.uid,{name,st:JSON.stringify(st)});ACCT.kids.push(k);useKid(k)}catch(e){$('kMsg').textContent='Couldn’t save: '+((e&&(e.code||e.message))||'error')}};
+}
+async function signedIn(u){ACCT.user=u;ACCT.mode='cloud';localStorage.setItem('sm_mode','cloud');
+ $('vAuth').innerHTML='<div class="panel authbox"><h2>Loading your profiles…</h2></div>';show('vAuth');
+ try{ACCT.kids=await FBX.listKids(u.uid);const meta=await FBX.getMeta(u.uid);
+  if(!ACCT.kids.length)return newKid(true);
+  const last=ACCT.kids.find(k=>k.id===(meta&&meta.lastKid));
+  if(ACCT.kids.length===1)useKid(ACCT.kids[0]);else if(last&&ACCT.cid!==last.id&&!ACCT.picked)useKid(last);else pickKid();
+ }catch(e){authView('Couldn’t load your profiles: '+((e&&(e.code||e.message))||'error')+'. Check the internet and try again.')}}
+function boot(){applyLook();
+ if(ACCT.mode==='guest'){useGuest();return}
+ authView(ACCT.mode==='cloud'?'Signing you in…':'');
+ const go=()=>FBX.onUser(u=>{if(u)signedIn(u);else{ACCT.user=null;if(ACCT.mode==='cloud'){ACCT.mode='';localStorage.removeItem('sm_mode')}authView()}});
+ if(window.FBX)go();else{addEventListener('fbx-ready',go,{once:true});setTimeout(()=>{if(!window.FBX&&$('authMsg'))$('authMsg').textContent='Can’t reach the sign-in service right now. You can still try without an account.'},8000)}}
+boot();
+}
+</script>
+<script type="module">
+const cfg={apiKey:"AIzaSyAkW7gYJSs-LSkTUM6p6rHC4HnaQQDi_vM",authDomain:"speech-mantra.firebaseapp.com",projectId:"speech-mantra",storageBucket:"speech-mantra.firebasestorage.app",messagingSenderId:"25953478202",appId:"1:25953478202:web:449f622fc29294a102b703"};
+const V='13.5.1',B='https://www.gstatic.com/firebasejs/'+V+'/';
+try{
+ const {initializeApp}=await import(B+'firebase-app.js');
+ const A=await import(B+'firebase-auth.js');
+ const F=await import(B+'firebase-firestore.js');
+ const app=initializeApp(cfg),auth=A.getAuth(app);
+ let db;try{db=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(e){db=F.getFirestore(app)}
+ const prov=new A.GoogleAuthProvider();prov.setCustomParameters({prompt:'select_account'});
+ const kidsCol=uid=>F.collection(db,'users',uid,'children');
+ window.FBX={
+  onUser:cb=>A.onAuthStateChanged(auth,cb),
+  signIn:async()=>{try{return await A.signInWithPopup(auth,prov)}catch(e){if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'))return A.signInWithRedirect(auth,prov);throw e}},
+  signOut:()=>A.signOut(auth),
+  listKids:async uid=>{const q=await F.getDocs(kidsCol(uid));return q.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(a.created||0)-(b.created||0))},
+  addKid:async(uid,data)=>{const ref=F.doc(kidsCol(uid));const v=Object.assign({},data,{created:Date.now(),updated:Date.now()});await F.setDoc(ref,v);return Object.assign({id:ref.id},v)},
+  saveKid:(uid,cid,data)=>F.setDoc(F.doc(db,'users',uid,'children',cid),Object.assign({},data,{updated:Date.now()}),{merge:true}),
+  deleteKid:(uid,cid)=>F.deleteDoc(F.doc(db,'users',uid,'children',cid)),
+  getMeta:async uid=>{const d=await F.getDoc(F.doc(db,'users',uid));return d.exists()?d.data():null},
+  setMeta:(uid,data)=>F.setDoc(F.doc(db,'users',uid),data,{merge:true}),
+  deleteAll:async uid=>{const q=await F.getDocs(kidsCol(uid));for(const d of q.docs)await F.deleteDoc(d.ref);await F.deleteDoc(F.doc(db,'users',uid));
+   try{await A.deleteUser(auth.currentUser)}catch(e){if(e&&e.code==='auth/requires-recent-login'){await A.reauthenticateWithPopup(auth.currentUser,prov);await A.deleteUser(auth.currentUser)}else throw e}}
+ };
+ A.getRedirectResult(auth).catch(()=>{});
+ dispatchEvent(new Event('fbx-ready'));
+}catch(e){console.warn('Firebase failed to load',e)}
 </script>
 </body>
 </html>
