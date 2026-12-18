@@ -726,7 +726,7 @@ const micEngine=()=>DICT?'Claude dictation':SR?(IOS?'Safari speech (iPhone mode)
 let micDenied=false,micOn=false,listening=false,heardText='',partial='',rec=null,silence=null,onHeard=null,restartT=null;
 function micAvailable(){return !!(DICT||SR)}
 function dropInput(){heardText='';partial='';clearTimeout(silence)}
-function setMicUI(){musDuck();document.body.classList.toggle('lis',!!(micOn&&listening&&!talking));const b=$('micBtn');if(!b)return;const on=micOn&&listening;b.classList.toggle('on',on&&!talking);b.querySelector('span').textContent=!micOn?'Talk':talking?'Listen…':listening?'Listening':'Tap to listen'}
+function setMicUI(){musDuck();document.body.classList.toggle('lis',!!(micOn&&!talking));const b=$('micBtn');if(!b)return;const on=micOn&&listening;b.classList.toggle('on',on&&!talking);b.querySelector('span').textContent=!micOn?'Talk':talking?'Listen…':listening?'Listening':'Tap to listen'}
 function heardMsg(html){const mt=$('micTestOut');if(mt)mt.innerHTML=html;const h=$('heardBox');if(!h)return;h.dataset.k='msg';h.innerHTML=html}
 function showHeard(){const t0=(heardText+' '+partial).trim(),mt=$('micTestOut');if(mt&&t0)mt.innerHTML='I heard: “'+esc(t0)+'”';const h=$('heardBox');if(!h)return;const t=t0;if(t){h.dataset.k='msg';h.innerHTML='<div class="lbl">I heard</div><span class="t">“'+esc(t)+'”</span>'}}
 function ignoring(){return talking||Date.now()<quietUntil}
@@ -743,7 +743,7 @@ function wireDict(){
 }
 function startSR(){try{rec=new SR();rec.lang='en-IN';rec.interimResults=true;rec.continuous=!IOS;rec.maxAlternatives=4;
   rec.onresult=e=>{let f='',p='';for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal){f+=e.results[i][0].transcript;if(SES&&!ignoring())SES.alts=((SES.alts||'')+' '+[...e.results[i]].slice(1).map(a=>a.transcript).join(' ')).trim()}else p+=e.results[i][0].transcript}if(f)gotFinal(f.trim());else gotPartial(p)};
-  rec.onerror=e=>{micErr=e.error||'';if(e.error==='not-allowed'||e.error==='service-not-allowed'||e.error==='audio-capture'){micOn=false;listening=false;clearTimeout(restartT);if(e.error==='not-allowed'&&Date.now()-lastTap>1500&&!micDenied){heardMsg('<span class="t">Tap <b>Talk</b> to keep listening.</span><div class="note">iPhone needs a tap to turn the mic back on.</div>');setMicUI()}else{if(e.error==='not-allowed')micDenied=true;micFail(e.error)}}};
+  rec.onerror=e=>{micErr=e.error||'';if(micErr&&!/no-speech|aborted|not-allowed|service-not-allowed|audio-capture/.test(micErr)&&!ignoring())heardMsg('<span class="note">Mic hiccup ('+esc(micErr)+'), still listening…</span>');if(e.error==='not-allowed'||e.error==='service-not-allowed'||e.error==='audio-capture'){micOn=false;listening=false;clearTimeout(restartT);if(e.error==='not-allowed'&&Date.now()-lastTap>1500&&!micDenied){heardMsg('<span class="t">Tap <b>Talk</b> to keep listening.</span><div class="note">iPhone needs a tap to turn the mic back on.</div>');setMicUI()}else{if(e.error==='not-allowed')micDenied=true;micFail(e.error)}}};
   rec.onstart=()=>{listening=true;setMicUI()};
   rec.onend=()=>{listening=false;setMicUI();clearTimeout(restartT);if(micOn)restartT=setTimeout(()=>{if(micOn&&!listening)startSR()},IOS?150:300)};
   rec.start()}catch(e){micErr=(e&&e.name)||'start-failed';micFail(micErr)}}
@@ -806,7 +806,7 @@ function introTune(c){const t0=c.currentTime+.05,out=c.createGain();out.gain.val
  [[48,0],[55,0],[60,0],[53,1.6],[57,1.6],[60,1.6]].forEach(([m,b])=>{const t=t0+b,o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.value=mtof(m);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.035,t+.4);g.gain.setValueAtTime(.035,t+1.3);g.gain.exponentialRampToValueAtTime(.0005,t+(b?2.4:1.7));o.connect(g);g.connect(out);o.start(t);o.stop(t+2.5)});
  [72,76,79,84,79,84,88].forEach((m,i)=>nt(m,t0+i*.17,.9,.07));
  [[89,1.6],[84,1.78],[88,1.96],[91,2.14]].forEach(([m,b])=>nt(m,t0+b,1.2,.06));
- nt(96,t0+2.45,1.4,.05);setTimeout(()=>{try{if(c.state==='running')c.suspend()}catch(e){}},4500);
+ nt(96,t0+2.45,1.4,.05);setTimeout(()=>{try{if(FX===c){FX=null;c.close()}}catch(e){}},4500);
  for(let k=0;k<9;k++)nt(96+[0,3,7,12][k%4],t0+2.5+k*.07,.5,.012,'triangle')}
 /* ---------- build a session ---------- */
 /* ---- Let's Build a Christmas Tree ---- */
@@ -1631,7 +1631,7 @@ function boot(){applyLook();
  document.body.appendChild(d);let gone=false,played=false,tm=0;const go=()=>{if(gone)return;gone=true;clearTimeout(tm);d.classList.add('out');setTimeout(()=>d.remove(),450)};
  const play=()=>{if(played)return true;const c=fxCtx();if(!c||c.state!=='running')return false;played=true;introTune(c);return true};
  const st=d.querySelector('.stap');
- if(play()){d.classList.add('cast');tm=setTimeout(go,4000);d.onclick=go}
+ if(!IOS&&play()){d.classList.add('cast');tm=setTimeout(go,4000);d.onclick=go}
  else{st.textContent='Tap to start the magic ✨';st.classList.add('pulse');tm=setTimeout(go,12000);
   d.onclick=()=>{const c=fxCtx();const fin=()=>{if(play()){st.textContent='';d.classList.add('cast');clearTimeout(tm);tm=setTimeout(go,3400);d.onclick=go}else go()};if(c&&c.state!=='running')c.resume().then(fin,go);else fin()}}})();
 boot();
