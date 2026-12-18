@@ -1114,7 +1114,7 @@ function home(){
 }
 
 let SES=null;
-function startWorld(i){startMusic();if(ST.handsFree!==false&&!micOn)startMic();const wl=WL(),w=wl[i];SES={wi:i,w:w.id,th:w.th||'xmas',wl,cards:buildSession(w),i:0,rep:0,stars:0,tries:0,help:0,retry:false};card()}
+function startWorld(i){startMusic();if(ST.handsFree!==false&&!micOn)startMic();const wl=WL(),w=wl[i];SES={wi:i,w:w.id,th:w.th||(THEMES[ST.theme]?ST.theme:'xmas'),wl,cards:buildSession(w),i:0,rep:0,stars:0,tries:0,help:0,retry:false};card()}
 const ICON={
  ear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',
  mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
@@ -1367,7 +1367,7 @@ function answer(t,manual){
   if(model&&SES.tok===tok){
    for(const [n,tx] of modelLines(model,B)){if(SES.tok!==tok)return;await kid(n,tx)}
    const p=[A,canSay(c).replace('Can you say it too?','Can you say it like us?')];
-   if(SES.tok===tok){await kid(p[0],p[1]);holdCap(p)}
+   if(SES.tok===tok){await kid(p[0],p[1]);holdCap(p);['helpBtn','hearBtn','altRow'].forEach(x=>{if($(x))$(x).hidden=false})}
    return;
   }
   if(SES.tok!==tok)return;
@@ -1449,7 +1449,7 @@ function parentGate(){hush();try{stopMic()}catch(e){}
  if(!getPin()){newPin(parent);return}
  pinPad('Parent corner','Grown-ups only. Type your 4-number PIN.',async pin=>{if(await pinHash(pin)===getPin()){closeModal();parent()}else pinShake('That PIN isn’t right. Try again.')},'<button class="link" id="pinF">Forgot PIN?</button>');
  $('pinF').onclick=forgotPin}
-$('parentBtn').onclick=parentGate;
+$('parentBtn').onclick=()=>{if(ACCT.mode==='guest'||(ACCT.mode==='cloud'&&ACCT.cid))parentGate()};
 function cropper(src,done,fail,who){
  const im=new Image();
  im.onerror=()=>fail&&fail();
@@ -1678,7 +1678,7 @@ function showSplash(nm0){let nm='';try{nm=JSON.parse(localStorage.getItem('talka
  const st=d.querySelector('.stap');
  if(!IOS&&play()){d.classList.add('cast');tm=setTimeout(go,4000);d.onclick=go}
  else{st.textContent='Tap to start the magic ✨';st.classList.add('pulse');tm=setTimeout(go,12000);
-  d.onclick=()=>{const c=fxCtx();const fin=()=>{if(play()){st.textContent='';d.classList.add('cast');clearTimeout(tm);tm=setTimeout(go,3400);d.onclick=go}else go()};if(c&&c.state!=='running')c.resume().then(fin,go);else fin()}}}
+  d.onclick=()=>{const c=fxCtx();const fin=()=>{if(play()){st.style.visibility='hidden';d.classList.add('cast');clearTimeout(tm);tm=setTimeout(go,3400);d.onclick=go}else go()};if(c&&c.state!=='running')c.resume().then(fin,go);else fin()}}}
 showSplash();
 boot();
 }
