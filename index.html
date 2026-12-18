@@ -281,6 +281,10 @@ main,header{position:relative;z-index:1}
 .xtree{width:100%;height:100%;filter:drop-shadow(0 10px 12px #0004)}
 .xtree .dg{opacity:0;transition:opacity .5s}
 .xtree .dg.on{opacity:1}
+.xtree .dg.seq>*{opacity:0}
+.xtree .dg.seq>.pin{opacity:1;transform-box:fill-box;transform-origin:center;animation:pinPop .55s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pinPop{0%{opacity:0;transform:translateY(-18px) scale(.2)}100%{opacity:1;transform:none}}
+.stage.calm .xtree .dg.seq>.pin{animation:none}
 .xtree .dg.pop{animation:decoPop .9s cubic-bezier(.2,1.5,.4,1)}
 .xtree .dg[data-d=hat].pop{animation:decoDrop 1s cubic-bezier(.3,1.4,.5,1)}
 @keyframes decoDrop{0%{opacity:0;transform:translateY(-60px)}100%{opacity:1;transform:none}}
@@ -641,6 +645,11 @@ function musDuck(){if(MUS.ctx&&MUS.g&&MUS.iv)MUS.g.gain.setTargetAtTime(musLevel
 let FX=null;
 function fxCtx(){try{if(!FX){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;FX=new AC()}FX.resume();return FX}catch(e){return null}}
 function noiseBuf(c,sec){const b=c.createBuffer(1,c.sampleRate*sec,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b}
+function ding(i){if(ST.sfx===false)return;const c=fxCtx();if(!c)return;const t=c.currentTime+.01,sc=[0,4,7,12,16,19,24],f0=mtof(84+sc[i%sc.length]);
+ [[1,.22],[2.76,.06],[5.4,.03]].forEach(([m,a])=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f0*m;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+.008);g.gain.exponentialRampToValueAtTime(.0008,t+.9);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+1)})}
+function doneSound(){if(ST.sfx===false)return;const c=fxCtx();if(!c)return;const t0=c.currentTime+.02;
+ [79,84,88,91,96].forEach((m,i)=>{const t=t0+i*.11;[[1,.2],[2.76,.05]].forEach(([k,a])=>{const o=c.createOscillator(),g=c.createGain();o.type=k===1?'triangle':'sine';o.frequency.value=mtof(m)*k;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+.01);g.gain.exponentialRampToValueAtTime(.0008,t+(i===4?1.4:.6));o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+1.5)})});
+ const nb=noiseBuf(c,.6),s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain(),t=t0+.5;s.buffer=nb;f.type='highpass';f.frequency.value=6000;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.08,t+.05);g.gain.exponentialRampToValueAtTime(.001,t+.6);s.connect(f);f.connect(g);g.connect(c.destination);s.start(t);s.stop(t+.6)}
 function cheer(big){
  if(ST.sfx===false)return;const c=fxCtx();if(!c)return;const t0=c.currentTime+.02,out=c.createGain();out.gain.value=big?.55:.45;out.connect(c.destination);
  /* happy fanfare */
@@ -707,16 +716,17 @@ const WIRES=[[150,128,252,128,18],[118,222,284,222,22],[84,318,318,318,24]];
 function bulbs(){let o='';let n=0;WIRES.forEach(([x1,y1,x2,y2,sag])=>{o+='<path d="M'+x1+' '+y1+'Q'+((x1+x2)/2)+' '+(y1+sag*2)+' '+x2+' '+y2+'" stroke="#1c2a1c" stroke-width="2.5" fill="none"/>';const k=Math.round((x2-x1)/26);for(let i=0;i<=k;i++){const t=i/k,x=x1+(x2-x1)*t,y=y1+4*sag*t*(1-t),ci=n%5;o+='<g class="bulb" style="animation-delay:'+((n++%5)*.3)+'s"><rect x="'+(x-2.5).toFixed(1)+'" y="'+(y-1).toFixed(1)+'" width="5" height="5" fill="#555"/><ellipse cx="'+x.toFixed(1)+'" cy="'+(y+9).toFixed(1)+'" rx="5.5" ry="7.5" fill="url(#g3b'+ci+')" filter="url(#g3glow)"/></g>'}});return o}
 const TIER=(top,by,hw)=>{let p='M200 '+top+'L'+(200+hw)+' '+by;const n=6,st=2*hw/n;for(let i=0;i<n;i++){const xa=200+hw-st*i,xb=xa-st;p+='Q'+(xa-st/2)+' '+(by+14)+' '+xb+' '+by}return p+'Z'};
 const TIERS=[[50,155,74],[110,255,116],[188,352,156]];
+const PW=x=>'<g>'+x+'</g>';
 const DECOSVG={
  lights:bulbs(),
- balls:[[185,95],[225,128],[150,190],[250,212],[120,298],[205,292],[285,322],[160,338]].map(([x,y])=>BALL(x,y,'#d62839')).join(''),
- bells:[[212,72],[168,140],[232,178],[140,262],[262,268],[305,338]].map(([x,y])=>BELL(x,y)).join(''),
- canes:[[238,145],[172,226],[262,296],[98,330]].map(([x,y])=>CANE(x,y)).join(''),
+ balls:[[185,95],[225,128],[150,190],[250,212],[120,298],[205,292],[285,322],[160,338]].map(([x,y])=>PW(BALL(x,y,'#d62839'))).join(''),
+ bells:[[212,72],[168,140],[232,178],[140,262],[262,268],[305,338]].map(([x,y])=>PW(BELL(x,y))).join(''),
+ canes:[[238,145],[172,226],[262,296],[98,330]].map(([x,y])=>PW(CANE(x,y))).join(''),
  tinsel:'<g fill="none" stroke-linecap="round"><g stroke="#9aa8bc" stroke-width="9" stroke-dasharray="2 4" opacity=".8"><path d="M165 107Q205 122 238 102"/><path d="M135 174Q200 198 265 172"/><path d="M110 264Q200 292 292 260"/><path d="M70 346Q200 374 332 344"/></g><g stroke="#ffffff" stroke-width="5" stroke-dasharray="1 6"><path d="M165 105Q205 120 238 100"/><path d="M135 172Q200 196 265 170"/><path d="M110 262Q200 290 292 258"/><path d="M70 344Q200 372 332 342"/></g></g>',
- gifts:GIFTB(66,362,66,46,'#2f6fd6','#f5c542')+GIFTB(250,354,74,54,'#1f8a4c','#e3262e')+GIFTB(144,382,42,28,'#f5c542','#e3262e'),
+ gifts:PW(GIFTB(66,362,66,46,'#2f6fd6','#f5c542'))+PW(GIFTB(250,354,74,54,'#1f8a4c','#e3262e'))+PW(GIFTB(144,382,42,28,'#f5c542','#e3262e')),
  star:(()=>{const P=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?36*.45:36;P.push([200+rr*Math.cos(a),40+rr*Math.sin(a)])}
   let f='';for(let i=0;i<10;i++){const a=P[i],b=P[(i+1)%10];f+='<path d="M200 40L'+a[0].toFixed(1)+' '+a[1].toFixed(1)+'L'+b[0].toFixed(1)+' '+b[1].toFixed(1)+'z" fill="'+(i%2?'#ff6b72':'#a3101a')+'" opacity="'+(i%2?.55:.45)+'"/>'}
-  return '<path d="'+STARP(200,40,44)+'" fill="#ffd2d2" opacity=".35" filter="url(#g3soft)"/><path d="'+STARP(200,40,36)+'" fill="url(#g3red)" stroke="#7d0b12" stroke-width="2.5" stroke-linejoin="round"/>'+f+'<circle cx="190" cy="28" r="3" fill="#fff"/>'})()
+  return '<g><path d="'+STARP(200,40,44)+'" fill="#ffd2d2" opacity=".35" filter="url(#g3soft)"/><path d="'+STARP(200,40,36)+'" fill="url(#g3red)" stroke="#7d0b12" stroke-width="2.5" stroke-linejoin="round"/>'+f+'<circle cx="190" cy="28" r="3" fill="#fff"/></g>'})()
 };
 const DECOICON={
  lights:'<svg viewBox="0 0 120 80"><path d="M8 20Q60 70 112 20" stroke="#1c2a1c" stroke-width="3" fill="none"/>'+[[20,34],[40,46],[60,50],[80,46],[100,34]].map(([x,y],i)=>'<rect x="'+(x-3)+'" y="'+(y-6)+'" width="6" height="6" fill="#555"/><ellipse cx="'+x+'" cy="'+(y+6)+'" rx="7" ry="10" fill="url(#g3b'+i+')" filter="url(#g3glow)"/>').join('')+'</svg>',
@@ -754,15 +764,15 @@ const SBALL=(cx,cy,r)=>'<ellipse cx="'+cx+'" cy="'+(cy+r*.92)+'" rx="'+(r*.95)+'
  '<ellipse cx="'+(cx-r*.38)+'" cy="'+(cy-r*.4)+'" rx="'+(r*.22)+'" ry="'+(r*.13)+'" fill="#fff" opacity=".9" transform="rotate(-35 '+(cx-r*.38)+' '+(cy-r*.4)+')"/>';
 const COAL=(x,y,r)=>'<circle cx="'+(x+1)+'" cy="'+(y+2)+'" r="'+r+'" fill="#0003"/><circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="url(#g3coal)"/><circle cx="'+(x-r*.35)+'" cy="'+(y-r*.35)+'" r="'+(r*.28)+'" fill="#fff" opacity=".8"/>';
 const SNOWSVG={
- base:SBALL(200,322,80),
- mid:SBALL(200,206,60),
- head:SBALL(200,112,45),
- eyes:COAL(184,102,7.5)+COAL(216,102,7.5),
- nose:'<path d="M199 113l48 9-48 9z" fill="#0002" transform="translate(2 3)"/><path d="M198 112l48 9-48 9z" fill="url(#g3carrot)" stroke="#b9550a" stroke-width="1.5" stroke-linejoin="round"/><path d="M210 114l-2 6M222 117l-2 5M234 119l-1 3" stroke="#b9550a" stroke-width="1.5" stroke-linecap="round"/><path d="M200 115l30 5" stroke="#ffd29a" stroke-width="2" opacity=".8" stroke-linecap="round"/>'+[[180,134],[190,139],[200,141],[210,139],[220,134]].map(([x,y])=>COAL(x,y,3.3)).join(''),
- buttons:COAL(200,180,7.5)+COAL(200,206,7.5)+COAL(200,232,7.5),
- arms:'<g stroke-linecap="round" fill="none"><g stroke="#4a2c18" stroke-width="9"><path d="M148 196L72 150M96 164l-8-26M84 157l-26 2"/><path d="M252 196L328 150M304 164l8-26M316 157l26 2"/></g><g stroke="#a8774a" stroke-width="3"><path d="M146 192L74 147M94 160l-7-20"/><path d="M254 192L326 147M306 160l7-20"/></g></g>',
- scarf:'<path d="M154 152q46 24 92 0l4 20q-50 28-100 0z" fill="url(#g3scarf)"/><path d="M152 158q48 24 96 0" stroke="#0003" stroke-width="3" fill="none"/><path d="M218 166l8 60h26l-12-64z" fill="url(#g3scarf)"/><path d="M226 226l-2 8M232 226l-1 8M238 226v8M244 226l1 8M250 226l2 8" stroke="#d62839" stroke-width="3" stroke-linecap="round"/><path d="M226 216h24M224 204h24" stroke="#f5c542" stroke-width="4"/><path d="M168 164q32 14 64 0" stroke="#f5c542" stroke-width="4" fill="none"/><path d="M219 168l3 20" stroke="#0003" stroke-width="4"/>',
- hat:'<ellipse cx="200" cy="74" rx="56" ry="11" fill="#000" opacity=".25" transform="translate(0 4)"/><ellipse cx="200" cy="72" rx="54" ry="10" fill="url(#g3hat)"/><path d="M166 70V20q0-6 34-6t34 6v50q-34 8-68 0z" fill="url(#g3hat)"/><ellipse cx="200" cy="18" rx="34" ry="6" fill="#4a5068"/><path d="M166 54q34 8 68 0v12q-34 8-68 0z" fill="url(#g3scarf)"/><circle cx="222" cy="58" r="4" fill="#e3262e"/><circle cx="228" cy="55" r="4" fill="#e3262e"/><path d="M214 52q6-10 14-2M230 54q8-8 12 2" fill="#1f8a4c"/><path d="M174 24v28" stroke="#fff" stroke-width="4" opacity=".18" stroke-linecap="round"/>'
+ base:PW(SBALL(200,322,80)),
+ mid:PW(SBALL(200,206,60)),
+ head:PW(SBALL(200,112,45)),
+ eyes:PW(COAL(184,102,7.5))+PW(COAL(216,102,7.5)),
+ nose:'<g><path d="M199 113l48 9-48 9z" fill="#0002" transform="translate(2 3)"/><path d="M198 112l48 9-48 9z" fill="url(#g3carrot)" stroke="#b9550a" stroke-width="1.5" stroke-linejoin="round"/><path d="M210 114l-2 6M222 117l-2 5M234 119l-1 3" stroke="#b9550a" stroke-width="1.5" stroke-linecap="round"/><path d="M200 115l30 5" stroke="#ffd29a" stroke-width="2" opacity=".8" stroke-linecap="round"/></g>'+[[180,134],[190,139],[200,141],[210,139],[220,134]].map(([x,y])=>PW(COAL(x,y,3.3))).join(''),
+ buttons:PW(COAL(200,180,7.5))+PW(COAL(200,206,7.5))+PW(COAL(200,232,7.5)),
+ arms:'<g stroke-linecap="round" fill="none"><path d="M148 196L72 150M96 164l-8-26M84 157l-26 2" stroke="#4a2c18" stroke-width="9"/><path d="M146 192L74 147M94 160l-7-20" stroke="#a8774a" stroke-width="3"/></g><g stroke-linecap="round" fill="none"><path d="M252 196L328 150M304 164l8-26M316 157l26 2" stroke="#4a2c18" stroke-width="9"/><path d="M254 192L326 147M306 160l7-20" stroke="#a8774a" stroke-width="3"/></g>',
+ scarf:'<g><path d="M154 152q46 24 92 0l4 20q-50 28-100 0z" fill="url(#g3scarf)"/><path d="M152 158q48 24 96 0" stroke="#0003" stroke-width="3" fill="none"/><path d="M218 166l8 60h26l-12-64z" fill="url(#g3scarf)"/><path d="M226 226l-2 8M232 226l-1 8M238 226v8M244 226l1 8M250 226l2 8" stroke="#d62839" stroke-width="3" stroke-linecap="round"/><path d="M226 216h24M224 204h24" stroke="#f5c542" stroke-width="4"/><path d="M168 164q32 14 64 0" stroke="#f5c542" stroke-width="4" fill="none"/><path d="M219 168l3 20" stroke="#0003" stroke-width="4"/></g>',
+ hat:'<g><ellipse cx="200" cy="74" rx="56" ry="11" fill="#000" opacity=".25" transform="translate(0 4)"/><ellipse cx="200" cy="72" rx="54" ry="10" fill="url(#g3hat)"/><path d="M166 70V20q0-6 34-6t34 6v50q-34 8-68 0z" fill="url(#g3hat)"/><ellipse cx="200" cy="18" rx="34" ry="6" fill="#4a5068"/><path d="M166 54q34 8 68 0v12q-34 8-68 0z" fill="url(#g3scarf)"/><circle cx="222" cy="58" r="4" fill="#e3262e"/><circle cx="228" cy="55" r="4" fill="#e3262e"/><path d="M214 52q6-10 14-2M230 54q8-8 12 2" fill="#1f8a4c"/><path d="M174 24v28" stroke="#fff" stroke-width="4" opacity=".18" stroke-linecap="round"/></g>'
 };
 const SNOWVB={base:'110 234 180 190',mid:'134 138 132 140',head:'148 60 104 106',eyes:'166 86 68 34',nose:'172 102 80 46',buttons:'174 166 52 80',arms:'52 126 296 84',scarf:'146 140 112 100',hat:'136 4 128 90'};
 const SNOWGHOST={base:'<circle cx="200" cy="322" r="80"/>',mid:'<circle cx="200" cy="206" r="60"/>',head:'<circle cx="200" cy="112" r="45"/>',hat:'<path d="M150 66h16V12h68v54h16v12H150z"/>'};
@@ -1079,13 +1089,13 @@ function answer(t,manual){
  if(nope)first=[A,'Uh-uh! '+pick(['Almost!','Not quite.','So close!'])+' Let’s try again.'];
  SES.fb=true;SES.canRetry=!!model;
  const addDeco=c.kind==='tree'&&!model&&(SES.deco||0)<=c.step;
- if(addDeco)decorate(c.step);
  const tok=SES.tok=(SES.tok||0)+1;
  if(t)heardMsg('<b>You</b> “'+esc(t)+'”'+(modelCard?(ok?' <span class="ok">✓</span>':''):''));
- if(!nope)stars(sc.stars);
+ if(!nope&&!addDeco)stars(sc.stars);
  $('choices').hidden=true;$('helpBtn').hidden=true;$('hearBtn').hidden=true;$('altRow').hidden=true;if($('typeForm'))$('typeForm').hidden=true;
  (async()=>{
   if(nope){kidEl(A).classList.add('nope');heardMsg('<b>You</b> “'+esc(t)+'” <span class="no">?</span>')}
+  if(addDeco){talking=true;dropInput();setMicUI();await decorate(c.step);stars(sc.stars);talking=false;quietUntil=Date.now()+500;setMicUI()}
   if(!nope&&(ok||!model)&&ST.sfx!==false){cheer();talking=true;dropInput();setMicUI();await new Promise(r=>setTimeout(r,1200));talking=false;quietUntil=Date.now()+500}
   await kid(first[0],first[1]);
   kidEl(A)&&kidEl(A).classList.remove('nope');
@@ -1101,7 +1111,12 @@ function answer(t,manual){
   if(SES.tok===tok){if(modelCard&&ok&&c.kind!=='tree'&&(SES.rep||0)+1<ST.reps){SES.rep=(SES.rep||0)+1;card()}else next()}
  })();
 }
-function decorate(i){SES.deco=i+1;const g=document.querySelector('.xtree .dg[data-d="'+BUILDS[SES.cards[SES.i].b].steps[i].id+'"]');if(g){g.classList.add('on','pop')}const gh=document.querySelector('.xtree .ghost');gh&&gh.remove();const nd=$('nextDeco');nd&&nd.classList.add('fly')}
+function decorate(i){SES.deco=i+1;const g=document.querySelector('.xtree .dg[data-d="'+BUILDS[SES.cards[SES.i].b].steps[i].id+'"]');const nd=$('nextDeco');nd&&nd.classList.add('fly');
+ if(!g)return Promise.resolve();const kids=[...g.children],slow=!ST.calm,gap=slow?Math.max(230,Math.min(650,3600/kids.length)):60;
+ g.classList.add('seq','on');
+ return new Promise(res=>{let k=0;const step=()=>{if(k>=kids.length){const gh=document.querySelector('.xtree .ghost');gh&&gh.remove();setTimeout(()=>{doneSound();g.classList.remove('seq');kids.forEach(x=>x.classList.remove('pin'));setTimeout(res,slow?700:100)},250);return}
+   if(k===kids.length-1){const gh=document.querySelector('.xtree .ghost');gh&&gh.remove()}
+   kids[k].classList.add('pin');if(kids[k].tagName!=='path'||kids.length<=2)ding(k);k++;setTimeout(step,gap)};setTimeout(step,350)})}
 function next(){hush();dropInput();clearTimeout(NUDGE);SES.rep=0;if(SES.i<SES.cards.length-1){SES.i++;card()}else finish()}
 function finish(){
  SES.fin=true;clearTimeout(NUDGE);const w=SES.w;ST.sessions[w]=(ST.sessions[w]||0)+1;
