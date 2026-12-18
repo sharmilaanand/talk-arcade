@@ -307,7 +307,12 @@ main,header{position:relative;z-index:1}
  .stage{aspect-ratio:3/4.4;max-width:100%;border-width:5px}
  .prop{left:12%;right:12%;top:13%;bottom:50%}
  .prop .board{width:112%}
- .kid{width:36%;bottom:13%}.kid.L{left:-3%}.kid.R{right:-3%}
+ .kid{width:36%;bottom:13%}
+ .you{left:50%;transform:translateX(-50%);top:58px;max-width:88%;width:max-content;text-align:center;font-size:16px;border-radius:14px;padding:3px 12px;line-height:1.25}
+ .you .lbl{display:inline;margin-right:6px}
+ .you .note{white-space:normal}
+ .prop{top:17%}
+ .stage.treeSt .prop{top:15%!important}.kid.L{left:-3%}.kid.R{right:-3%}
  .hud .ttl{display:none}
  .cap{bottom:68px;font-size:20px}
  .choices{top:auto;bottom:40%}
@@ -645,11 +650,11 @@ function musDuck(){if(MUS.ctx&&MUS.g&&MUS.iv)MUS.g.gain.setTargetAtTime(musLevel
 let FX=null;
 function fxCtx(){try{if(!FX){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;FX=new AC()}FX.resume();return FX}catch(e){return null}}
 function noiseBuf(c,sec){const b=c.createBuffer(1,c.sampleRate*sec,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b}
-function ding(i){if(ST.sfx===false)return;const c=fxCtx();if(!c)return;const t=c.currentTime+.01,sc=[0,4,7,12,16,19,24],f0=mtof(84+sc[i%sc.length]);
- [[1,.22],[2.76,.06],[5.4,.03]].forEach(([m,a])=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f0*m;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+.008);g.gain.exponentialRampToValueAtTime(.0008,t+.9);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+1)})}
+function ding(i){if(ST.sfx===false)return;const c=fxCtx();if(!c)return;const t=c.currentTime+.01,sc=[0,2,4,7,9,12,14],f0=mtof(76+sc[i%sc.length]);
+ [[1,.075],[2,.012]].forEach(([m,a])=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f0*m;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+.03);g.gain.exponentialRampToValueAtTime(.0005,t+1.1);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+1)})}
 function doneSound(){if(ST.sfx===false)return;const c=fxCtx();if(!c)return;const t0=c.currentTime+.02;
- [79,84,88,91,96].forEach((m,i)=>{const t=t0+i*.11;[[1,.2],[2.76,.05]].forEach(([k,a])=>{const o=c.createOscillator(),g=c.createGain();o.type=k===1?'triangle':'sine';o.frequency.value=mtof(m)*k;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+.01);g.gain.exponentialRampToValueAtTime(.0008,t+(i===4?1.4:.6));o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+1.5)})});
- const nb=noiseBuf(c,.6),s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain(),t=t0+.5;s.buffer=nb;f.type='highpass';f.frequency.value=6000;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.08,t+.05);g.gain.exponentialRampToValueAtTime(.001,t+.6);s.connect(f);f.connect(g);g.connect(c.destination);s.start(t);s.stop(t+.6)}
+ [72,76,79,84].forEach((m,i)=>{const t=t0+i*.16;[[1,.07],[2,.01]].forEach(([k,a])=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=mtof(m)*k;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+.04);g.gain.exponentialRampToValueAtTime(.0005,t+(i===3?1.4:.7));o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+1.5)})});
+ const nb=noiseBuf(c,.6),s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain(),t=t0+.5;s.buffer=nb;f.type='highpass';f.frequency.value=6000;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.015,t+.1);g.gain.exponentialRampToValueAtTime(.001,t+.6);s.connect(f);f.connect(g);g.connect(c.destination);s.start(t);s.stop(t+.6)}
 function cheer(big){
  if(ST.sfx===false)return;const c=fxCtx();if(!c)return;const t0=c.currentTime+.02,out=c.createGain();out.gain.value=big?.55:.45;out.connect(c.destination);
  /* happy fanfare */
@@ -914,7 +919,7 @@ function kidVoice(g){const vs=sysVoices().sort((a,b)=>rankV(b)-rankV(a));const f
 let LEFT='Rio',RIGHT='Maya';
 const PHONE=()=>window.matchMedia&&matchMedia('(max-width:700px)').matches;
 function sceneHTML(inner,opts){
- opts=opts||{};const below=PHONE();
+ opts=opts||{};const below=false;
  return '<div class="stage'+(ST.calm?' calm':'')+(opts.v?' v'+opts.v:'')+(opts.tree?' treeSt':'')+'" id="stage">'+(opts.bg||BG)+
   '<div class="prop" id="prop">'+inner+'</div>'+
   '<div class="choices" id="choices" hidden></div>'+
