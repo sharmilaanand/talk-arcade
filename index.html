@@ -977,7 +977,7 @@ function wantN(){const n=+ST.words;return n>=WMIN&&n<=WMAX?n:3}
 function fitPick(cands){const N=wantN(),c=cands.filter(Boolean),d=s=>Math.abs(WC(s)-N)+(WC(s)<N?.5:0);let best=1e9;c.forEach(s=>{best=Math.min(best,d(s))});return pick(c.filter(s=>d(s)===best))}
 const byLen=a=>a[wantN()-WMIN];
 function wordsSel(id,v){v=+v>=WMIN&&+v<=WMAX?+v:3;
- return '<label>Target words per sentence<select id="'+id+'">'+[2,3,4,5].map(n=>'<option value="'+n+'"'+(v===n?' selected':'')+'>'+n+' words'+(n===3?' (default)':'')+'</option>').join('')+'</select></label><p class="note" style="margin:-4px 0 0">Every world’s sentences change to this length, like “Red star.” (2), “Add the star.” (3), “Add the red star.” (4). Go up one when it feels easy.</p>'}
+ return '<label>Target words per sentence<select id="'+id+'">'+[2,3,4,5].map(n=>'<option value="'+n+'"'+(v===n?' selected':'')+'>'+n+(n===3?' (default)':' words')+'</option>').join('')+'</select></label><p class="note" style="margin:-4px 0 0">Every world’s sentences change to this length, like “Red star.” (2), “Add the star.” (3), “Add the red star.” (4). Go up one when it feels easy.</p>'}
 const goalN=m=>Math.max(1,Math.min(wantN(),WC(m)));
 /* build scenes: one sentence per length [2,3,4,5 words] for each step */
 const BUILDLEN={
@@ -1453,7 +1453,8 @@ async function replay(){const c=SES.cards[SES.i];const tok=SES.tok=(SES.tok||0)+
 function showChoices(c){const b=$('choices');if(!b)return;b.hidden=false;b.innerHTML=c.cp.map(k=>'<button class="pc" data-k="'+k+'">'+svg(k)+'<span>'+esc(IT[k].n)+'</span></button>').join('');b.querySelectorAll('.pc').forEach(x=>x.onclick=()=>kid(RIGHT,IT[x.dataset.k].n))}
 function route(t,manual){
  if(!SES)return;const c=SES.cards[SES.i];
- if(!manual){
+ /* a short line he was asked to say (like "What do you eat?") is an answer, not a command */
+ if(!manual&&!(c&&c.m&&matchScore(t,c.m)>=.7)){
   if(CMD(t,/ (next|skip|done|go on) /)){next();return}
   if(CMD(t,/ (again|repeat|what) /)&&!SES.fb){replay();return}
   if(CMD(t,/ (help|help me|i don'?t know|dunno) /)&&!SES.fb){help();return}
@@ -1751,7 +1752,7 @@ function parent(){
  if($('aDel'))$('aDel').onclick=()=>{modal('<h2>Delete your account?</h2><p>This removes your sign-in and every child profile, with all stars, stickers, faces and answer logs. This can’t be undone.</p><div class="small"><button class="go" id="daY">Yes, delete everything</button><button class="go alt" id="daN">Cancel</button></div>');$('daN').onclick=closeModal;
   $('daY').onclick=async()=>{closeModal();am('Deleting…');try{clearTimeout(saveT);cloudDirty=false;const uid=ACCT.user.uid;await FBX.deleteAll(uid);Object.keys(localStorage).filter(k=>k.startsWith('sm_'+uid)).forEach(k=>localStorage.removeItem(k));localStorage.removeItem('sm_pinH');ACCT.cid='';ACCT.kids=[]}catch(e){am('Couldn’t delete: '+(e.code||e.message)+'. Sign out, sign in again, and retry.')}}};
  $('sCopy').onclick=()=>{try{navigator.clipboard.writeText(JSON.stringify(ST,null,1)).then(()=>$('sMsg').textContent='Copied.',()=>$('sMsg').textContent='Copy was blocked here.')}catch(e){$('sMsg').textContent='Copy was blocked here.'}};
- $('sReset').onclick=()=>{modal('<h2>Reset all progress?</h2><p>Stars, stickers, streak and the answer log will be cleared on this device. Settings stay.</p><div class="small"><button class="go" id="rY">Yes, reset</button><button class="go alt" id="rN">Keep progress</button></div>');$('rN').onclick=closeModal;$('rY').onclick=()=>{const keep={};['v2','v3','reps','retries','name','calm','big','voiceOn','rate','len','faces','theme','strict','sfx','music','handsFree','unlockAll','lang'].forEach(k=>{if(ST[k]!==undefined)keep[k]=ST[k]});ST=Object.assign({},DEF,keep,{days:{},sessions:{},log:[],stickers:[],stars:0,streak:0,lastDay:''});migrate();buildCast();save();closeModal();parent();header()}};
+ $('sReset').onclick=()=>{modal('<h2>Reset all progress?</h2><p>Stars, stickers, streak and the answer log will be cleared on this device. Settings stay.</p><div class="small"><button class="go" id="rY">Yes, reset</button><button class="go alt" id="rN">Keep progress</button></div>');$('rN').onclick=closeModal;$('rY').onclick=()=>{const keep={};['v2','v3','reps','words','retries','name','calm','big','voiceOn','rate','len','faces','theme','strict','sfx','music','handsFree','unlockAll','lang'].forEach(k=>{if(ST[k]!==undefined)keep[k]=ST[k]});ST=Object.assign({},DEF,keep,{days:{},sessions:{},log:[],stickers:[],stars:0,streak:0,lastDay:''});migrate();buildCast();save();closeModal();parent();header()}};
  if(FIRSTSET){FIRSTSET=false;const d=document.createElement('div');d.className='panel welcomeSet';d.innerHTML='<h3>Welcome! Let’s set things up'+(ST.name?' for '+esc(ST.name):'')+'</h3><p>Here you can add photos of faces for the kids, rename them, pick how many times each sentence repeats, and turn the voice and calm mode on or off. You can change all of this later. Next, you’ll pick a 4-number parent PIN, so only grown-ups can open this corner from the gear button.</p><button class="go" id="wsGo">I’m done, start playing</button>';$('vParent').prepend(d);$('wsGo').onclick=()=>{if(!getPin())newPin(home);else home()};scrollTo(0,0)}
  show('vParent');
 }
