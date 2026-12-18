@@ -1368,7 +1368,8 @@ function boot(){applyLook();
  if(ACCT.mode==='guest'){useGuest();return}
  authView(GBACK?(GBACK.err||'Signing you in…'):ACCT.mode==='cloud'?'Signing you in…':'');
  let pend=GBACK&&GBACK.tok;
- const go=()=>FBX.onUser(u=>{if(u)signedIn(u);else if(pend){const t=pend;pend=null;FBX.signInWithToken(t).catch(e=>authView('Sign-in didn’t work: '+((e&&(e.code||e.message))||'unknown error')))}else{ACCT.user=null;if(ACCT.mode==='cloud'){ACCT.mode='';localStorage.removeItem('sm_mode')}authView(GBACK&&GBACK.err||'')}});
+ const go=()=>FBX.onUser(u=>{if(u)signedIn(u);else if(pend){const t=pend;pend=null;const tw=setTimeout(()=>{if($('authMsg')&&/Signing/.test($('authMsg').textContent))$('authMsg').textContent='Still waiting for Firebase to sign you in. Check the internet, then reload the page.'},15000);FBX.signInWithToken(t).then(()=>clearTimeout(tw)).catch(e=>authView('Sign-in didn’t work: '+((e&&(e.code||e.message))||'unknown error')))}else{ACCT.user=null;if(ACCT.mode==='cloud'){ACCT.mode='';localStorage.removeItem('sm_mode')}authView(GBACK&&GBACK.err||'')}});
+ setTimeout(()=>{if(!ACCT.user&&$('authMsg')&&/Signing/.test($('authMsg').textContent))$('authMsg').textContent='Sign-in is taking too long (step: '+(window.FBX?'auth':'loading')+'). Reload the page to try again.'},20000);
  if(window.FBX)go();else{addEventListener('fbx-ready',go,{once:true});setTimeout(()=>{if(!window.FBX&&$('authMsg'))$('authMsg').textContent='Can’t reach the sign-in service right now. You can still try without an account.'},8000)}}
 boot();
 }
@@ -1380,13 +1381,13 @@ try{
  const {initializeApp}=await import(B+'firebase-app.js');
  const A=await import(B+'firebase-auth.js');
  const F=await import(B+'firebase-firestore.js');
- const app=initializeApp(cfg),auth=A.getAuth(app);
+ const app=initializeApp(cfg),auth=A.initializeAuth(app,{persistence:A.browserLocalPersistence});
  let db;try{db=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(e){db=F.getFirestore(app)}
  const prov=new A.GoogleAuthProvider();prov.setCustomParameters({prompt:'select_account'});
  const kidsCol=uid=>F.collection(db,'users',uid,'children');
  window.FBX={
   onUser:cb=>A.onAuthStateChanged(auth,cb),
-  signIn:async()=>{try{return await A.signInWithPopup(auth,prov)}catch(e){if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'))return A.signInWithRedirect(auth,prov);throw e}},
+  signIn:async()=>{try{return await A.signInWithPopup(auth,prov,A.browserPopupRedirectResolver)}catch(e){if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'))return A.signInWithRedirect(auth,prov,A.browserPopupRedirectResolver);throw e}},
   signInWithToken:t=>A.signInWithCredential(auth,A.GoogleAuthProvider.credential(t)),
   signOut:()=>A.signOut(auth),
   listKids:async uid=>{const q=await F.getDocs(kidsCol(uid));return q.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(a.created||0)-(b.created||0))},
@@ -1396,10 +1397,9 @@ try{
   getMeta:async uid=>{const d=await F.getDoc(F.doc(db,'users',uid));return d.exists()?d.data():null},
   setMeta:(uid,data)=>F.setDoc(F.doc(db,'users',uid),data,{merge:true}),
   deleteAll:async uid=>{const q=await F.getDocs(kidsCol(uid));for(const d of q.docs)await F.deleteDoc(d.ref);await F.deleteDoc(F.doc(db,'users',uid));
-   try{await A.deleteUser(auth.currentUser)}catch(e){if(e&&e.code==='auth/requires-recent-login'){await A.reauthenticateWithPopup(auth.currentUser,prov);await A.deleteUser(auth.currentUser)}else throw e}}
+   try{await A.deleteUser(auth.currentUser)}catch(e){if(e&&e.code==='auth/requires-recent-login'){await A.reauthenticateWithPopup(auth.currentUser,prov,A.browserPopupRedirectResolver);await A.deleteUser(auth.currentUser)}else throw e}}
  };
- A.getRedirectResult(auth).catch(()=>{});
- dispatchEvent(new Event('fbx-ready'));
+  dispatchEvent(new Event('fbx-ready'));
 }catch(e){console.warn('Firebase failed to load',e)}
 </script>
 </body>
