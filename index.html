@@ -315,6 +315,7 @@ main,header{position:relative;z-index:1}
 .xtree{width:100%;height:100%}
 .xtree .dg{opacity:0;transition:opacity .5s}.xtree .dkDuck{transition:transform .9s cubic-bezier(.4,0,.3,1);transform-box:view-box;transform-origin:210px 190px}.xtree .dkDuck.swim{animation:dkBob .5s ease-in-out infinite alternate}.xtree .dkHead{transform-box:view-box;transform-origin:232px 160px}.xtree .dkHead.peck{animation:dkPeck .38s ease-in-out}.xtree .dkDuck.yum .dkHead{animation:dkYum .5s ease-in-out}@keyframes dkPeck{40%{transform:rotate(38deg) translate(6px,6px)}100%{transform:none}}@keyframes dkYum{50%{transform:rotate(-12deg)}}@keyframes dkBob{to{translate:0 3px}}.xtree .dg>.gone{opacity:0!important;transform:scale(.2);transform-box:fill-box;transform-origin:center;transition:opacity .25s,transform .25s}.xtree .dg.eaten>*:not(.keep){opacity:0}
 .xtree .dg.on{opacity:1}
+.xtree:has(.dg[data-d=plaster].on) .dg[data-d=wash]{opacity:0}
 .xtree .dg.seq>*{opacity:0}
 .xtree .dg.seq>.pin{opacity:1;transform-box:fill-box;transform-origin:center;animation:pinPop .55s cubic-bezier(.2,1.6,.4,1)}
 @keyframes pinPop{0%{opacity:0;transform:translateY(-18px) scale(.2)}100%{opacity:1;transform:none}}
@@ -450,6 +451,23 @@ const RIO='<circle cx="100" cy="200" r="78" fill="#d62839"/><path d="M40 176q60-
 const BYTE='<rect x="58" y="150" width="84" height="40" rx="14" fill="#146b3a"/><rect x="40" y="36" width="120" height="104" rx="30" fill="#e8ecfb" stroke="#1b1f33" stroke-width="5"/><rect x="56" y="56" width="88" height="60" rx="18" fill="#1b1f33"/><circle cx="80" cy="84" r="10" fill="#33d1ff"/><circle cx="120" cy="84" r="10" fill="#33d1ff"/><path d="M84 102q16 10 32 0" stroke="#33d1ff" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="26" y="70" width="16" height="36" rx="8" fill="#ffcf33"/><rect x="158" y="70" width="16" height="36" rx="8" fill="#ffcf33"/><path d="M48 44Q90 -6 150 30L156 44z" fill="#d62839"/><path d="M150 30q22 -2 30 18" stroke="#d62839" stroke-width="10" fill="none" stroke-linecap="round"/><circle cx="182" cy="52" r="10" fill="#fff"/><rect x="40" y="38" width="122" height="14" rx="7" fill="#fff"/>';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+/* First Aid teddy, drawn in a 200x200 box; face is 'sad' or 'happy' */
+const TEDDY=f=>'<g fill="#a86a38"><circle cx="66" cy="36" r="16"/><circle cx="134" cy="36" r="16"/></g><g fill="#f0cfa0"><circle cx="66" cy="36" r="8"/><circle cx="134" cy="36" r="8"/></g>'+
+ '<g fill="#c98b52"><ellipse cx="54" cy="124" rx="14" ry="27" transform="rotate(25 54 124)"/><ellipse cx="146" cy="124" rx="14" ry="27" transform="rotate(-25 146 124)"/><ellipse cx="100" cy="130" rx="46" ry="44"/></g><ellipse cx="100" cy="140" rx="28" ry="25" fill="#f0cfa0"/>'+
+ '<g fill="#c98b52"><ellipse cx="68" cy="170" rx="27" ry="18"/><ellipse cx="132" cy="170" rx="27" ry="18"/></g><g fill="#f0cfa0"><ellipse cx="60" cy="173" rx="12" ry="10"/><ellipse cx="140" cy="173" rx="12" ry="10"/></g>'+
+ '<circle cx="100" cy="68" r="40" fill="#c98b52"/><ellipse cx="100" cy="84" rx="18" ry="13" fill="#f0cfa0"/><ellipse cx="100" cy="78" rx="7" ry="5" fill="#5a3418"/>'+
+ (f==='sad'?'<circle cx="86" cy="62" r="5" fill="#2a1a10"/><circle cx="114" cy="62" r="5" fill="#2a1a10"/><path d="M77 50l12 5M123 50l-12 5" stroke="#5a3418" stroke-width="3" stroke-linecap="round"/><path d="M92 94q8-6 16 0" stroke="#5a3418" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="80" cy="72" rx="3" ry="5" fill="#7cc4ff"/>'
+ :'<path d="M80 64q6-7 12 0M108 64q6-7 12 0" stroke="#2a1a10" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M91 89q9 9 18 0" stroke="#5a3418" stroke-width="3" fill="none" stroke-linecap="round"/><g fill="#ff9a8a" opacity=".6"><ellipse cx="76" cy="78" rx="7" ry="4"/><ellipse cx="124" cy="78" rx="7" ry="4"/></g>');
+Object.assign(D,{
+kit:S+'<path d="M76 60V44q0-10 10-10h28q10 0 10 10v16" stroke="#2fae7a" stroke-width="10" fill="none" stroke-linecap="round"/><rect x="28" y="58" width="144" height="122" rx="18" fill="#fff" stroke="#cfd8dc" stroke-width="4"/><rect x="28" y="84" width="144" height="8" fill="#e6efe9"/><rect x="38" y="64" width="124" height="10" rx="5" fill="#f4fbf7"/><rect x="86" y="100" width="28" height="68" rx="6" fill="#2fae7a"/><rect x="66" y="120" width="68" height="28" rx="6" fill="#2fae7a"/>',
+plaster:S+'<g transform="rotate(-30 100 100)"><rect x="18" y="70" width="164" height="60" rx="30" fill="#f2c79b" stroke="#d9a46f" stroke-width="3"/><rect x="72" y="74" width="56" height="52" rx="8" fill="#fbe3c8"/><g fill="#d9a46f"><circle cx="38" cy="90" r="3"/><circle cx="52" cy="100" r="3"/><circle cx="38" cy="110" r="3"/><circle cx="148" cy="90" r="3"/><circle cx="162" cy="100" r="3"/><circle cx="148" cy="110" r="3"/></g></g>',
+bandage:S+'<rect x="88" y="152" width="98" height="26" rx="4" fill="#fafafa" stroke="#d8d8d8" stroke-width="3"/><path d="M120 158v14M140 158v14M160 158v14" stroke="#e6e6e6" stroke-width="3"/><circle cx="88" cy="110" r="68" fill="#fafafa" stroke="#d8d8d8" stroke-width="4"/><circle cx="88" cy="110" r="46" fill="none" stroke="#e6e6e6" stroke-width="3"/><circle cx="88" cy="110" r="24" fill="#eef1f4" stroke="#cfd5db" stroke-width="3"/><circle cx="88" cy="110" r="10" fill="#cfd8dc"/>',
+icepack:S+'<rect x="32" y="48" width="136" height="116" rx="28" fill="#7cc4ff" stroke="#3d8fd6" stroke-width="4"/><rect x="46" y="60" width="52" height="14" rx="7" fill="#fff" opacity=".55"/><g stroke="#fff" stroke-width="7" stroke-linecap="round"><path d="M100 78v64M72 94l56 32M72 126l56-32"/></g>',
+thermometer:S+'<g transform="rotate(-35 100 100)"><rect x="96" y="156" width="8" height="30" rx="4" fill="#9aa9c4"/><rect x="80" y="8" width="40" height="154" rx="20" fill="#fff" stroke="#9aa9c4" stroke-width="4"/><rect x="88" y="34" width="24" height="56" rx="5" fill="#d8f5e7" stroke="#2fae7a" stroke-width="2"/><text x="100" y="62" font-size="15" font-weight="800" text-anchor="middle" fill="#1f7a55" font-family="Baloo 2,sans-serif" transform="rotate(90 100 62)">37°</text><circle cx="100" cy="114" r="9" fill="#2fae7a"/></g>',
+water:S+'<path d="M54 28h92l-10 152q-1 8-9 8H73q-8 0-9-8z" fill="#eef8ff" stroke="#9fc9ee" stroke-width="4"/><path d="M60 82h80l-6 94q-1 6-7 6H73q-6 0-7-6z" fill="#7cc4ff" opacity=".85"/><path d="M60 82q20 8 40 0t40 0" stroke="#d4ecff" stroke-width="4" fill="none"/><path d="M70 42l5 126" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".85"/>',
+tissue:S+'<path d="M28 102h140v80H28z" fill="#9fd3ff"/><path d="M28 102l20-20h140l-20 20z" fill="#c8e7ff"/><path d="M168 102l20-20v80l-20 20z" fill="#6fb6ee"/><ellipse cx="108" cy="92" rx="36" ry="6" fill="#4a8fd0"/><path d="M88 92q-10-42 14-64q8 22 32 20q-16 20-10 44z" fill="#fff" stroke="#d6e4f0" stroke-width="3"/><g fill="#fff" opacity=".7"><circle cx="58" cy="142" r="9"/><circle cx="98" cy="152" r="9"/><circle cx="138" cy="142" r="9"/></g>',
+teddy:S+TEDDY('happy')+'<g transform="rotate(30 146 124)"><rect x="132" y="118" width="28" height="11" rx="5" fill="#f2c79b" stroke="#d9a46f" stroke-width="1.5"/></g>'
+});
 const svg=k=>'<svg viewBox="0 0 200 200" aria-hidden="true">'+(k==='byte'?BYTE:k==='rio'?RIO:D[k])+'</svg>';
 const svg3=k=>'<svg viewBox="0 0 200 200" aria-hidden="true"><g filter="url(#f3d)">'+D[k]+'</g></svg>';
 const msvg=k=>'<svg class="mk" viewBox="0 0 60 60" aria-hidden="true">'+M[k]+'</svg>';
@@ -495,6 +513,14 @@ pyramid:{n:'Great Pyramid',a:'the Great Pyramid',city:'Giza',co:'Egypt',k:['pyra
 wall:{n:'Great Wall',a:'the Great Wall',city:'Beijing',co:'China',k:['great wall','wall','china','beijing'],w:['very long','made of stone','on the mountains','tall towers','wiggly'],ch:'Is it long or short?',m:'The Great Wall is very long. It goes over the mountains.',can:'go over the mountains',dd:'walk on the Great Wall',p:1},
 opera:{n:'Sydney Opera House',a:'the Sydney Opera House',city:'Sydney',co:'Australia',k:['opera','sydney','australia'],w:['white','roofs like sails','by the water','shiny','music inside'],ch:'Is it by the water or in the desert?',m:'The Sydney Opera House is white. Its roofs look like sails.',can:'hold big music shows',dd:'watch a show at the Opera House',p:1},
 colosseum:{n:'Colosseum',a:'the Colosseum',city:'Rome',co:'Italy',k:['colosseum','rome','italy'],w:['round','very old','lots of arches','made of stone','huge'],ch:'Is it round or square?',m:'The Colosseum is round. It has lots of arches.',can:'hold thousands of people',dd:'explore the Colosseum',p:1},
+kit:{n:'first aid kit',a:'a first aid kit',k:['kit','first aid','box'],w:['white','a green cross','a handle','plasters inside','a zip'],ch:'Is it a first aid kit or a lunch box?',m:'The first aid kit has a green cross. It has plasters and bandages inside.',can:'help when someone is hurt',why:'someone is hurt',use:'help them',sh:'kit',f:1},
+plaster:{n:'plaster',a:'a plaster',k:['plaster','band aid','bandaid','band-aid'],w:['small','sticky','soft in the middle','covers a cut','peels off'],ch:'Do you put it on a cut or on a shoe?',m:'The plaster is small and sticky. It covers a little cut.',can:'cover a small cut',why:'my knee has a cut',use:'cover it',f:1},
+bandage:{n:'bandage',a:'a bandage',k:['bandage'],w:['white','long','soft','rolls up','wraps around'],ch:'Is it long or short?',m:'The bandage is long and white. It wraps around a sore arm.',can:'wrap a sore arm',why:'my arm hurts',use:'wrap it',f:1},
+icepack:{n:'ice pack',a:'an ice pack',k:['ice','pack','cold'],w:['cold','blue','squishy','frozen','smooth'],ch:'Is it cold or hot?',m:'The ice pack is cold and blue. It helps a bump feel better.',can:'make a bump feel better',why:'my head has a bump',use:'cool it',sh:'ice',f:1},
+thermometer:{n:'thermometer',a:'a thermometer',k:['thermometer','temperature'],w:['thin','white','beeps','a little screen','shows numbers'],ch:'Does it check if you are hot or if you are hungry?',m:'The thermometer is thin and white. It checks if you have a fever.',can:'check your temperature',why:'I feel hot',use:'check my temperature',f:1},
+water:{n:'glass of water',a:'a glass of water',k:['water','glass','drink'],w:['cool','clear','wet','fresh','in a glass'],ch:'Do you drink it or eat it?',m:'The water is cool and clear. You sip it slowly.',can:'help you feel better',why:'I am thirsty',use:'drink',sh:'water',f:1},
+tissue:{n:'tissue',a:'a tissue',k:['tissue','tissues'],w:['soft','white','thin','in a box','for your nose'],ch:'Is it for your nose or your feet?',m:'The tissue is soft and white. You use it to wipe your nose.',can:'wipe a runny nose',why:'my nose is runny',use:'wipe it',f:1},
+teddy:{n:'teddy',a:'a teddy',k:['teddy','bear'],w:['soft','brown','cuddly','fluffy','round ears'],ch:'Is it soft or hard?',m:'The teddy is soft and brown. It is nice to hug.',can:'give cosy hugs',why:'I feel sad',use:'hug',f:1},
 duck:{n:'duck',a:'a duck',k:['duck','quack'],w:['yellow','orange beak','swims','soft feathers','quacks'],ch:'Does it swim or fly a plane?',m:'The duck is yellow. It has an orange beak.',can:'swim in the pond',s:1},
 kennel:{n:'kennel',a:'a kennel',k:['kennel','dog house','doghouse','house'],w:['red roof','wooden','door','name sign','cosy'],ch:'Is it a house for a dog or a fish?',m:'The kennel has a red roof. It is a cosy house for a dog.',can:'keep a dog warm',s:1}
 };
@@ -504,7 +530,8 @@ const GADGETS=['phone','fold','watch','headphones','drone','robot','tablet'];
 const XMAS=['tree','gift','snowman','reindeer','bell'];
 const SHELTER=['dog','cat','rabbit','bowl','ball','kennel','duck'];
 const PLACES=['taj','eiffel','liberty','bigben','pyramid','wall','opera','colosseum'];
-const mixPool=(n,th)=>{if(th==='shelter'||th==='places'||th==='chef'){const s=shuffle(th==='places'?PLACES:th==='chef'?FOODS:SHELTER);return [...Array(n)].map((_,i)=>s[i%s.length])}const x=shuffle(XMAS).slice(0,Math.ceil(n/2)),o=shuffle(KEYS.filter(k=>!IT[k].x&&!IT[k].p&&!IT[k].f)).slice(0,n-x.length);return shuffle(x.concat(o))};
+const FIRSTAID=['kit','plaster','bandage','icepack','thermometer','water','tissue','teddy'];
+const mixPool=(n,th)=>{if(th==='shelter'||th==='places'||th==='firstaid'||th==='chef'){const s=shuffle(th==='places'?PLACES:th==='firstaid'?FIRSTAID:th==='chef'?FOODS:SHELTER);return [...Array(n)].map((_,i)=>s[i%s.length])}const x=shuffle(XMAS).slice(0,Math.ceil(n/2)),o=shuffle(KEYS.filter(k=>!IT[k].x&&!IT[k].p&&!IT[k].f&&!IT[k].fd)).slice(0,n-x.length);return shuffle(x.concat(o))};
 
 const CapA=x=>x.charAt(0).toUpperCase()+x.slice(1);
 const PFRAMES=[
@@ -861,34 +888,32 @@ tomato:S+'<circle cx="100" cy="112" r="68" fill="#e8382f"/><circle cx="76" cy="8
 potato:S+'<path d="M30 110q-4-50 60-60q80-8 84 50q2 54-70 64q-70 6-74-54z" fill="#c9965a"/><path d="M50 96q20-30 60-30" stroke="#e3b47c" stroke-width="8" fill="none" stroke-linecap="round" opacity=".7"/>'+[[70,120],[120,100],[140,140],[96,150],[60,90]].map(([x,y])=>'<ellipse cx="'+x+'" cy="'+y+'" rx="4" ry="3" fill="#8a5a2b"/>').join(''),
 onion:S+ONI(100,112,2.3),
 chefhat:S+'<rect x="56" y="120" width="88" height="56" rx="8" fill="#fff" stroke="#d6dde8" stroke-width="3"/><path d="M60 140h80" stroke="#e3e8ef" stroke-width="3"/><path d="M58 124q-40-10-30-50q12-32 46-20q10-30 40-28q30 2 36 30q34-10 44 20q8 40-36 48z" fill="#fff" stroke="#d6dde8" stroke-width="3"/><path d="M80 60q10-16 30-14" stroke="#eef2f6" stroke-width="8" fill="none" stroke-linecap="round"/>',
-water:S+'<path d="M58 30h84l-10 146q-1 8-9 8H77q-8 0-9-8z" fill="#e8f6ff" stroke="#9fc9ee" stroke-width="4"/><path d="M63 80q18-6 37 0t37 0l-8 94q-1 6-7 6H78q-6 0-7-6z" fill="#7cc8ff" opacity=".7"/><path d="M72 46l8 120" stroke="#fff" stroke-width="6" opacity=".7" stroke-linecap="round"/>',
 yes:S+'<circle cx="100" cy="100" r="76" fill="#3fbf6f"/><path d="M62 102l26 26 50-56" stroke="#fff" stroke-width="16" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
 no:S+'<circle cx="100" cy="100" r="76" fill="#ef4b5a"/><path d="M68 68l64 64M132 68l-64 64" stroke="#fff" stroke-width="16" stroke-linecap="round"/>',
 maybe:S+'<circle cx="100" cy="100" r="76" fill="#ffb02c"/><path d="M56 104q11-16 22 0t22 0 22 0 22 0" stroke="#fff" stroke-width="14" fill="none" stroke-linecap="round"/>'
 });
 /* food words: n name, a with article, k heard words, w describing words, m model, t3 taste line, wi "with" extra */
 Object.assign(IT,{
-pizza:{tw:'cheesy',n:'pizza',a:'a pizza',k:['pizza'],w:['cheesy','round','hot','yummy','crunchy crust'],ch:'Is it round or square?',m:'The pizza is round and cheesy. It has red tomatoes on top.',t3:'It tastes hot and yummy.',wi:'extra cheese',f:1},
-burger:{tw:'crunchy',n:'burger',a:'a burger',k:['burger'],w:['soft bun','crispy tikki','big','juicy','yummy'],ch:'Is it a burger or a cake?',m:'The burger has a soft bun. It has a crispy tikki inside.',t3:'It tastes crunchy and yummy.',wi:'extra sauce',f:1},
-smoothie:{tw:'sweet',n:'smoothie',a:'a smoothie',k:['smoothie','shake','milkshake'],w:['cold','pink','sweet','thick','fruity'],ch:'Is it hot or cold?',m:'The smoothie is pink and cold. It has a stripy straw.',t3:'It tastes sweet and fruity.',wi:'a straw',f:1},
-cake:{tw:'sweet',n:'cake',a:'a cake',k:['cake'],w:['sweet','pink icing','soft','candles','cherries'],ch:'Is it sweet or spicy?',m:'The cake has pink icing. It has three candles on top.',t3:'It tastes sweet and soft.',wi:'cherries on top',f:1},
-icecream:{tw:'cold',n:'ice cream',a:'an ice cream',k:['ice cream','icecream','ice-cream','cone'],w:['cold','sweet','three scoops','melty','crunchy cone'],ch:'Is it hot or cold?',m:'The ice cream has three scoops. It is in a crunchy cone.',t3:'It tastes cold and sweet.',wi:'sprinkles',f:1},
-thali:{tw:'yummy',n:'thali',a:'a thali',k:['thali','plate','lunch'],w:['rice','dal','roti','lots of bowls','big plate'],ch:'Is it a plate or a cup?',m:'The thali is a big round plate. It has rice, dal and roti.',t3:'It tastes just like home.',wi:'extra roti',f:1},
-dosa:{tw:'crispy',n:'dosa',a:'a dosa',k:['dosa','dosai'],w:['crispy','golden','long','thin','chutney'],ch:'Is it crispy or soft?',m:'The dosa is long and crispy. It comes with chutney.',t3:'It tastes crispy and yummy.',wi:'coconut chutney',f:1},
-samosa:{tw:'spicy',n:'samosa',a:'a samosa',k:['samosa'],w:['crunchy','triangle','spicy','potato inside','golden'],ch:'Is it a triangle or a circle?',m:'The samosa is a crunchy triangle. It has potato inside.',t3:'It tastes spicy and crunchy.',wi:'green chutney',f:1},
-panipuri:{tw:'tangy',n:'pani puri',a:'pani puri',k:['pani puri','panipuri','puri','golgappa','gol gappa','puchka'],w:['round','crunchy','tangy water','spicy','small'],ch:'Is it round or long?',m:'Pani puri is small and round. You fill it with tangy water.',t3:'It tastes tangy and spicy.',wi:'sweet chutney',f:1},
-momos:{tw:'soft',n:'momos',a:'momos',k:['momo','momos','dumpling'],w:['soft','steamy','white','hot','dumplings'],ch:'Are they soft or crunchy?',m:'Momos are soft and white. They are hot and steamy.',t3:'They taste soft and yummy.',wi:'red chutney',f:1},
-mango:{tw:'juicy',n:'mango',a:'a mango',k:['mango','aam'],w:['orange','juicy','sweet','smooth','a green leaf'],ch:'Is it a mango or a potato?',m:'The mango is orange and juicy. It has a little green leaf.',t3:'It tastes very sweet.',wi:'cream',f:1},
-banana:{tw:'sweet',n:'banana',a:'a banana',k:['banana','kela'],w:['yellow','long','soft','curvy','you peel it'],ch:'Is it long or round?',m:'The banana is yellow and long. You peel it.',t3:'It tastes soft and sweet.',wi:'honey',f:1},
-apple:{tw:'crunchy',n:'apple',a:'an apple',k:['apple'],w:['red','round','crunchy','a green leaf','shiny'],ch:'Is it red or blue?',m:'The apple is red and round. It is crunchy.',t3:'It tastes crunchy and sweet.',wi:'peanut butter',f:1},
-tomato:{tw:'juicy',n:'tomato',a:'a tomato',k:['tomato','tamatar'],w:['red','round','juicy','green top','soft'],ch:'Is it red or purple?',m:'The tomato is red and round. It has a green top.',t3:'It tastes juicy and a bit sour.',wi:'salt',f:1},
-potato:{n:'potato',a:'a potato',k:['potato','aloo','alu'],w:['brown','bumpy','hard','round','little spots'],ch:'Is it brown or pink?',m:'The potato is brown and bumpy. It has little spots.',t3:'It tastes soft when it is cooked.',wi:'butter',f:1},
-onion:{n:'onion',a:'an onion',k:['onion','pyaaz','pyaz'],w:['purple','round','strong smell','layers','makes you cry'],ch:'Is it purple or green?',m:'The onion is purple and round. It has lots of layers.',t3:'It tastes strong and sharp.',wi:'lemon',f:1},
-chefhat:{n:'chef hat',a:'a chef hat',k:['hat','chef'],w:['white','tall','puffy','soft','for cooking'],ch:'Is it a hat or a shoe?',m:'The chef hat is white and tall. It is puffy on top.',t3:'You can’t eat it, it is for the chef!',wi:'an apron',f:1},
-water:{n:'water',a:'a glass of water',k:['water','paani','pani'],w:['cold','clear','wet','in a glass','fresh'],ch:'Is it water or juice?',m:'The water is cold and clear. It is in a glass.',t3:'It tastes fresh.',wi:'ice',f:1},
-yes:{n:'yes',a:'yes',k:['yes','yeah','like'],w:['green','tick'],ch:'Yes or no?',m:'Yes, I like it.',f:1,nf:1},
-no:{n:'no',a:'no',k:['no','don’t'],w:['red','cross'],ch:'Yes or no?',m:'No, I don’t like it.',f:1,nf:1},
-maybe:{n:'maybe',a:'maybe',k:['maybe','sometimes'],w:['orange','wavy'],ch:'Yes, no or maybe?',m:'Maybe, sometimes.',f:1,nf:1}
+pizza:{tw:'cheesy',n:'pizza',a:'a pizza',k:['pizza'],w:['cheesy','round','hot','yummy','crunchy crust'],ch:'Is it round or square?',m:'The pizza is round and cheesy. It has red tomatoes on top.',t3:'It tastes hot and yummy.',wi:'extra cheese',fd:1},
+burger:{tw:'crunchy',n:'burger',a:'a burger',k:['burger'],w:['soft bun','crispy tikki','big','juicy','yummy'],ch:'Is it a burger or a cake?',m:'The burger has a soft bun. It has a crispy tikki inside.',t3:'It tastes crunchy and yummy.',wi:'extra sauce',fd:1},
+smoothie:{tw:'sweet',n:'smoothie',a:'a smoothie',k:['smoothie','shake','milkshake'],w:['cold','pink','sweet','thick','fruity'],ch:'Is it hot or cold?',m:'The smoothie is pink and cold. It has a stripy straw.',t3:'It tastes sweet and fruity.',wi:'a straw',fd:1},
+cake:{tw:'sweet',n:'cake',a:'a cake',k:['cake'],w:['sweet','pink icing','soft','candles','cherries'],ch:'Is it sweet or spicy?',m:'The cake has pink icing. It has three candles on top.',t3:'It tastes sweet and soft.',wi:'cherries on top',fd:1},
+icecream:{tw:'cold',n:'ice cream',a:'an ice cream',k:['ice cream','icecream','ice-cream','cone'],w:['cold','sweet','three scoops','melty','crunchy cone'],ch:'Is it hot or cold?',m:'The ice cream has three scoops. It is in a crunchy cone.',t3:'It tastes cold and sweet.',wi:'sprinkles',fd:1},
+thali:{tw:'yummy',n:'thali',a:'a thali',k:['thali','plate','lunch'],w:['rice','dal','roti','lots of bowls','big plate'],ch:'Is it a plate or a cup?',m:'The thali is a big round plate. It has rice, dal and roti.',t3:'It tastes just like home.',wi:'extra roti',fd:1},
+dosa:{tw:'crispy',n:'dosa',a:'a dosa',k:['dosa','dosai'],w:['crispy','golden','long','thin','chutney'],ch:'Is it crispy or soft?',m:'The dosa is long and crispy. It comes with chutney.',t3:'It tastes crispy and yummy.',wi:'coconut chutney',fd:1},
+samosa:{tw:'spicy',n:'samosa',a:'a samosa',k:['samosa'],w:['crunchy','triangle','spicy','potato inside','golden'],ch:'Is it a triangle or a circle?',m:'The samosa is a crunchy triangle. It has potato inside.',t3:'It tastes spicy and crunchy.',wi:'green chutney',fd:1},
+panipuri:{tw:'tangy',n:'pani puri',a:'pani puri',k:['pani puri','panipuri','puri','golgappa','gol gappa','puchka'],w:['round','crunchy','tangy water','spicy','small'],ch:'Is it round or long?',m:'Pani puri is small and round. You fill it with tangy water.',t3:'It tastes tangy and spicy.',wi:'sweet chutney',fd:1},
+momos:{tw:'soft',n:'momos',a:'momos',k:['momo','momos','dumpling'],w:['soft','steamy','white','hot','dumplings'],ch:'Are they soft or crunchy?',m:'Momos are soft and white. They are hot and steamy.',t3:'They taste soft and yummy.',wi:'red chutney',fd:1},
+mango:{tw:'juicy',n:'mango',a:'a mango',k:['mango','aam'],w:['orange','juicy','sweet','smooth','a green leaf'],ch:'Is it a mango or a potato?',m:'The mango is orange and juicy. It has a little green leaf.',t3:'It tastes very sweet.',wi:'cream',fd:1},
+banana:{tw:'sweet',n:'banana',a:'a banana',k:['banana','kela'],w:['yellow','long','soft','curvy','you peel it'],ch:'Is it long or round?',m:'The banana is yellow and long. You peel it.',t3:'It tastes soft and sweet.',wi:'honey',fd:1},
+apple:{tw:'crunchy',n:'apple',a:'an apple',k:['apple'],w:['red','round','crunchy','a green leaf','shiny'],ch:'Is it red or blue?',m:'The apple is red and round. It is crunchy.',t3:'It tastes crunchy and sweet.',wi:'peanut butter',fd:1},
+tomato:{tw:'juicy',n:'tomato',a:'a tomato',k:['tomato','tamatar'],w:['red','round','juicy','green top','soft'],ch:'Is it red or purple?',m:'The tomato is red and round. It has a green top.',t3:'It tastes juicy and a bit sour.',wi:'salt',fd:1},
+potato:{n:'potato',a:'a potato',k:['potato','aloo','alu'],w:['brown','bumpy','hard','round','little spots'],ch:'Is it brown or pink?',m:'The potato is brown and bumpy. It has little spots.',t3:'It tastes soft when it is cooked.',wi:'butter',fd:1},
+onion:{n:'onion',a:'an onion',k:['onion','pyaaz','pyaz'],w:['purple','round','strong smell','layers','makes you cry'],ch:'Is it purple or green?',m:'The onion is purple and round. It has lots of layers.',t3:'It tastes strong and sharp.',wi:'lemon',fd:1},
+chefhat:{n:'chef hat',a:'a chef hat',k:['hat','chef'],w:['white','tall','puffy','soft','for cooking'],ch:'Is it a hat or a shoe?',m:'The chef hat is white and tall. It is puffy on top.',t3:'You can’t eat it, it is for the chef!',wi:'an apron',fd:1},
+yes:{n:'yes',a:'yes',k:['yes','yeah','like'],w:['green','tick'],ch:'Yes or no?',m:'Yes, I like it.',fd:1,nf:1},
+no:{n:'no',a:'no',k:['no','don’t'],w:['red','cross'],ch:'Yes or no?',m:'No, I don’t like it.',fd:1,nf:1},
+maybe:{n:'maybe',a:'maybe',k:['maybe','sometimes'],w:['orange','wavy'],ch:'Yes, no or maybe?',m:'Maybe, sometimes.',fd:1,nf:1}
 });
 const FOODS=['pizza','burger','smoothie','cake','icecream','thali','dosa','samosa','panipuri','momos','mango','banana','apple','tomato','potato','onion'];
 /* need-based sentence frames for food: tier 1 short, tier 2 medium, tier 3 long */
@@ -1219,10 +1244,53 @@ function kitchenSnd(k){if(ST.sfx===false||ST.ksnd===false||!k)return;const c=fxC
  if(k==='blend'){const o=c.createOscillator(),g=c.createGain();o.type='sawtooth';o.frequency.setValueAtTime(70,t0);o.frequency.linearRampToValueAtTime(140,t0+.3);o.frequency.setValueAtTime(140,t0+1);o.frequency.linearRampToValueAtTime(60,t0+1.3);g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.025,t0+.2);g.gain.setValueAtTime(.025,t0+1.05);g.gain.exponentialRampToValueAtTime(.0005,t0+1.35);o.connect(g);g.connect(out);o.start(t0);o.stop(t0+1.4);nz(t0,1.3,1200,.8,.025)}
  if(k==='oven')[0,.5].forEach(d=>{tone(t0+d,1568,.9,.05,'sine');tone(t0+d,3136,.5,.01,'sine')});
  if(k==='ding')tone(t0,1318,1,.05,'sine')}
-const THEMES={xmas:{name:'Christmas',worlds:WORLDS,icon:'tree',tc:'#ff5d7a',tb:'#fff0f3'},shelter:{name:'Animal Shelter',worlds:SWORLDS,icon:'dog',tc:'#ffa21f',tb:'#fff6e6'},places:{name:'Places',worlds:PWORLDS,icon:'globe',tc:'#3d9bff',tb:'#eaf4ff'},chef:{name:'My Little Chef',worlds:CWORLDS,icon:'chefhat',tc:'#ff7a3d',tb:'#fff1e8'}};
-const ALLW=WORLDS.concat(SWORLDS,PWORLDS,CWORLDS);
+const FASTORIES=[
+ {s:[[['teddy'],'arrow'],[['teddy'],'bang'],[['plaster'],'heart']],l:['First, I was running in the park.','Then, I fell and hurt my knee.','Last, I told Mom and she put on a plaster.']},
+ {s:[[['thermometer'],'q'],[['thermometer'],'ring'],[['water'],'zz']],l:['First, I felt hot and tired.','Then, Dad checked my temperature.','Last, I drank some water and had a rest.']},
+ {s:[[['ball'],'bang'],[['icepack'],'arrow'],[['icepack'],'heart']],l:['First, a ball hit my head.','Then, my teacher got an ice pack.','Last, the bump felt better.']},
+ {s:[[['tissue'],'q'],[['tissue'],'arrow'],[['teddy'],'zz']],l:['First, my nose was runny.','Then, I asked for a tissue.','Last, I had a cosy nap with my teddy.']},
+ {s:[[['kit'],'bang'],[['kit'],'arrow'],[['bandage'],'heart']],l:['First, my friend hurt his arm.','Then, I ran to tell a grown-up.','Last, the grown-up wrapped a bandage on it.']}
+];
+const FAPREDICT=[
+ {p:['teddy','icepack'],q:'Teddy bumped his head. What will help?',ch:'An ice pack or a sweet?',m:'I think an ice pack will help the bump.'},
+ {p:['kit','plaster'],q:'Your friend has a small cut. What will you do?',ch:'Tell a grown-up or walk away?',m:'I think I will tell a grown-up.'},
+ {p:['thermometer','water'],q:'You feel very hot. What will Mom do?',ch:'Check your temperature or go shopping?',m:'I think Mom will check my temperature.'},
+ {p:['tissue','teddy'],q:'Teddy keeps sneezing. What does he need?',ch:'A tissue or a ball?',m:'I think Teddy needs a tissue.'},
+ {p:['dog','kit'],q:'The dog has a sore paw. What will happen?',ch:'Will we help it or ignore it?',m:'I think we will take the dog to the vet.'}
+];
+const FACHATS=[
+ {t:'Feelings',i:'teddy',turns:[
+  {q:'How are you feeling today?',st:'I feel ___.',ch:'Good or not good?',m:'I feel good today.',r:a=>'Thank you for telling me.'},
+  {q:'If your tummy hurts, what can you say?',st:'My ___ hurts.',ch:'My tummy or my head?',m:'My tummy hurts. I need help.',r:a=>'Yes! Now a grown-up knows what is wrong.'},
+  {ask:'Your turn! Ask me: How are you feeling?',st:'How are you feeling?',reply:'I feel a bit tired, so I will have a rest.'},
+  {q:'What helps you feel better?',st:'___ helps me feel better.',ch:'A rest or a hug?',cp:['teddy','water'],m:'A big hug helps me feel better.',r:a=>'That sounds lovely.'}]},
+ {t:'Getting hurt',i:'plaster',turns:[
+  {q:'Pretend you fell down. What can you say?',st:'I fell down. ___.',ch:'I need help, or I am okay?',m:'I fell down. I need help.',r:a=>'Great! A grown-up will come to help.'},
+  {q:'Where does it hurt?',st:'My ___ hurts.',ch:'Your knee or your hand?',m:'My knee hurts.',r:a=>'Thanks for telling me.'},
+  {ask:'Your turn! Ask me: Are you okay?',st:'Are you okay?',reply:'I am okay now. Thank you for asking!'},
+  {q:'What do we put on a small cut?',st:'We put on ___.',ch:'A plaster or a sock?',cp:['plaster','kit'],m:'We put on a plaster.',r:a=>'Yes, all covered!'}]},
+ {t:'Asking for help',i:'kit',turns:[
+  {q:'Your friend is hurt. Who can you tell?',st:'I can tell ___.',ch:'A teacher or nobody?',m:'I can tell my teacher.',r:a=>'Yes, that is the right thing to do.'},
+  {q:'What will you say to the teacher?',st:'Please help, ___.',ch:'My friend is hurt?',m:'Please help, my friend is hurt.',r:a=>'Clear and calm. Well done!'},
+  {ask:'Your turn! Ask me: Can you help me?',st:'Can you help me?',reply:'Yes, of course I can help you!'},
+  {q:'What is inside a first aid kit?',st:'It has ___.',ch:'Plasters or toys?',cp:['plaster','bandage'],m:'It has plasters and bandages.',r:a=>'You know your kit!'}]},
+ {t:'Feeling sick',i:'tissue',turns:[
+  {q:'When you have a cold, what is your nose like?',st:'My nose is ___.',ch:'Runny or dry?',m:'My nose is runny.',r:a=>'Achoo! Tissues help.'},
+  {q:'What can you ask for?',st:'Can I have ___, please?',ch:'A tissue or a drink?',cp:['tissue','water'],m:'Can I have a tissue, please?',r:a=>'Very polite!'},
+  {ask:'Your turn! Ask me: Do you feel sick?',st:'Do you feel sick?',reply:'No, I feel fine today. Thank you for asking!'},
+  {q:'What helps when you have a cold?',st:'___ helps.',ch:'Rest or running?',m:'Rest and warm drinks help.',r:a=>'Yes, rest is best.'}]}
+];
+const FWORLDS=[
+ {id:'f1',name:'Let’s Help Teddy',goal:'Say each sentence to help Teddy feel better.',icon:'teddy',col:'--w3',free:1},
+ {id:'f2',t:'w2',th:'firstaid',name:'What I Need',goal:'Use a sentence starter to say more.',icon:'kit',col:'--w1'},
+ {id:'f3',t:'w3',th:'firstaid',name:'Describe the Kit',goal:'Tell 2 or 3 things about a picture.',icon:'icepack',col:'--w4'},
+ {id:'f4',t:'w4',th:'firstaid',name:'Ouch Stories',goal:'Tell what happens first, then, last.',icon:'plaster',col:'--w5'},
+ {id:'f5',t:'w5',th:'firstaid',name:'Help Chat',goal:'Take turns in a real conversation.',icon:'thermometer',col:'--w2'}
+];
+const THEMES={xmas:{name:'Christmas',worlds:WORLDS,icon:'tree',tc:'#ff5d7a',tb:'#fff0f3'},shelter:{name:'Animal Shelter',worlds:SWORLDS,icon:'dog',tc:'#ffa21f',tb:'#fff6e6'},places:{name:'Places',worlds:PWORLDS,icon:'globe',tc:'#3d9bff',tb:'#eaf4ff'},firstaid:{name:'First Aid',worlds:FWORLDS,icon:'kit',tc:'#2fae7a',tb:'#e9f8f1'},chef:{name:'My Little Chef',worlds:CWORLDS,icon:'chefhat',tc:'#ff7a3d',tb:'#fff1e8'}};
+const ALLW=WORLDS.concat(SWORLDS,PWORLDS,FWORLDS,CWORLDS);
 const WL=()=>(THEMES[ST.theme]||THEMES.xmas).worlds;
-const STICKERS=['tree','snowman','reindeer','bell','phone','robot','headphones','drone','watch','fold','tablet','dog','monkey','owl','penguin','shark','giraffe','elephant','cat','rabbit','bowl','ball','kennel','duck','globe','taj','eiffel','liberty','bigben','pyramid','wall','opera','colosseum','chefhat'].concat(FOODS);
+const STICKERS=['tree','snowman','reindeer','bell','phone','robot','headphones','drone','watch','fold','tablet','dog','monkey','owl','penguin','shark','giraffe','elephant','cat','rabbit','bowl','ball','kennel','duck','globe','taj','eiffel','liberty','bigben','pyramid','wall','opera','colosseum','kit','plaster','bandage','icepack','thermometer','water','tissue','teddy','chefhat'].concat(FOODS);
 const RANKS=[[0,'Rookie'],[25,'Talker'],[70,'Speaker'],[150,'Storyteller'],[280,'Chat Pro'],[450,'Legend']];
 const CUE={
  col:{l:'Colour',i:'<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4C10 4 4 11 4 19c0 8 6 13 12 13 3 0 3-3 2-5s0-4 3-4h6c5 0 9-3 9-8C36 9 29 4 20 4z" fill="#f1e2c4" stroke="#8a6a3a" stroke-width="2"/><circle cx="12" cy="17" r="3.2" fill="#d62839"/><circle cx="18" cy="10" r="3.2" fill="#f5c542"/><circle cx="27" cy="11" r="3.2" fill="#1f8a4c"/><circle cx="30" cy="19" r="3.2" fill="#3a8fe0"/></svg>',q:c=>'What colour is the '+IT[c.pic].n+'?'},
@@ -1513,7 +1581,33 @@ function duckSVG(n,ghost){const happy=n>=DUCKSTEPS.length-1;
   (happy?'<path d="M236 118q6-7 12 0" stroke="#1d1d35" stroke-width="3.5" fill="none" stroke-linecap="round"/>':'<circle cx="244" cy="119" r="6" fill="#1d1d35"/><circle cx="246" cy="117" r="2" fill="#fff"/>')+
   '<ellipse cx="228" cy="136" rx="7" ry="4" fill="#ff9a8a" opacity=".55"/></g><path d="M160 196q24 22 60 4" stroke="#e0a000" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M132 186q-14-12-8-26q12 8 16 20z" fill="#ffd23f"/></g></g>'+
   DUCKSTEPS.map((d,i)=>'<g class="dg'+(i<n?' on'+(d.id!=='babies'?' eaten':''):'')+'" data-d="'+d.id+'">'+DUCKSVG[d.id]+'</g>').join('')+'</svg>'}
+/* ---- Let's Help Teddy (First Aid) ---- */
+const TEDSTEPS=[
+ {id:'tell',k:['okay','ok','hurt'],i:'Oh no, Teddy fell down! Let’s check on him.',m:['Are you okay, Teddy?','Are you okay? Where does it hurt?','Are you okay, Teddy? Please show me where it hurts.']},
+ {id:'wash',k:['wash','clean','water'],i:'His knee has a little cut. First, wash it.',m:['Wash the cut.','Wash the cut with water.','Let’s gently wash the cut with clean water.']},
+ {id:'plaster',k:['plaster','band'],i:'Now, a plaster!',m:['Put on a plaster.','Put a plaster on his knee.','Let’s put a sticky plaster on his sore knee.']},
+ {id:'ice',k:['ice','pack','cold'],i:'He has a bump on his head too.',m:['Get the ice pack.','Put the ice pack on his head.','Let’s hold a cold ice pack on the bump.']},
+ {id:'bandage',k:['bandage','wrap'],i:'His arm is a bit sore.',m:['Wrap the bandage.','Wrap a bandage on his arm.','Let’s wrap a soft bandage around his sore arm.']},
+ {id:'tissue',k:['tissue'],i:'Teddy has a little tear.',m:['Give him a tissue.','Give Teddy a soft tissue.','Let’s give Teddy a soft tissue to wipe his tears.']},
+ {id:'hug',k:['hug'],i:'Last, a big hug!',m:['Give Teddy a hug.','Give Teddy a big hug.','Last, let’s give Teddy a big warm hug.']}
+];
+const TDROP=(x,y)=>'<path d="M'+x+' '+(y-8)+'C'+(x+6)+' '+(y-1)+' '+(x+6)+' '+(y+5)+' '+x+' '+(y+5)+'C'+(x-6)+' '+(y+5)+' '+(x-6)+' '+(y-1)+' '+x+' '+(y-8)+'z" fill="#7cc4ff" stroke="#3d8fd6" stroke-width="1.5"/>';
+const THEART=(x,y,r)=>'<path d="M'+x+' '+(y+r)+'C'+(x-r*1.6)+' '+(y)+' '+(x-r)+' '+(y-r*1.1)+' '+x+' '+(y-r*.35)+'C'+(x+r)+' '+(y-r*1.1)+' '+(x+r*1.6)+' '+y+' '+x+' '+(y+r)+'z" fill="#ff8fab" stroke="#e2506a" stroke-width="1.5"/>';
+const TEDSVG={
+ tell:'<g><path d="M-50 4h96q8 0 8 8v24q0 8-8 8H20l-4 10-10-10h-48q-8 0-8-8V12q0-8 8-8z" fill="#fff" stroke="#2fae7a" stroke-width="3"/><text x="-2" y="30" font-size="13" font-weight="800" text-anchor="middle" fill="#2a2550" font-family="Baloo 2,Nunito,sans-serif">Ouch, my knee!</text></g>',
+ wash:TDROP(116,146)+TDROP(132,140)+TDROP(144,152),
+ plaster:'<g transform="rotate(-20 124 164)"><rect x="106" y="158" width="36" height="13" rx="6.5" fill="#f2c79b" stroke="#d9a46f" stroke-width="1.5"/><rect x="118" y="159" width="12" height="11" rx="2" fill="#fbe3c8"/></g>',
+ ice:'<g transform="rotate(18 106 34)"><rect x="90" y="23" width="32" height="21" rx="7" fill="#7cc4ff" stroke="#3d8fd6" stroke-width="2"/><path d="M106 27v13M100 30l12 7M100 37l12-7" stroke="#fff" stroke-width="2" stroke-linecap="round"/></g>',
+ bandage:[114,124,134].map(y=>'<g transform="rotate(25 54 124)"><rect x="38" y="'+y+'" width="32" height="8" rx="3" fill="#fff" stroke="#d0d0d0" stroke-width="1.5"/></g>').join(''),
+ tissue:'<path d="M152 128q-6-16 8-24q4 10 14 8q-8 10-4 22q-10 2-18-6z" fill="#fff" stroke="#c9d6e2" stroke-width="2"/>',
+ hug:'<g><path d="M-50 4h96q8 0 8 8v24q0 8-8 8H20l-4 10-10-10h-48q-8 0-8-8V12q0-8 8-8z" fill="#fff" stroke="#ff8fab" stroke-width="3"/><text x="-2" y="30" font-size="13" font-weight="800" text-anchor="middle" fill="#2a2550" font-family="Baloo 2,Nunito,sans-serif">I feel better!</text></g><g><ellipse cx="100" cy="62" rx="32" ry="16" fill="#c98b52"/><ellipse cx="100" cy="84" rx="18" ry="13" fill="#f0cfa0"/><ellipse cx="100" cy="78" rx="7" ry="5" fill="#5a3418"/><path d="M80 64q6-7 12 0M108 64q6-7 12 0" stroke="#2a1a10" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M91 89q9 9 18 0" stroke="#5a3418" stroke-width="3" fill="none" stroke-linecap="round"/><g fill="#ff9a8a" opacity=".6"><ellipse cx="76" cy="78" rx="7" ry="4"/><ellipse cx="124" cy="78" rx="7" ry="4"/></g></g>'+THEART(24,70,9)+THEART(180,46,11)+THEART(176,110,8)
+};
+const TEDICON={tell:'<svg viewBox="-62 0 120 58">'+TEDSVG.tell+'</svg>',wash:'<svg viewBox="104 130 52 32">'+TEDSVG.wash+'</svg>',hug:'<svg viewBox="0 0 60 60">'+M.heart+'</svg>'};
+function tedSVG(n){
+ return '<svg class="xtree xmap" viewBox="0 0 400 300" aria-hidden="true"><ellipse cx="210" cy="258" rx="150" ry="16" fill="#2fae7a" opacity=".25"/><g transform="translate(80 6) scale(1.3)">'+TEDDY('sad')+'<circle cx="104" cy="32" r="5" fill="#e8a07a"/><ellipse cx="124" cy="164" rx="7" ry="5" fill="#e07a6a" opacity=".85"/>'+
+  TEDSTEPS.map((d,i)=>'<g class="dg'+(i<n?' on':'')+'" data-d="'+d.id+'">'+TEDSVG[d.id]+'</g>').join('')+'</g></svg>'}
 const BUILDS={
+ teddy:{steps:TEDSTEPS,svg:tedSVG,icon:id=>TEDICON[id]||svg({ice:'icepack'}[id]||id),bg:()=>SCN.firstaid,done:[['Yay! Teddy feels much better!','Thank you for helping me!'],'You are a great helper!']},
  duck:{steps:DUCKSTEPS,svg:duckSVG,icon:id=>'<svg viewBox="'+DUCKVB[id]+'"><defs><radialGradient id="dkBody" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fff7b0"/><stop offset=".6" stop-color="#ffd23f"/><stop offset="1" stop-color="#e0a000"/></radialGradient></defs>'+DUCKSVG[id]+'</svg>',bg:()=>SCN.park,done:[['Yay! The duck is full and happy!','Quack quack! Thank you!'],'Look, the ducklings came to eat too!']},
  map:{steps:MAPSTEPS,svg:mapSVG,icon:id=>svg(id),bg:()=>SCN.world,done:[['Wow! We built a world map!','Look at all the places we visited!'],'You are a real explorer!']},
  tree:{steps:DECO,svg:(n,g)=>treeSVG(n,g==='star'?'star':''),icon:id=>DECOICON[id],bg:()=>BG,done:[['Wow! We built a Christmas tree!','Look! Our tree is finished!'],'It looks so beautiful!']},
@@ -1533,6 +1627,7 @@ function wordsSel(id,v){v=+v>=WMIN&&+v<=WMAX?+v:3;
 const goalN=m=>Math.max(1,Math.min(wantN(),WC(m)));
 /* build scenes: one sentence per length [2,3,4,5 words] for each step */
 const BUILDLEN={
+ teddy:{tell:['You okay?','Are you okay?','Are you okay, Teddy?','Where does it hurt, Teddy?'],wash:['Wash it.','Wash the cut.','Wash the cut gently.','Wash the cut with water.'],plaster:['Add plaster.','Add a plaster.','Plaster on his knee.','Put plaster on his knee.'],ice:['Ice pack.','Ice on head.','Put ice on head.','Put ice on his head.'],bandage:['Wrap bandage.','Wrap his arm.','Wrap the sore arm.','Wrap a bandage on it.'],tissue:['A tissue.','Give a tissue.','Give Teddy a tissue.','Give Teddy a soft tissue.'],hug:['Big hug!','Give a hug.','Give Teddy a hug.','Give Teddy a big hug.']},
  tree:{lights:['Add lights.','Add the lights.','Add the shiny lights.','Wrap lights around the tree.'],balls:['Red balls.','Hang red balls.','Hang the red balls.','Hang the red balls up.'],bells:['Gold bells.','Add gold bells.','Add the gold bells.','Put gold bells on it.'],canes:['Candy canes.','Hang candy canes.','Hang the candy canes.','Hang candy canes on it.'],tinsel:['Silver tinsel.','Add silver tinsel.','Add the silver tinsel.','Wrap tinsel around the tree.'],gifts:['Add presents.','Add the presents.','Presents under the tree.','Put presents under the tree.'],star:['Red star.','Add the star.','Add the red star.','Put the star on top.']},
  snowman:{base:['Big snowball.','Roll a snowball.','Roll a big snowball.','Roll a big round snowball.'],mid:['Middle snowball.','Add the middle.','Add the middle snowball.','Put the middle snowball on.'],head:['Add head.','Add his head.','Put his head on.','Put his head on top.'],eyes:['Two eyes.','Add two eyes.','Add two black eyes.','Give him two black eyes.'],nose:['Carrot nose.','Add carrot nose.','Add the carrot nose.','Give him a carrot nose.'],buttons:['Three buttons.','Add three buttons.','Add three black buttons.','Put buttons on his tummy.'],arms:['Stick arms.','Add stick arms.','Add two stick arms.','Give him two stick arms.'],scarf:['Red scarf.','Add the scarf.','Wrap the red scarf.','Wrap the scarf around him.'],hat:['Black hat.','Add the hat.','Add the black hat.','Put on his black hat.']},
  duck:{peas:['Some peas.','Give some peas.','Give the duck peas.','Give the duck some peas.'],corn:['Some corn.','Give some corn.','Give the duck corn.','Give the duck some corn.'],oats:['Some oats.','Throw some oats.','Throw the duck oats.','Throw the duck some oats.'],lettuce:['Green lettuce.','Give some lettuce.','Give the duck lettuce.','Give the duck some lettuce.'],seeds:['Tiny seeds.','Sprinkle some seeds.','Sprinkle the tiny seeds.','Sprinkle seeds for the duck.'],grapes:['Cut grapes.','Give cut grapes.','Give the duck grapes.','Give the duck some grapes.'],babies:['Come, ducklings!','Come here, ducklings!','Come here, little ducklings!','Come and eat, little ducklings!']},
@@ -1542,6 +1637,42 @@ const buildLine=(b,d)=>{const r=BUILDLEN[b]&&BUILDLEN[b][d.id];return r?byLen(r)
 /* stories, predictions and chats: the original sentence -> [2,3,4,5 words] */
 Object.assign(BUILDLEN,CHEFLEN);
 const LEN={
+'First, I was running in the park.':['Running fast.','First, I ran.','I was running fast.','First, I was running outside.'],
+'Then, I fell and hurt my knee.':['Hurt knee.','Then, I fell.','I hurt my knee.','Then, I hurt my knee.'],
+'Last, I told Mom and she put on a plaster.':['Told Mom.','I told Mom.','Mom added a plaster.','Last, Mom added a plaster.'],
+'First, I felt hot and tired.':['Felt hot.','I felt hot.','I felt very hot.','First, I felt very hot.'],
+'Then, Dad checked my temperature.':['Dad checked.','Dad checked temperature.','Dad checked my temperature.','Then, Dad checked my temperature.'],
+'Last, I drank some water and had a rest.':['I rested.','I drank water.','I had a rest.','Last, I had a rest.'],
+'First, a ball hit my head.':['Head bump.','Ball hit me.','A ball hit me.','First, a ball hit me.'],
+'Then, my teacher got an ice pack.':['Ice pack.','Teacher got ice.','My teacher got ice.','Teacher got an ice pack.'],
+'Last, the bump felt better.':['Felt better.','Bump felt better.','The bump felt better.','Last, the bump felt better.'],
+'First, my nose was runny.':['Runny nose.','Nose was runny.','My nose was runny.','First, my nose was runny.'],
+'Then, I asked for a tissue.':['Tissue, please.','Then, I asked.','I asked for tissues.','Then, I asked for tissues.'],
+'Last, I had a cosy nap with my teddy.':['Cosy nap.','Nap with teddy.','I napped with teddy.','Last, I napped with teddy.'],
+'First, my friend hurt his arm.':['Friend hurt.','Friend hurt arm.','My friend hurt himself.','First, my friend hurt himself.'],
+'Then, I ran to tell a grown-up.':['Get help!','I got help.','I told a teacher.','Then, I told a teacher.'],
+'Last, the grown-up wrapped a bandage on it.':['Bandage on.','Teacher wrapped it.','She wrapped a bandage.','Last, she wrapped a bandage.'],
+'I think an ice pack will help the bump.':['Ice pack.','An ice pack.','Ice pack will help.','An ice pack will help.'],
+'I think I will tell a grown-up.':['Tell teacher.','I’ll tell teacher.','I will tell Mom.','I will tell a teacher.'],
+'I think Mom will check my temperature.':['Check temperature.','Mom will check.','Mom checks my temperature.','Mom will check my temperature.'],
+'I think Teddy needs a tissue.':['A tissue.','He needs tissues.','Teddy needs a tissue.','I think Teddy needs tissues.'],
+'I think we will take the dog to the vet.':['The vet.','Go to vet.','Go to the vet.','We go to the vet.'],
+'I feel good today.':['Feel good.','I feel good.','I feel good today.','I feel really good today.'],
+'My tummy hurts. I need help.':['Tummy hurts.','My tummy hurts.','My tummy hurts. Help!','My tummy hurts. Help, please.'],
+'A big hug helps me feel better.':['A hug.','Hugs help me.','A hug helps me.','A big hug helps me.'],
+'I fell down. I need help.':['Need help.','I need help.','I fell. Help, please.','I fell down. Need help.'],
+'My knee hurts.':['Knee hurts.','My knee hurts.','My knee really hurts.','My knee hurts a lot.'],
+'We put on a plaster.':['A plaster.','Put a plaster.','We put a plaster.','We put on a plaster.'],
+'I can tell my teacher.':['My teacher.','Tell my teacher.','I tell my teacher.','I can tell my teacher.'],
+'Please help, my friend is hurt.':['Please help!','Help, friend hurt.','Please help, friend hurt.','Please help, he is hurt.'],
+'It has plasters and bandages.':['Plasters, bandages.','Plasters and bandages.','It has plasters inside.','It has plasters and bandages.'],
+'My nose is runny.':['Runny nose.','Nose is runny.','My nose is runny.','My nose is very runny.'],
+'Can I have a tissue, please?':['Tissue, please?','A tissue, please?','Can I have tissue?','Can I have a tissue?'],
+'Rest and warm drinks help.':['Rest helps.','Rest is best.','Rest and drinks help.','Rest and warm drinks help.'],
+'How are you feeling?':['Feeling okay?','How are you?','How are you feeling?','How are you feeling today?'],
+'Are you okay?':['You okay?','Are you okay?','Are you okay now?','Are you feeling okay now?'],
+'Can you help me?':['Help me?','Can you help?','Can you help me?','Can you help me, please?'],
+'Do you feel sick?':['Feeling sick?','You feel sick?','Do you feel sick?','Do you feel sick today?'],
 'First, I found a surprise gift.':['Found gift.','First, a gift.','I found a gift.','First, I found a gift.'],
 'Then, I opened it and a robot jumped out.':['Robot jumped!','Then, robot jumped.','A robot jumped out.','Then, a robot jumped out.'],
 'Last, I played with my new robot.':['Played together.','Last, I played.','I played with it.','Last, I played with it.'],
@@ -1685,12 +1816,13 @@ Object.assign(LEN,CHEFTALKLEN);
 const fitS=m=>LEN[m]?byLen(LEN[m]):m;
 /* Sentence Builder: sentence starters for a picture, picked to fit the length */
 function frameFit(k){const it=IT[k],a=it.a,n=it.n,C=CapA,c=[];
- if(it.f)c.push(['___, please.',C(n)+', please.'],['I want ___.','I want '+a+'.'],['More ___, please.','More '+n+', please.'],['I want more ___.','I want more '+n+'.'],['Can I have ___?','Can I have '+a+'?'],['I want ___, please.','I want '+a+', please.'],['Can I have ___, please?','Can I have '+a+', please?'],['I am hungry, I want ___.','I am hungry, I want '+a+'.'],['I like ___ because it is ___.','I like '+n+' because it is '+(it.tw||it.w[0])+'.']);
+ if(it.fd)c.push(['___, please.',C(n)+', please.'],['I want ___.','I want '+a+'.'],['More ___, please.','More '+n+', please.'],['I want more ___.','I want more '+n+'.'],['Can I have ___?','Can I have '+a+'?'],['I want ___, please.','I want '+a+', please.'],['Can I have ___, please?','Can I have '+a+', please?'],['I am hungry, I want ___.','I am hungry, I want '+a+'.'],['I like ___ because it is ___.','I like '+n+' because it is '+(it.tw||it.w[0])+'.']);
+ else if(it.f)c.push(['___, please.',C(it.sh||n)+', please.'],['Get ___.','Get '+a+'.'],['I need ___.','I need '+a+'.'],['Please get ___.','Please get '+a+'.'],['Can I have ___?','Can I have '+a+'?'],['I need ___, please.','I need '+a+', please.'],['Can I have ___, please?','Can I have '+a+', please?'],['I need ___ because ___.','I need '+a+' because '+it.why+'.']);
  else if(it.p)c.push(['___.',C(a)+'.'],['In ___.','In '+it.co+'.'],['Fly to ___.','Fly to '+it.city+'.'],['This is ___.','This is '+a+'.'],['I see ___.','I see '+a+'.'],['It is in ___.','It is in '+it.co+'.'],['Let’s fly to ___.','Let’s fly to '+it.city+'.'],['I want to see ___.','I want to see '+a+'.'],['I want to visit ___.','I want to visit '+it.co+'.'],['___ is in ___.',C(a)+' is in '+it.co+'.'],['Can we fly to ___?','Can we fly to '+it.city+'?'],['Can we visit ___, please?','Can we visit '+a+', please?']);
  else c.push(['___.',C(a)+'.'],['Look, ___.','Look, '+a+'.'],['I like ___.','I like '+a+'.'],['I see ___.','I see '+a+'.'],['I want ___.','I want '+a+'.'],['I like the ___.','I like the '+n+'.'],['I can see ___.','I can see '+a+'.'],['Can I have ___?','Can I have '+a+'?'],['The ___ can ___.','The '+n+' can '+it.can+'.'],['Look, I see ___.','Look, I see '+a+'.'],['My favourite is the ___.','My favourite is the '+n+'.'],['Can I have the ___, please?','Can I have the '+n+', please?']);
  const m=fitPick(c.map(x=>x[1]));return {f:c.find(x=>x[1]===m)[0],m}}
 /* Describe It: three facts per picture, said as a sentence that fits the length */
-const FACTS={elephant:['is huge','has a long trunk','sprays water'],giraffe:['is tall','has a long neck','eats leaves'],penguin:['is black and white','swims in cold water','waddles'],dog:['is friendly','has floppy ears','barks'],monkey:['is cheeky','climbs trees','eats bananas'],owl:['has big eyes','hoots','flies at night'],shark:['has sharp teeth','lives in the ocean','swims fast'],phone:['has a big screen','has a camera','makes calls'],fold:['folds in half','is thin','has a big screen'],watch:['goes on your wrist','tells the time','counts steps'],headphones:['are red','go over your ears','play music'],drone:['has propellers','flies up high','takes videos'],robot:['is made of metal','has glowing eyes','beeps'],tree:['is green','is tall','has a gold star'],gift:['is red','has a gold ribbon','hides a surprise'],snowman:['is white','is cold','has a carrot nose'],reindeer:['is brown','has big antlers','has a red nose'],bell:['is gold','is shiny','rings'],tablet:['is flat','has a big screen','plays videos'],cat:['is orange','has long whiskers','purrs'],rabbit:['has long ears','has a fluffy tail','hops'],bowl:['is blue','is round','holds food'],ball:['is green','is round','bounces'],globe:['is round','shows the world','spins'],taj:['is white','has a big dome','is in India'],eiffel:['is very tall','is made of iron','is in Paris'],liberty:['is green','holds a torch','is in New York'],bigben:['is a clock tower','has a big clock','is in London'],pyramid:['is made of stone','has a pointy top','is in Egypt'],wall:['is very long','is made of stone','is in China'],opera:['is white','has roofs like sails','is in Sydney'],colosseum:['is round','has lots of arches','is in Rome'],duck:['is yellow','has an orange beak','quacks'],kennel:['has a red roof','is cosy','is for a dog']};
+const FACTS={kit:['has a green cross','has a handle','has plasters'],plaster:['is small','is sticky','covers a cut'],bandage:['is white','is long','wraps an arm'],icepack:['is cold','is blue','helps a bump'],thermometer:['is thin','beeps','checks your temperature'],water:['is cool','is clear','is for drinking'],tissue:['is soft','is white','wipes your nose'],teddy:['is soft','is brown','gives cosy hugs'],elephant:['is huge','has a long trunk','sprays water'],giraffe:['is tall','has a long neck','eats leaves'],penguin:['is black and white','swims in cold water','waddles'],dog:['is friendly','has floppy ears','barks'],monkey:['is cheeky','climbs trees','eats bananas'],owl:['has big eyes','hoots','flies at night'],shark:['has sharp teeth','lives in the ocean','swims fast'],phone:['has a big screen','has a camera','makes calls'],fold:['folds in half','is thin','has a big screen'],watch:['goes on your wrist','tells the time','counts steps'],headphones:['are red','go over your ears','play music'],drone:['has propellers','flies up high','takes videos'],robot:['is made of metal','has glowing eyes','beeps'],tree:['is green','is tall','has a gold star'],gift:['is red','has a gold ribbon','hides a surprise'],snowman:['is white','is cold','has a carrot nose'],reindeer:['is brown','has big antlers','has a red nose'],bell:['is gold','is shiny','rings'],tablet:['is flat','has a big screen','plays videos'],cat:['is orange','has long whiskers','purrs'],rabbit:['has long ears','has a fluffy tail','hops'],bowl:['is blue','is round','holds food'],ball:['is green','is round','bounces'],globe:['is round','shows the world','spins'],taj:['is white','has a big dome','is in India'],eiffel:['is very tall','is made of iron','is in Paris'],liberty:['is green','holds a torch','is in New York'],bigben:['is a clock tower','has a big clock','is in London'],pyramid:['is made of stone','has a pointy top','is in Egypt'],wall:['is very long','is made of stone','is in China'],opera:['is white','has roofs like sails','is in Sydney'],colosseum:['is round','has lots of arches','is in Rome'],duck:['is yellow','has an orange beak','quacks'],kennel:['has a red roof','is cosy','is for a dog']};
 Object.assign(FACTS,{pizza:['is round','is cheesy','tastes hot and yummy'],burger:['has a soft bun','has a crispy tikki','tastes crunchy'],smoothie:['is pink','is cold','tastes sweet'],cake:['has pink icing','has three candles','tastes sweet'],icecream:['has three scoops','is cold','tastes sweet'],thali:['is a big plate','has rice and dal','tastes like home'],dosa:['is long','is crispy','comes with chutney'],samosa:['is a triangle','has potato inside','tastes spicy'],panipuri:['is small and round','has tangy water','tastes spicy'],momos:['are soft','are hot','taste yummy'],mango:['is orange','is juicy','tastes sweet'],banana:['is yellow','is long','tastes soft and sweet'],apple:['is red','is crunchy','tastes sweet'],tomato:['is red','is juicy','tastes a bit sour'],potato:['is brown','is bumpy','tastes soft when cooked'],onion:['is purple','has lots of layers','smells strong']});
 function factFit(k,p){const it=IT[k],pl=k==='headphones'||k==='momos',S=it.p?CapA(it.a):'The '+it.n,s=pl?'They':'It',last=it.n.split(' ').pop();
  const rest=p.replace(/^(is|are|has|have)\s+/,'').replace(/^(a|an|the)\s+/,''),verb=/^(is|are|has|have)\s/.test(p);
@@ -1720,6 +1852,9 @@ function buildSession(wd){
  if(w==='s1'){
   DUCKSTEPS.forEach((d,i)=>{const m=buildLine('duck',d);out.push({kind:'tree',b:'duck',step:i,peer:true,intro:d.i,q:d.i,st:'',m,keys:d.k,goalWords:goalN(m),bank:[]})});
  }
+ if(w==='f1'){
+  TEDSTEPS.forEach((d,i)=>{const m=buildLine('teddy',d);out.push({kind:'tree',b:'teddy',step:i,peer:true,intro:d.i,q:d.i,st:'',m,keys:d.k,goalWords:goalN(m),bank:[]})});
+ }
  if(w==='p1'){
   MAPSTEPS.forEach((d,i)=>{const m=buildLine('map',d);out.push({kind:'tree',b:'map',step:i,peer:true,intro:d.i,q:d.i,st:'',m,keys:d.k,goalWords:goalN(m),bank:[]})});
  }
@@ -1727,27 +1862,27 @@ function buildSession(wd){
   SNOWSTEPS.forEach((d,i)=>{const m=buildLine('snowman',d);out.push({kind:'tree',b:'snowman',step:i,peer:true,intro:d.i,q:d.i,st:'',m,keys:d.k,goalWords:goalN(m),bank:[]})});
  }
  if(w==='w2'){
-  mixPool(n,th).forEach(k=>{const fr=frameFit(k),m=fr.m;const intro=pick(IT[k].f?['Look, '+IT[k].a+'!','Yum, '+IT[k].a+'!','The chef made '+IT[k].a+'!']:IT[k].p?['Look, it’s '+IT[k].a+'!','Wow, '+IT[k].a+'!','We flew to '+IT[k].co+'!']:['Look, '+IT[k].a+'!','Wow, '+IT[k].a+'!','Hey, I found '+IT[k].a+'!']);out.push({kind:'pic',pic:k,peer:true,intro,q:intro,ch:IT[k].ch,st:fr.f,m,keys:IT[k].k,goalWords:goalN(m),bank:IT[k].w.slice(0,3),cues:t>=2?['col','has','can']:null})});
+  mixPool(n,th).forEach(k=>{const fr=frameFit(k),m=fr.m;const intro=pick(IT[k].fd?['Look, '+IT[k].a+'!','Yum, '+IT[k].a+'!','The chef made '+IT[k].a+'!']:IT[k].f?['Look, '+IT[k].a+'!','Here is '+IT[k].a+'.','Let’s open the kit. It’s '+IT[k].a+'!']:IT[k].p?['Look, it’s '+IT[k].a+'!','Wow, '+IT[k].a+'!','We flew to '+IT[k].co+'!']:['Look, '+IT[k].a+'!','Wow, '+IT[k].a+'!','Hey, I found '+IT[k].a+'!']);out.push({kind:'pic',pic:k,peer:true,intro,q:intro,ch:IT[k].ch,st:fr.f,m,keys:IT[k].k,goalWords:goalN(m),bank:IT[k].w.slice(0,3),cues:t>=2?['col','has','can']:null})});
  }
  if(w==='w3'){
   /* one sentence at a time: each picture gets 2-3 short describing sentences, one per turn */
   const items=mixPool(Math.ceil(n/3)+1,th);let left=n;
   for(const k of items){if(left<=0)break;const it=IT[k],pl=k==='headphones';
    const parts=(FACTS[k]||[]).map(f=>factFit(k,f));
-   const qs=['What '+(pl?'are':'is')+' the '+it.n+' like?',pl?'What else about them?':'What else about it?',it.f?'What does it taste like?':'What can '+(pl?'they':'it')+' do?'];
+   const qs=['What '+(pl?'are':'is')+' the '+it.n+' like?',pl?'What else about them?':'What else about it?',it.fd?'What does it taste like?':'What can '+(pl?'they':'it')+' do?'];
    const intros=['Look at '+it.a+'!','Let’s say one more thing.','And one more!'];
    parts.slice(0,Math.min(3,left)).forEach((m,i)=>{out.push({kind:'pic',pic:k,peer:true,intro:i===0?intros[0]+' '+qs[0]:intros[i]+' '+qs[i],q:qs[i],ch:it.ch,st:m,m,keys:[],goalWords:goalN(m),desc:1})});
    left-=Math.min(3,parts.length)}
  }
  if(w==='w4'){
-  const sto=pick(wd.sto||(th==='shelter'?SHSTORIES:th==='places'?PLSTORIES:STORIES));
+  const sto=pick(wd.sto||(th==='shelter'?SHSTORIES:th==='places'?PLSTORIES:th==='firstaid'?FASTORIES:STORIES));
   const sl=sto.l.map(fitS);
   sl.forEach((line,i)=>out.push({kind:'story',sto,hl:i,q:['Picture 1. What happens first?','Picture 2. What happens next?','Picture 3. What happens at the end?'][i],st:['First, ___.','Then, ___.','Last, ___.'][i],m:line,keys:[],goalWords:goalN(line)}));
   if(t>=2)out.push({kind:'story',sto,hl:-1,q:'Now tell the whole story!',st:'First… Then… Last…',m:sl.join(' '),keys:['first','then','last'],goalWords:sl.reduce((a,x)=>a+goalN(x),0)});
-  const pr=pick(wd.pre||(th==='shelter'?SHPREDICT:th==='places'?PLPREDICT:PREDICT));out.push({kind:'multi',pics:pr.p,q:pr.q,ch:pr.ch,st:'I think ___.',m:fitS(pr.m),keys:['think','because','will'],goalWords:goalN(fitS(pr.m))});
+  const pr=pick(wd.pre||(th==='shelter'?SHPREDICT:th==='places'?PLPREDICT:th==='firstaid'?FAPREDICT:PREDICT));out.push({kind:'multi',pics:pr.p,q:pr.q,ch:pr.ch,st:'I think ___.',m:fitS(pr.m),keys:['think','because','will'],goalWords:goalN(fitS(pr.m))});
  }
  if(w==='w5'){
-  const c=pick(wd.chats||(th==='shelter'?SHCHATS:th==='places'?PLCHATS:CHATS));
+  const c=pick(wd.chats||(th==='shelter'?SHCHATS:th==='places'?PLCHATS:th==='firstaid'?FACHATS:CHATS));
   c.turns.forEach(tu=>{if(tu.ask)out.push({kind:'chat',pic:c.i,ask:true,q:tu.ask.replace(tu.st,fitS(tu.st)),st:tu.st,m:fitS(tu.st),reply:tu.reply,keys:['what','how','who','where','do you','why','which'],goalWords:goalN(fitS(tu.st))});else out.push({kind:'chat',pic:c.i,q:tu.q,st:tu.st,ch:tu.ch,cp:tu.cp,m:fitS(tu.m),r:tu.r,keys:[],goalWords:goalN(fitS(tu.m))})});
   out.unshift({kind:'chat',pic:c.i,q:'Today we are chatting about '+c.t.toLowerCase()+'. Say hello to start!',st:'Hello!',m:fitS('Hello! I am ready.'),keys:['hi','hello','hey','hii'],goalWords:Math.min(2,wantN()),warm:true});
  }
@@ -1898,12 +2033,13 @@ const FLK=(c,n)=>'<g fill="'+c+'" class="flakes">'+[...Array(n)].map((_,i)=>'<ci
 const PAW=(x,y,c)=>'<g fill="'+c+'"><ellipse cx="'+x+'" cy="'+y+'" rx="22" ry="18"/><circle cx="'+(x-22)+'" cy="'+(y-24)+'" r="9"/><circle cx="'+(x-8)+'" cy="'+(y-34)+'" r="9"/><circle cx="'+(x+8)+'" cy="'+(y-34)+'" r="9"/><circle cx="'+(x+22)+'" cy="'+(y-24)+'" r="9"/></g>';
 const SCN={room:BG,
  shelter:SVGBG('<rect width="1600" height="1000" fill="#e6f1e1"/><path d="M0 0h1600v90H0z" fill="#cfe3c6"/><rect x="600" y="100" width="400" height="110" rx="20" fill="#fff" stroke="#146b3a" stroke-width="8"/><text x="800" y="178" font-size="64" font-weight="800" text-anchor="middle" fill="#146b3a" font-family="Baloo 2,sans-serif">ADOPT ME</text>'+[120,1180].map(x=>'<g><rect x="'+x+'" y="380" width="300" height="350" rx="14" fill="#8fa3b8"/><rect x="'+(x+16)+'" y="396" width="268" height="318" rx="8" fill="#dfe8ef"/><g stroke="#6b7f94" stroke-width="8">'+[1,2,3,4,5].map(j=>'<path d="M'+(x+j*50)+' 396v318"/>').join('')+'</g></g>').join('')+PAW(420,180,'#bcd5b2')+PAW(1180,200,'#bcd5b2')+'<rect y="730" width="1600" height="270" fill="#c9b79a"/><path d="M0 730h1600" stroke="#9c8a6c" stroke-width="10"/><ellipse cx="800" cy="880" rx="520" ry="80" fill="#146b3a" opacity=".8"/>'+[[300,820],[420,900],[1180,830],[1300,910]].map(([x,y])=>PAW(x,y,'#a8957a')).join('')),
+ firstaid:SVGBG('<rect width="1600" height="1000" fill="#e6f5ee"/><path d="M0 0h1600v90H0z" fill="#cfeadb"/><rect x="140" y="150" width="340" height="260" rx="18" fill="#fff"/><rect x="160" y="170" width="300" height="220" rx="10" fill="#bfe3ff"/><path d="M160 340q80-40 150-10t150-10v70H160z" fill="#9ee09a"/><path d="M310 170v220M160 280h300" stroke="#fff" stroke-width="10"/><rect x="1110" y="150" width="240" height="210" rx="22" fill="#fff" stroke="#2fae7a" stroke-width="8"/><rect x="1205" y="185" width="50" height="140" rx="10" fill="#2fae7a"/><rect x="1160" y="230" width="140" height="50" rx="10" fill="#2fae7a"/><rect x="1110" y="380" width="240" height="18" rx="9" fill="#b8a37f"/><rect y="730" width="1600" height="270" fill="#d9c7a8"/><path d="M0 730h1600" stroke="#b8a37f" stroke-width="10"/><ellipse cx="800" cy="880" rx="560" ry="84" fill="#2fae7a" opacity=".35"/>'),
  world:SVGBG('<defs><linearGradient id="skyW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9e2ff"/><stop offset="1" stop-color="#f2f8ff"/></linearGradient></defs><rect width="1600" height="1000" fill="url(#skyW)"/><circle cx="1380" cy="150" r="70" fill="#ffd166"/><g fill="#fff"><ellipse cx="260" cy="160" rx="120" ry="38"/><ellipse cx="340" cy="132" rx="76" ry="40"/><ellipse cx="980" cy="110" rx="100" ry="32"/><ellipse cx="1040" cy="92" rx="60" ry="30"/></g><path d="M120 330q400-200 760-60t640-80" stroke="#6c4ad6" stroke-width="6" stroke-dasharray="4 22" stroke-linecap="round" fill="none" opacity=".55"/><g transform="translate(1480 190) rotate(-12)"><path d="M-60 0h100q20 0 20 10t-20 10h-100z" fill="#fff" stroke="#9aa6c8" stroke-width="4"/><path d="M-10 4l-30-40h14l40 40zM-10 16l-30 36h14l40-36zM-56 2l-14-20h10l16 20z" fill="#4f7cff"/></g><path d="M0 700q300-120 620-40t560-50 420 40V1000H0z" fill="#9ee09a"/><path d="M0 800q400-90 800-20t800-30V1000H0z" fill="#7ed07a"/>'),
  snow:SVGBG('<rect width="1600" height="1000" fill="#cfe6f7"/><path d="M0 640q300-160 620-40t560-60 420 40V1000H0z" fill="#eef5fb"/>'+[120,330,1250,1460].map(x=>'<g transform="translate('+x+' 370)"><rect x="-14" y="300" width="28" height="60" fill="#7a4c2b"/><path d="M0 0L90 150H-90zM0 80L110 240H-110zM0 160L130 320H-130z" fill="#1f8a4c"/><path d="M-60 150h120M-80 240h160" stroke="#fff" stroke-width="10" stroke-linecap="round"/></g>').join('')+'<rect y="730" width="1600" height="270" fill="#fff"/><path d="M0 740q400-30 800 0t800 0" stroke="#d7e6f2" stroke-width="10" fill="none"/>'+FLK('#fff',40)),
  park:SVGBG('<rect width="1600" height="1000" fill="#bfe3ff"/><circle cx="1380" cy="150" r="80" fill="#ffcf33"/><g fill="#fff"><ellipse cx="300" cy="150" rx="110" ry="40"/><ellipse cx="370" cy="125" rx="70" ry="40"/><ellipse cx="1000" cy="110" rx="100" ry="34"/></g><path d="M0 620q250-140 520-30t540-40 540 60V1000H0z" fill="#9fd48f"/>'+[150,420,1200,1450].map(x=>'<g><rect x="'+(x-16)+'" y="520" width="32" height="220" fill="#7a4c2b"/><circle cx="'+x+'" cy="480" r="110" fill="#3e9e6a"/><circle cx="'+(x-40)+'" cy="450" r="50" fill="#57b885"/></g>').join('')+'<rect y="730" width="1600" height="270" fill="#6fbf5e"/><g>'+[...Array(14)].map((_,i)=>'<circle cx="'+(60+i*115)+'" cy="'+(790+(i%3)*50)+'" r="9" fill="'+['#d62839','#f5c542','#fff'][i%3]+'"/>').join('')+'</g>'),
  night:SVGBG('<rect width="1600" height="1000" fill="#1b2a55"/><circle cx="1350" cy="160" r="70" fill="#fff4c4"/><circle cx="1380" cy="140" r="62" fill="#1b2a55"/><g fill="#fff">'+[...Array(30)].map((_,i)=>'<circle cx="'+((i*211)%1600)+'" cy="'+(30+(i*67)%380)+'" r="'+(2+i%3)+'"/>').join('')+'</g>'+[[60,260],[380,220],[1100,240],[1380,260]].map(([x,w])=>'<g><rect x="'+x+'" y="520" width="'+w+'" height="210" fill="#2c3a6b"/><path d="M'+(x-20)+' 525L'+(x+w/2)+' 420L'+(x+w+20)+' 525z" fill="#fff"/><rect x="'+(x+30)+'" y="570" width="60" height="60" fill="#f5c542"/><rect x="'+(x+w-90)+'" y="570" width="60" height="60" fill="#f5c542"/></g>').join('')+'<rect y="730" width="1600" height="270" fill="#e6eef7"/>'+FLK('#fff',30)),
  sea:SVGBG('<rect width="1600" height="1000" fill="#cfeaff"/><circle cx="1300" cy="140" r="70" fill="#ffcf33"/><rect y="480" width="1600" height="520" fill="#3a8fe0"/><path d="M120 480l90-130 70 60 60-90 80 160zM1150 480l70-110 60 50 80-120 90 180z" fill="#fff"/><g stroke="#bfe0ff" stroke-width="8" fill="none" stroke-linecap="round">'+[...Array(10)].map((_,i)=>'<path d="M'+((i*173)%1500)+' '+(540+(i*37)%160)+'q30-16 60 0t60 0"/>').join('')+'</g><path d="M0 760q400-40 800 0t800-10V1000H0z" fill="#eaf6ff"/>')};
-function sceneFor(c,r){if(SES&&SES.th==='chef'){const ws=SES.wl&&SES.wl[SES.wi]&&SES.wl[SES.wi].scn;return chefScene(ws||['kitchen','cafe','kitchen','market'][(r||0)%4])}if(SES&&SES.th==='shelter')return SCN[['shelter','park'][(r||0)%2]];if(SES&&SES.th==='places')return SCN[['world','sea','world','park'][(r||0)%4]];const k=c.pic||(c.pics&&c.pics[0])||(c.sto&&c.sto.s[0][0][0])||'';const l=['penguin','shark'].includes(k)?['sea','snow','park','night']:ANIMALS.includes(k)?['park','snow','night','room']:GADGETS.includes(k)?['room','night','park','snow']:['room','snow','night','park'];return SCN[l[(r||0)%l.length]]}
+function sceneFor(c,r){if(SES&&SES.th==='chef'){const ws=SES.wl&&SES.wl[SES.wi]&&SES.wl[SES.wi].scn;return chefScene(ws||['kitchen','cafe','kitchen','market'][(r||0)%4])}if(SES&&SES.th==='shelter')return SCN[['shelter','park'][(r||0)%2]];if(SES&&SES.th==='places')return SCN[['world','sea','world','park'][(r||0)%4]];if(SES&&SES.th==='firstaid')return SCN[['firstaid','park'][(r||0)%2]];const k=c.pic||(c.pics&&c.pics[0])||(c.sto&&c.sto.s[0][0][0])||'';const l=['penguin','shark'].includes(k)?['sea','snow','park','night']:ANIMALS.includes(k)?['park','snow','night','room']:GADGETS.includes(k)?['room','night','park','snow']:['room','snow','night','park'];return SCN[l[(r||0)%l.length]]}
 
 /* ---------- voices ---------- */
 const FEM=/female|woman|zira|samantha|heera|neerja|veena|kalpana|swara|aria|jenny|karen|moira|tessa|susan|victoria|fiona|serena|libby|sonia|natasha|emma|ava|allison/i;
@@ -1985,7 +2121,7 @@ function card(){
  const dots='<div class="dots" aria-label="Turn '+(SES.i+1)+' of '+SES.cards.length+'">'+SES.cards.map((x,i)=>'<i class="'+(i<SES.i?'on':i===SES.i?'now':'')+'"></i>').join('')+'</div>';
  if(SES.look0===undefined)SES.look0=Math.floor(Math.random()*60);
  const lk=SES.look0+SES.i*2+(SES.rep||0),look={st:lk%STANDS.length,en:(lk*3)%ENTER.length,tilt:[-6,0,5,-3,3][lk%5],sc:[1,.9,1.08][lk%3]};
- $('vPlay').innerHTML=sceneHTML(propHTML(c,look),{title:w.name,v:c.kind==='tree'?0:(SES.rep||0)%4,bg:c.kind==='tree'?BUILDS[c.b].bg():sceneFor(c,(SES.rep||0)+SES.i),tree:c.kind==='tree',map:c.b==='map'||c.b==='duck'||!!(BUILDS[c.b]&&BUILDS[c.b].wide),dots:'<span class="rc" id="repC" hidden></span>'+dots,buttons:'<button class="hb" id="hearBtn" aria-label="Hear it again">'+ICON.replay+'</button><button class="hb" id="helpBtn" aria-label="Help">'+ICON.help+'</button><button class="hb" id="skipBtn" aria-label="Next">'+ICON.skip+'</button>'});
+ $('vPlay').innerHTML=sceneHTML(propHTML(c,look),{title:w.name,v:c.kind==='tree'?0:(SES.rep||0)%4,bg:c.kind==='tree'?BUILDS[c.b].bg():sceneFor(c,(SES.rep||0)+SES.i),tree:c.kind==='tree',map:c.b==='map'||c.b==='duck'||c.b==='teddy'||!!(BUILDS[c.b]&&BUILDS[c.b].wide),dots:'<span class="rc" id="repC" hidden></span>'+dots,buttons:'<button class="hb" id="hearBtn" aria-label="Hear it again">'+ICON.replay+'</button><button class="hb" id="helpBtn" aria-label="Help">'+ICON.help+'</button><button class="hb" id="skipBtn" aria-label="Next">'+ICON.skip+'</button>'});
  if(!SES.cast||SES.rep>0){let p;do{p=shuffle(NAMES).slice(0,2)}while(SES.cast&&p.join()===SES.cast.join());SES.cast=p}
  castIn(SES.cast[0],SES.cast[1]);
  const sc0=script(c);if(sc0.model&&!c.ask&&!c.warm&&c.kind!=='tree'){const rc=$('repC');rc.hidden=false;rc.textContent='Try '+((SES.rep||0)+1)+' of '+ST.reps}
@@ -2139,7 +2275,7 @@ function finish(){
  save();header();
  const nextI=SES.wi+1;const justUnlocked=nextI<SES.wl.length&&!ST.unlockAll&&ST.sessions[w]===2;
  const earned=SES.stars+3,wi=SES.wi;let tries=0;
- $('vPlay').innerHTML=sceneHTML('<div class="one gift'+(ST.calm?'':' wiggle')+'">'+svg('gift')+'</div>',{title:'Surprise gift',noType:true,bg:SES.th==='shelter'?SCN.shelter:SES.th==='places'?SCN.world:SES.th==='chef'?chefScene('party'):BG,buttons:'<button class="hb" id="hearBtn" aria-label="Hear it again">'+ICON.replay+'</button>'});
+ $('vPlay').innerHTML=sceneHTML('<div class="one gift'+(ST.calm?'':' wiggle')+'">'+svg('gift')+'</div>',{title:'Surprise gift',noType:true,bg:SES.th==='shelter'?SCN.shelter:SES.th==='places'?SCN.world:SES.th==='firstaid'?SCN.firstaid:SES.th==='chef'?chefScene('party'):BG,buttons:'<button class="hb" id="hearBtn" aria-label="Hear it again">'+ICON.replay+'</button>'});
  const [A,B]=SES.cast||['Rio','Maya'];castIn(A,B);
  const tok=SES.tok=(SES.tok||0)+1;
  const ask=async()=>{await kid(B,'Can you say: open the surprise gift?');if(SES.tok===tok)holdCap([B,'Can you say: open the surprise gift?'])};
