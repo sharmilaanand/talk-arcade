@@ -1021,8 +1021,8 @@ const STREETCHATS=[
 /* Taste Test Judge: opinions with "because" */
 const TASTEMK=(t,n)=>{const ks=shuffle(FOODS.filter(k=>k!=='onion'&&k!=='potato')).slice(0,Math.max(2,Math.ceil(n/2)));const out=[];
  ks.forEach((k,i)=>{const it=IT[k];
-  out.push({kind:'pic',pic:k,q:'Judge, please taste the '+it.n+'. Do you like it? Why?',ch:'Is it '+it.tw+' or yucky?',st:t===1?'I like it.':'I like it because ___.',m:t===1?'I like it. It is '+it.tw+'.':'I like it because it is '+it.tw+'.',keys:[],goalWords:t===1?3:5});
-  if(out.length<n)out.push({kind:'pic',pic:k,q:'How many stars do you give the '+it.n+'? One to five!',ch:'Five stars or one star?',st:'I give it ___ stars.',m:'I give it five stars!',keys:[],goalWords:4})});
+  const tm=fitPick(['So '+it.tw+'!','I like it.','Yummy, it’s '+it.tw+'.','I like it, so '+it.tw+'.','I like it because it’s '+it.tw+'.','I like it because it is '+it.tw+'.']);out.push({kind:'pic',pic:k,q:'Judge, please taste the '+it.n+'. Do you like it? Why?',ch:'Is it '+it.tw+' or yucky?',st:'I like it because ___.',m:tm,keys:[],goalWords:goalN(tm)});
+  if(out.length<n)out.push({kind:'pic',pic:k,q:'How many stars do you give the '+it.n+'? One to five!',ch:'Five stars or one star?',st:'I give it ___ stars.',m:fitS('I give it five stars!'),keys:[],goalWords:goalN(fitS('I give it five stars!'))})});
  return out.slice(0,n)};
 /* Fix the Kitchen Mistake: problem solving */
 const FIXES=[
@@ -1035,7 +1035,7 @@ const FIXES=[
  {p:['burger','chefhat'],q:'The chef forgot the cheese in the burger. What should we say?',ch:'Ask nicely or shout?',m:'Excuse me, can I have cheese, please?'},
  {p:['dosa','chefhat'],q:'The dosa is stuck to the pan. What should we do?',ch:'Use a spatula or a spoon?',m:'We should use a flat spatula.'}
 ];
-const FIXMK=(t,n)=>shuffle(FIXES).slice(0,n).map(x=>({kind:'multi',pics:x.p,q:x.q,ch:x.ch,st:x.m.startsWith('Excuse')?'Excuse me, ___.':'We should ___.',m:x.m,keys:[],goalWords:t===1?3:5}));
+const FIXMK=(t,n)=>shuffle(FIXES).slice(0,n).map(x=>({kind:'multi',pics:x.p,q:x.q,ch:x.ch,st:x.m.startsWith('Excuse')?'Excuse me, ___.':'We should ___.',m:fitS(x.m),keys:[],goalWords:goalN(fitS(x.m))}));
 /* chef build scenes; merged into BUILDS below */
 const CHEFBUILDS={
  pizza:{steps:PZSTEPS,svg:chefSVG(PZSTEPS,PZ,PZBASE),icon:chefIcon(PZ,PZVB),bg:()=>chefScene('kitchen'),wide:1,done:[['Ding! The pizza is ready!','Wow, look at our pizza!'],'It smells so yummy!']},
@@ -1052,7 +1052,121 @@ const CHEFLEN={
  smoothie:{banana:['Add banana.','Add the banana.','Add the banana slices.','First, add the banana slices.'],strawberry:['Red strawberries.','Add the strawberries.','Add red strawberries, please.','Next, add the red strawberries.'],mango:['Juicy mango.','Add the mango.','Add the juicy mango.','Add the juicy mango, please.'],milk:['Pour milk.','Pour the milk.','Pour the cold milk.','Pour in the cold milk.'],ice:['Ice cubes.','Add the ice.','Add three ice cubes.','Add three cold ice cubes.'],blend:['Blend it!','Press the button.','Press it and blend.','Press the button and blend.'],glass:['Pour it.','Pour it out.','Pour it in glass.','Pour it in a glass.']},
  cake:{cake:['The cake.','Here’s the cake.','Here is the cake.','Put the cake down here.'],icing:['Pink icing.','Add pink icing.','Spread the pink icing.','Spread pink icing on top.'],sprinkles:['Add sprinkles.','Shake the sprinkles.','Shake colourful sprinkles on.','Shake the colourful sprinkles on.'],cherries:['Red cherries.','Add the cherries.','Add red cherries, please.','Put red cherries on top.'],candles:['Three candles.','Add the candles.','Add three blue candles.','Put three candles on it.'],light:['Light them.','Light the candles.','Light the candles, please.','Can you light the candles?'],banner:['Happy birthday!','Happy birthday, friend!','Happy birthday to you!','Happy birthday to you, friend!']},
  thali:{rice:['Rice, please.','I want rice.','I want rice, please.','Can I have rice, please?'],dal:['Dal, please.','I want dal.','I want dal, please.','Can I have dal, please?'],roti:['Two rotis.','Two rotis, please.','I want two rotis.','I want two rotis, please.'],sabzi:['Sabzi, please.','I want sabzi.','I want sabzi, please.','Can I have sabzi, please?'],raita:['Raita, please.','I want raita.','I want raita, please.','Can I have raita, please?'],papad:['One papad.','One papad, please.','I want one papad.','I want one crunchy papad.'],sweet:['Sweet, please.','I want sweets.','I want a sweet.','Can I have a sweet?']},
- icecream:{cone:['A cone.','A cone, please.','I want a cone.','I want a cone, please.'],vanilla:['Vanilla, please.','One vanilla scoop.','One vanilla scoop, please.','Can I have vanilla, please?'],chocolate:['Chocolate, please.','One chocolate scoop.','One chocolate scoop, please.','Can I have chocolate, please?'],strawberry:['Strawberry, please.','One more scoop.','One more pink scoop.','One more pink scoop, please.'],sauce:['Chocolate sauce.','Add the sauce.','Pour the chocolate sauce.','Pour chocolate sauce on top.'],sprinkles:['Add sprinkles.','Sprinkles, please.','Add rainbow sprinkles, please.','Can I have rainbow sprinkles?'],cherry:['Cherry, please.','A cherry, please.','A cherry on top.','Put a cherry on top.']}
+ icecream:{cone:['A cone.','A cone, please.','I want a cone.','I want a cone, please.'],vanilla:['Vanilla, please.','One vanilla scoop.','One vanilla scoop, please.','Can I have vanilla, please?'],chocolate:['Chocolate, please.','One chocolate scoop.','One chocolate scoop, please.','Can I have chocolate, please?'],strawberry:['Strawberry, please.','One more scoop.','One more pink scoop.','One more pink scoop, please.'],sauce:['Chocolate sauce.','Add the sauce.','Pour the chocolate sauce.','Pour chocolate sauce on top.'],sprinkles:['Rainbow sprinkles.','Rainbow sprinkles, please.','Add rainbow sprinkles, please.','Can I have rainbow sprinkles?'],cherry:['Cherry, please.','A cherry, please.','A cherry on top.','Put a cherry on top.']}
+};
+/* chef talk-world sentences in 2, 3, 4 and 5 words, for the words-per-sentence setting */
+const CHEFTALKLEN={
+'First, the pizza jumped out of the oven.':['Pizza jumped!','First, pizza jumped.','The pizza jumped out.','First, the pizza jumped out.'],
+'Then, it rolled down the street.':['Pizza rolled.','Then, it rolled.','It rolled down fast.','Then, it rolled down fast.'],
+'Last, the chef caught it and we ate it.':['Chef caught.','Last, chef caught.','The chef caught it.','Last, the chef caught it.'],
+'First, the mango wanted to fly.':['Mango flying.','First, mango flew.','The mango wanted flying.','First, the mango wanted flying.'],
+'Then, it jumped off the tree.':['Mango jumped.','Then, it jumped.','It jumped off fast.','Then, it jumped off fast.'],
+'Last, it landed in my lunchbox.':['In lunchbox.','Last, in lunchbox.','It landed in lunchbox.','Last, it landed in lunchbox.'],
+'First, the ice cream went to the beach.':['Beach trip.','First, the beach.','Ice cream went swimming.','First, ice cream went swimming.'],
+'Then, it got too hot and melted.':['It melted.','Then, it melted.','It got too hot.','Then, it got too hot.'],
+'Last, it turned into a smoothie.':['Smoothie now!','Last, a smoothie.','It became a smoothie.','Last, it became a smoothie.'],
+'First, the banana went for a run.':['Banana ran.','First, banana ran.','The banana went running.','First, the banana went running.'],
+'Then, it slipped on its own peel.':['Banana slipped.','Then, it slipped.','It slipped on peel.','Then, it slipped on peel.'],
+'Last, the apple helped it get up.':['Apple helped.','Last, apple helped.','The apple helped it.','Last, the apple helped it.'],
+'First, the samosa was lonely.':['Lonely samosa.','First, lonely samosa.','The samosa was lonely.','First, the samosa was lonely.'],
+'Then, it met a long crispy dosa.':['Met dosa.','Then, met dosa.','It met a dosa.','Then, it met a dosa.'],
+'Last, they became best friends.':['Best friends.','Last, best friends.','They became best friends.','Last, they became best friends.'],
+'First, the cake had no candles.':['No candles.','First, no candles.','The cake had nothing.','First, the cake had nothing.'],
+'Then, the chef dropped in three candles.':['Chef helped.','Then, three candles.','The chef added candles.','Then, the chef added candles.'],
+'Last, everybody sang happy birthday.':['Happy birthday!','Last, everybody sang.','Everybody sang happy birthday.','Last, everybody sang happy birthday.'],
+'First, I put on my chef hat.':['Chef hat.','First, chef hat.','I wear my hat.','First, I wear my hat.'],
+'Then, I chop the tomato and the onion.':['Chop tomato.','Then, chop tomato.','I chop the tomato.','Then, I chop the tomato.'],
+'Last, I put them on my pizza.':['On pizza.','Last, on pizza.','I put them on.','Last, I put them on.'],
+'First, I cut the banana and the mango.':['Cut banana.','First, cut banana.','I cut the banana.','First, I cut the banana.'],
+'Then, I blend them with cold milk.':['Blend it.','Then, blend it.','I blend with milk.','Then, I blend with milk.'],
+'Last, I pour my smoothie in a glass.':['Pour it.','Last, pour it.','I pour my smoothie.','Last, I pour my smoothie.'],
+'First, I boil the potatoes.':['Boil potatoes.','First, boil potatoes.','I boil the potatoes.','First, I boil the potatoes.'],
+'Then, I fill the samosa with potato.':['Fill samosa.','Then, fill samosa.','I fill the samosa.','Then, I fill the samosa.'],
+'Last, I fry it until it is golden.':['Fry it.','Last, fry it.','I fry it golden.','Last, I fry it golden.'],
+'First, I bake a soft cake.':['Bake cake.','First, bake cake.','I bake a cake.','First, I bake a cake.'],
+'Then, I spread the pink icing.':['Pink icing.','Then, pink icing.','I spread pink icing.','Then, I spread pink icing.'],
+'Last, I add sprinkles and candles.':['Add sprinkles.','Last, add sprinkles.','I add the sprinkles.','Last, I add the sprinkles.'],
+'First, I pour the batter on the hot pan.':['Pour batter.','First, pour batter.','I pour the batter.','First, I pour the batter.'],
+'Then, I spread it round and thin.':['Spread it.','Then, spread it.','I spread it round.','Then, I spread it round.'],
+'Last, I fold my crispy dosa.':['Fold dosa.','Last, fold dosa.','I fold my dosa.','Last, I fold my dosa.'],
+'I think the pizza will win because it can roll.':['Pizza wins!','The pizza wins.','I think pizza wins.','I think the pizza wins.'],
+'I think the ice cream will melt.':['It melts.','It will melt.','I think it melts.','I think it will melt.'],
+'I think hot momos will come out.':['Hot momos!','Hot momos come.','I think hot momos.','I think momos come out.'],
+'I think the chef will cry because of the onion.':['Chef cries.','The chef cries.','I think chef cries.','I think the chef cries.'],
+'I think we will make a mango cake.':['Mango cake!','A mango cake.','We make mango cake.','We will make mango cake.'],
+'Next, I will cook a cheesy pizza.':['Cheesy pizza!','I cook pizza.','I will cook pizza.','Next, I will cook pizza.'],
+'I will bake a big birthday cake.':['Birthday cake!','I bake cake.','I will bake cake.','I will bake a cake.'],
+'I will make a cold mango smoothie.':['Mango smoothie!','A mango smoothie.','I make a smoothie.','I will make a smoothie.'],
+'I ate rice and dal today.':['Rice, dal.','I ate rice.','I ate rice, dal.','I ate rice and dal.'],
+'It was hot.':['Very hot.','It was hot.','It was very hot.','It was very hot today.'],
+'Tomorrow I want pizza.':['Pizza, please.','I want pizza.','Tomorrow I want pizza.','Tomorrow I want some pizza.'],
+'My favourite snack is a samosa.':['Samosa, please.','I like samosas.','My favourite is samosa.','My favourite snack is samosa.'],
+'I eat it after school.':['After school.','I eat it.','I eat after school.','I eat it after school.'],
+'I like salty snacks.':['Salty snacks.','I like salty.','I like salty snacks.','I like the salty snacks.'],
+'In my lunchbox there is roti and an apple.':['Roti, apple.','Roti and apple.','I have roti, apple.','I have roti and apple.'],
+'First I eat the roti.':['Roti first.','First, the roti.','First I eat roti.','First I eat the roti.'],
+'I would put a big slice of pizza.':['Pizza slice.','A pizza slice.','I would put pizza.','I would put some pizza.'],
+'I like cold food.':['Cold food.','I like cold.','I like cold food.','I like the cold food.'],
+'I like ice cream.':['Ice cream.','Ice cream, please.','I like ice cream.','I really like ice cream.'],
+'I drink cold water.':['Cold water.','I drink water.','I drink cold water.','I drink some cold water.'],
+'Yes, I like crunchy food.':['Yes, crunchy.','Yes, I like.','Yes, I like crunchy.','Yes, I like crunchy food.'],
+'No, I don’t like mushy food.':['No, mushy.','No, not mushy.','No, I don’t like.','No, I don’t like mushy.'],
+'I don’t like how it feels, please.':['Don’t like.','I don’t like.','I don’t like it.','I don’t like it, please.'],
+'No, I don’t like strong smells.':['No, smelly.','No, too smelly.','No, I don’t like.','No, I don’t like smells.'],
+'I like the smell of cake.':['Cake smell.','I like cake.','I like cake smell.','I like the cake smell.'],
+'It is too loud, can I have a break, please?':['Break, please.','Too loud, please.','Can I have break?','Can I have a break?'],
+'Maybe, I can try a small bite.':['Maybe, bite.','Maybe, small bite.','Maybe, I can try.','Maybe, I can try it.'],
+'I can smell it first.':['Smell first.','I smell first.','I can smell it.','I can smell it first.'],
+'I want to try a mango smoothie.':['Mango smoothie.','I want smoothie.','I want to try.','I want a mango smoothie.'],
+'I would like a masala dosa, please.':['Dosa, please.','Masala dosa, please.','I want dosa, please.','I want masala dosa, please.'],
+'Can I have a glass of water, please?':['Water, please.','Water for me.','Can I have water?','Can I have water, please?'],
+'Can I have the bill, please? Thank you!':['Bill, please.','The bill, please.','Can I have bill?','Can I have the bill?'],
+'Excuse me, I said no onions, please.':['No onions.','No onions, please.','Excuse me, no onions.','Excuse me, no onions, please.'],
+'Can I have some water, please?':['Water, please.','Some water, please.','Can I have water?','Can I have water, please?'],
+'Can I have a chocolate ice cream, please?':['Chocolate, please.','Chocolate one, please.','Can I have chocolate?','Can I have chocolate, please?'],
+'One cheese pizza and one mango smoothie, please.':['Pizza, smoothie.','Pizza and smoothie.','One pizza, one smoothie.','One pizza and one smoothie.'],
+'Here is your pizza. Enjoy your food!':['Enjoy, please.','Here’s your pizza.','Here is your pizza.','Here is your pizza. Enjoy!'],
+'Please sit here, at this table.':['Sit here.','Please sit here.','Please sit here, friends.','Please sit at this table.'],
+'Don’t worry, I will clean it up.':['Don’t worry.','I will clean.','Don’t worry, I’ll clean.','Don’t worry, I will clean.'],
+'I need two tomatoes, please.':['Two tomatoes.','I need tomatoes.','I need two tomatoes.','I need two tomatoes, please.'],
+'I want five potatoes, please.':['Five potatoes.','I want five.','I want five potatoes.','I want five potatoes, please.'],
+'Yes, I want one onion, please.':['Yes, onion.','Yes, one onion.','Yes, one onion, please.','Yes, I want one onion.'],
+'Thank you, uncle. Bye!':['Thanks, bye!','Thank you, uncle.','Thank you, uncle. Bye!','Thank you so much, uncle.'],
+'We need mangoes and bananas.':['Mangoes, bananas.','We need mangoes.','We need mangoes, bananas.','We need mangoes and bananas.'],
+'I want six bananas, please.':['Six bananas.','I want six.','I want six bananas.','I want six bananas, please.'],
+'Can I have a different apple, please?':['Another apple.','Another apple, please.','Can I have another?','Can I have another apple?'],
+'One plate pani puri, please.':['Pani puri.','Pani puri, please.','One pani puri, please.','One plate pani puri, please.'],
+'Less spicy, please.':['Less spicy.','Less spicy, please.','Not too spicy, please.','Not too spicy for me.'],
+'One more, please. It is so yummy!':['One more!','One more, please.','One more, so yummy.','One more, please. So yummy!'],
+'I want a masala dosa, please.':['Masala dosa.','Masala dosa, please.','I want masala dosa.','I want a masala dosa.'],
+'I want coconut chutney.':['Coconut chutney.','I want coconut.','I want coconut chutney.','I want the coconut chutney.'],
+'It is very hot, I will wait a little.':['I’ll wait.','I will wait.','It’s hot, I’ll wait.','It is hot, I’ll wait.'],
+'I give it five stars!':['Five stars!','Five stars, chef!','I give five stars!','I give it five stars!'],
+'We should make a new pizza.':['New pizza.','Make new pizza.','We make new pizza.','We should make new pizza.'],
+'We should add a little salt.':['Add salt.','Add some salt.','We should add salt.','We should add some salt.'],
+'We should eat it fast or put it in the freezer.':['Eat fast!','Eat it fast!','We should eat fast.','We should eat it fast.'],
+'We should wipe it with a cloth.':['Wipe it.','Wipe it up.','We should wipe it.','We should wipe it up.'],
+'We should say oops and bake another cake.':['Bake again.','Bake another cake.','We should bake again.','We should bake another cake.'],
+'We should drink some water.':['Drink water.','Drink some water.','We should drink water.','We should drink some water.'],
+'Excuse me, can I have cheese, please?':['Cheese, please.','Some cheese, please.','Can I have cheese?','Can I have cheese, please?'],
+'We should use a flat spatula.':['Use spatula.','Use a spatula.','We should use spatula.','We should use a spatula.'],
+'What did you eat?':['What food?','What you ate?','What did you eat?','What did you eat today?'],
+'What snack do you like?':['Which snack?','Your favourite snack?','What snack you like?','What snack do you like?'],
+'What is in your lunchbox?':['Your lunchbox?','What’s in lunchbox?','What is in lunchbox?','What is in your lunchbox?'],
+'Do you like ice cream?':['Ice cream?','Like ice cream?','You like ice cream?','Do you like ice cream?'],
+'Do you like mushy food?':['Mushy food?','You like mushy?','Do you like mushy?','Do you like mushy food?'],
+'What smell do you like?':['Favourite smell?','Which smell, please?','What smell you like?','What smell do you like?'],
+'Do you like new food?':['New food?','You like new?','Do you like new?','Do you like new food?'],
+'How much is it?':['How much?','How much, please?','How much is it?','How much is it, please?'],
+'Where is the washroom?':['Washroom, please?','Where’s the washroom?','Where is the washroom?','Where is the washroom, please?'],
+'What would you like to eat?':['What food?','What to eat?','What will you eat?','What would you like, please?'],
+'What would you like to drink?':['Any drink?','What to drink?','What will you drink?','What would you like drinking?'],
+'Do you want anything else?':['Anything else?','Want anything else?','Do you want more?','Do you want anything else?'],
+'Hello! How many people?':['How many?','Hello! How many?','Hello! How many people?','Hello! How many people, please?'],
+'Are you ready to order?':['Ready, please?','Ready to order?','Are you ready now?','Are you ready to order?'],
+'How much are the mangoes?':['Mango price?','How much, mangoes?','How much are mangoes?','How much are the mangoes?'],
+'Do you have bananas?':['Bananas, please?','Have any bananas?','Do you have bananas?','Do you have any bananas?'],
+'Can I have extra chutney?':['More chutney?','Extra chutney, please?','Can I have chutney?','Can I have extra chutney?']
 };
 /* backgrounds: kitchen, café, market, party */
 const CHEFSCN={};
@@ -1120,7 +1234,7 @@ const CUE={
 const PRAISE=['Nice talking!','Great try!','Love it!','Boom! Good one.','You said it!','Brilliant!','Great job using your voice!'];
 
 /* ---------- state ---------- */
-const DEF={retries:99,reps:2,name:'',stars:0,days:{},sessions:{},log:[],stickers:[],unlockAll:false,calm:false,big:false,voiceOn:true,rate:0.95,len:5,lastDay:'',streak:0};
+const DEF={retries:99,reps:2,name:'',stars:0,days:{},sessions:{},log:[],stickers:[],unlockAll:false,calm:false,big:false,voiceOn:true,rate:0.95,len:5,words:3,lastDay:'',streak:0};
 /* ---------- accounts: guest (this device) or signed-in parent with child profiles ---------- */
 const ACCT={mode:localStorage.getItem('sm_mode')||'',user:null,cid:'',kids:[]};
 let LSKEY='talkarcade';
@@ -1131,7 +1245,7 @@ function cloudSave(now){if(ACCT.mode!=='cloud'||!ACCT.user||!ACCT.cid||!window.F
 const save=()=>{try{localStorage.setItem(LSKEY,JSON.stringify(ST))}catch(e){}cloudSave()};
 addEventListener('pagehide',()=>{if(cloudDirty)cloudSave(true)});document.addEventListener('visibilitychange',()=>{if(document.hidden&&cloudDirty)cloudSave(true)});
 function migrate(){if(!ST.faces||typeof ST.faces!=="object"){ST.faces={};if(ST.rioName||ST.rioPhoto)ST.faces.Rio={name:ST.rioName||"",photo:ST.rioPhoto||""}}ST.stickers=(ST.stickers||[]).filter(k=>k!=='stocking');if(ST.faces){delete ST.rioName;delete ST.rioPhoto}
- if(!ST.v2){ST.retries=99;ST.v2=1}if(!ST.v3){ST.reps=2;ST.v3=1}if(!(ST.reps>=1&&ST.reps<=5))ST.reps=2}
+ if(!ST.v2){ST.retries=99;ST.v2=1}if(!ST.v3){ST.reps=2;ST.v3=1}if(!(ST.reps>=1&&ST.reps<=5))ST.reps=2;if(!(ST.words>=2&&ST.words<=5))ST.words=3}
 migrate();try{localStorage.setItem(LSKEY,JSON.stringify(ST))}catch(e){}
 function applyLook(){document.documentElement.classList.toggle('calm',!!ST.calm);document.documentElement.classList.toggle('big',!!ST.big)}
 function bumpDay(){const t=today();if(ST.lastDay===t)return;ST.streak=(ST.lastDay===dayKey(1))?ST.streak+1:1;ST.lastDay=t}
@@ -1407,6 +1521,185 @@ const BUILDS={
 };
 Object.assign(BUILDS,CHEFBUILDS);
 
+/* ---------- sentence length: target words per sentence, set per child (2 to 5, default 3) ---------- */
+const WMIN=2,WMAX=5;
+const WC=s=>(String(s).replace(/[’']/g,'').match(/[A-Za-z0-9]+/g)||[]).length;
+function wantN(){const n=+ST.words;return n>=WMIN&&n<=WMAX?n:3}
+/* pick the candidate whose word count is nearest the target (longer wins a tie, so he stretches) */
+function fitPick(cands){const N=wantN(),c=cands.filter(Boolean),d=s=>Math.abs(WC(s)-N)+(WC(s)<N?.5:0);let best=1e9;c.forEach(s=>{best=Math.min(best,d(s))});return pick(c.filter(s=>d(s)===best))}
+const byLen=a=>a[wantN()-WMIN];
+function wordsSel(id,v){v=+v>=WMIN&&+v<=WMAX?+v:3;
+ return '<label>Target words per sentence<select id="'+id+'">'+[2,3,4,5].map(n=>'<option value="'+n+'"'+(v===n?' selected':'')+'>'+n+(n===3?' (default)':' words')+'</option>').join('')+'</select></label><p class="note" style="margin:-4px 0 0">Every world’s sentences change to this length, like “Red star.” (2), “Add the star.” (3), “Add the red star.” (4). Go up one when it feels easy.</p>'}
+const goalN=m=>Math.max(1,Math.min(wantN(),WC(m)));
+/* build scenes: one sentence per length [2,3,4,5 words] for each step */
+const BUILDLEN={
+ tree:{lights:['Add lights.','Add the lights.','Add the shiny lights.','Wrap lights around the tree.'],balls:['Red balls.','Hang red balls.','Hang the red balls.','Hang the red balls up.'],bells:['Gold bells.','Add gold bells.','Add the gold bells.','Put gold bells on it.'],canes:['Candy canes.','Hang candy canes.','Hang the candy canes.','Hang candy canes on it.'],tinsel:['Silver tinsel.','Add silver tinsel.','Add the silver tinsel.','Wrap tinsel around the tree.'],gifts:['Add presents.','Add the presents.','Presents under the tree.','Put presents under the tree.'],star:['Red star.','Add the star.','Add the red star.','Put the star on top.']},
+ snowman:{base:['Big snowball.','Roll a snowball.','Roll a big snowball.','Roll a big round snowball.'],mid:['Middle snowball.','Add the middle.','Add the middle snowball.','Put the middle snowball on.'],head:['Add head.','Add his head.','Put his head on.','Put his head on top.'],eyes:['Two eyes.','Add two eyes.','Add two black eyes.','Give him two black eyes.'],nose:['Carrot nose.','Add carrot nose.','Add the carrot nose.','Give him a carrot nose.'],buttons:['Three buttons.','Add three buttons.','Add three black buttons.','Put buttons on his tummy.'],arms:['Stick arms.','Add stick arms.','Add two stick arms.','Give him two stick arms.'],scarf:['Red scarf.','Add the scarf.','Wrap the red scarf.','Wrap the scarf around him.'],hat:['Black hat.','Add the hat.','Add the black hat.','Put on his black hat.']},
+ duck:{peas:['Some peas.','Give some peas.','Give the duck peas.','Give the duck some peas.'],corn:['Some corn.','Give some corn.','Give the duck corn.','Give the duck some corn.'],oats:['Some oats.','Throw some oats.','Throw the duck oats.','Throw the duck some oats.'],lettuce:['Green lettuce.','Give some lettuce.','Give the duck lettuce.','Give the duck some lettuce.'],seeds:['Tiny seeds.','Sprinkle some seeds.','Sprinkle the tiny seeds.','Sprinkle seeds for the duck.'],grapes:['Cut grapes.','Give cut grapes.','Give the duck grapes.','Give the duck some grapes.'],babies:['Come, ducklings!','Come here, ducklings!','Come here, little ducklings!','Come and eat, little ducklings!']},
+ map:{taj:['Taj Mahal.','Pin Taj Mahal.','Pin the Taj Mahal.','Pin Taj Mahal on India.'],eiffel:['Eiffel Tower.','Pin Eiffel Tower.','Pin the Eiffel Tower.','Pin Eiffel Tower on France.'],bigben:['Big Ben.','Pin Big Ben.','Fly to Big Ben.','Pin Big Ben on England.'],liberty:['Liberty statue.','Pin the statue.','Pin the Liberty statue.','Pin the statue on America.'],pyramid:['The pyramid.','Pin the pyramid.','Pin the Great Pyramid.','Pin the pyramid on Egypt.'],wall:['Great Wall.','Pin Great Wall.','Pin the Great Wall.','Pin Great Wall on China.'],opera:['Opera House.','Pin Opera House.','Pin the Opera House.','Pin Opera House on Australia.'],colosseum:['The Colosseum.','Pin the Colosseum.','Pin Colosseum on Italy.','Pin the Colosseum on Italy.']}
+};
+const buildLine=(b,d)=>{const r=BUILDLEN[b]&&BUILDLEN[b][d.id];return r?byLen(r):d.m[Math.min(2,wantN()-2)]};
+/* stories, predictions and chats: the original sentence -> [2,3,4,5 words] */
+Object.assign(BUILDLEN,CHEFLEN);
+const LEN={
+'First, I found a surprise gift.':['Found gift.','First, a gift.','I found a gift.','First, I found a gift.'],
+'Then, I opened it and a robot jumped out.':['Robot jumped!','Then, robot jumped.','A robot jumped out.','Then, a robot jumped out.'],
+'Last, I played with my new robot.':['Played together.','Last, I played.','I played with it.','Last, I played with it.'],
+'First, we built a snowman.':['Built snowman.','First, a snowman.','We built a snowman.','First, we built a snowman.'],
+'Then, a reindeer ate its carrot nose.':['Reindeer ate.','Then, reindeer ate.','Reindeer ate the nose.','Then, reindeer ate the nose.'],
+'Last, the snowman and the reindeer became friends.':['Became friends.','Last, they’re friends.','They became good friends.','Last, they became good friends.'],
+'First, we put lights on the Christmas tree.':['Tree lights.','First, tree lights.','We put on lights.','First, we put lights up.'],
+'Then, the dog knocked off a shiny ball.':['Dog knocked.','Then, dog knocked.','The dog knocked it.','Then, the dog knocked it.'],
+'Last, we fixed the tree together.':['Fixed tree.','Last, tree fixed.','We fixed the tree.','Last, we fixed the tree.'],
+'First, the phone started ringing.':['Phone ringing.','First, phone rang.','The phone was ringing.','First, the phone was ringing.'],
+'Then, the dog heard it and barked.':['Dog barked.','Then, dog barked.','The dog barked loudly.','Then, the dog barked loudly.'],
+'Last, the dog carried the phone to me.':['Dog helped.','Last, dog helped.','The dog brought it.','Last, the dog brought it.'],
+'First, the robot was cleaning the floor.':['Robot cleaning.','First, robot cleaned.','The robot was cleaning.','First, the robot was cleaning.'],
+'Then, it bumped into the dog.':['Robot bumped.','Then, it bumped.','It bumped the dog.','Then, it bumped the dog.'],
+'Last, the dog chased the robot.':['Dog chased.','Last, dog chased.','The dog chased it.','Last, the dog chased it.'],
+'First, the owl was sleeping.':['Owl sleeping.','First, owl slept.','The owl was sleeping.','First, the owl was sleeping.'],
+'Then, a phone rang really loudly.':['Phone rang.','Then, phone rang.','A phone rang loudly.','Then, a phone rang loudly.'],
+'Last, the owl woke up and flew away.':['Owl flew.','Last, owl flew.','The owl flew away.','Last, the owl flew away.'],
+'First, the monkey found a tablet.':['Found tablet.','First, a tablet.','Monkey found a tablet.','First, monkey found a tablet.'],
+'Then, it pressed all the buttons.':['Pressed buttons.','Then, pressed buttons.','It pressed the buttons.','Then, it pressed the buttons.'],
+'Last, it watched funny animal videos.':['Watched videos.','Last, watched videos.','It watched funny videos.','Last, it watched funny videos.'],
+'First, a shark swam near a boat.':['Shark swam.','First, shark swam.','A shark swam by.','First, a shark swam by.'],
+'Then, a phone fell into the water.':['Phone fell.','Then, phone fell.','A phone fell in.','Then, a phone fell in.'],
+'Last, the phone stopped working.':['Phone broke.','Last, phone broke.','The phone stopped working.','Last, the phone stopped working.'],
+'First, the giraffe was eating leaves.':['Giraffe eating.','First, giraffe ate.','The giraffe ate leaves.','First, the giraffe ate leaves.'],
+'Then, a drone got stuck in the tree.':['Drone stuck.','Then, drone stuck.','A drone got stuck.','Then, a drone got stuck.'],
+'Last, the giraffe pulled the drone out.':['Giraffe helped.','Last, giraffe helped.','The giraffe pulled it.','Last, the giraffe pulled it.'],
+'First, the penguin went for a swim.':['Penguin swam.','First, penguin swam.','The penguin went swimming.','First, the penguin went swimming.'],
+'Then, its watch beeped.':['Watch beeped.','Then, watch beeped.','Its watch beeped loudly.','Then, its watch beeped loudly.'],
+'Last, it got out to eat fish.':['Ate fish.','Last, ate fish.','It ate some fish.','Last, it ate some fish.'],
+'First, the shelter dog was sleeping.':['Dog sleeping.','First, dog slept.','The dog was sleeping.','First, the dog was sleeping.'],
+'Then, a ball bounced into its kennel.':['Ball bounced.','Then, ball bounced.','A ball bounced in.','Then, a ball bounced in.'],
+'Last, the dog played fetch all day.':['Played fetch.','Last, dog played.','The dog played fetch.','Last, the dog played fetch.'],
+'First, the cat was very hungry.':['Hungry cat.','First, hungry cat.','The cat was hungry.','First, the cat was hungry.'],
+'Then, it ran to the food bowl.':['Cat ran.','Then, cat ran.','It ran to eat.','Then, it ran to eat.'],
+'Last, it had a nap after eating.':['Cat napped.','Last, cat napped.','It had a nap.','Last, it had a nap.'],
+'First, the rabbit hopped out of its cage.':['Rabbit hopped.','First, rabbit hopped.','The rabbit hopped out.','First, the rabbit hopped out.'],
+'Then, it hid inside the kennel.':['Rabbit hid.','Then, rabbit hid.','It hid in there.','Then, it hid in there.'],
+'Last, the rabbit and the dog became friends.':['Became friends.','Last, they’re friends.','They became good friends.','Last, they became good friends.'],
+'First, a new family came to the shelter.':['Family came.','First, family came.','A new family came.','First, a new family came.'],
+'Then, they picked the dog from the kennel.':['Picked dog.','Then, picked dog.','They picked the dog.','Then, they picked the dog.'],
+'Last, the dog went to its new home.':['Going home.','Last, going home.','The dog went home.','Last, the dog went home.'],
+'First, the kitten saw a ball.':['Saw ball.','First, kitten looked.','Kitten saw a ball.','First, kitten saw a ball.'],
+'Then, it chased the ball under the bed.':['Chased ball.','Then, it chased.','It chased the ball.','Then, it chased the ball.'],
+'Last, it played with the ball happily.':['Played happily.','Last, it played.','It played so happily.','Last, it played so happily.'],
+'First, we spun the globe.':['Spun globe.','First, spun globe.','We spun the globe.','First, we spun the globe.'],
+'Then, my finger landed on France.':['Found France.','Then, found France.','It landed on France.','Then, it landed on France.'],
+'Last, we flew to Paris to see the Eiffel Tower.':['To Paris!','Last, to Paris.','We flew to Paris.','Last, we flew to Paris.'],
+'First, we woke up early in Agra.':['Woke early.','First, woke early.','We woke up early.','First, we woke up early.'],
+'Then, we walked to the Taj Mahal.':['Taj Mahal!','Then, Taj Mahal.','We saw Taj Mahal.','Then, we saw Taj Mahal.'],
+'Last, we watched it glow in the sunrise.':['It glowed.','Last, it glowed.','We watched it glow.','Last, we watched it glow.'],
+'First, we rode a camel in Egypt.':['Rode camel.','First, rode camel.','We rode a camel.','First, we rode a camel.'],
+'Then, the camel sat down in the sand.':['Camel sat.','Then, camel sat.','The camel sat down.','Then, the camel sat down.'],
+'Last, we walked to the pyramids.':['Saw pyramids.','Last, saw pyramids.','We saw the pyramids.','Last, we saw the pyramids.'],
+'First, Big Ben rang in London.':['Bell rang.','First, Big Ben.','Big Ben rang loudly.','First, Big Ben rang loudly.'],
+'Then, we got on a fast train.':['Fast train.','Then, fast train.','We took a train.','Then, we took a train.'],
+'Last, we arrived in Paris.':['Reached Paris.','Last, reached Paris.','We arrived in Paris.','Last, we arrived in Paris.'],
+'First, we took a boat in New York.':['Took boat.','First, a boat.','We took a boat.','First, we took a boat.'],
+'Then, a big wave splashed us.':['Wave splashed.','Then, wave splashed.','A wave splashed us.','Then, a wave splashed us.'],
+'Last, we saw the Statue of Liberty.':['Saw statue.','Last, saw statue.','We saw the statue.','Last, we saw the statue.'],
+'First, we climbed the Great Wall.':['Climbed wall.','First, climbed wall.','We climbed the wall.','First, we climbed the wall.'],
+'Then, we got tired and sat down.':['Got tired.','Then, got tired.','We got very tired.','Then, we got very tired.'],
+'Last, we saw the mountains from the top.':['Saw mountains.','Last, saw mountains.','We saw the mountains.','Last, we saw the mountains.'],
+'I think there is a new phone inside because it is buzzing.':['A phone.','It’s a phone.','A phone is inside.','I think it’s a phone.'],
+'I think the reindeer will chase the drone across the snow.':['Chase it.','It will chase.','Reindeer will chase it.','I think it will chase.'],
+'I think the snowman will dance to Christmas music.':['He’ll dance.','He will dance.','The snowman will dance.','I think he will dance.'],
+'I think the monkey will climb a tree and take a selfie.':['Take selfie.','It takes selfies.','It will take selfies.','It will take a selfie.'],
+'I think the penguin will start dancing.':['Start dancing.','It will dance.','The penguin will dance.','I think it will dance.'],
+'Maybe the giraffe will think it is a bug and lick it.':['Lick it.','It will lick.','It will lick it.','The giraffe will lick it.'],
+'I think the headphones will be too small for its big ears.':['Too small.','They’re too small.','They are too small.','I think they’re too small.'],
+'I think it is beeping because it is time for a walk.':['Walk time.','Time to walk.','It is walk time.','It is time to walk.'],
+'I think the penguins will follow the robot.':['Follow it.','They will follow.','They will follow it.','The penguins will follow it.'],
+'I think the dog will chase the ball.':['Chase ball.','It will chase.','The dog will chase.','I think it will chase.'],
+'I think the cat will meow because it is hungry.':['Cat meows.','It will meow.','The cat will meow.','I think it will meow.'],
+'I think the rabbit will hop inside the kennel.':['Hop inside.','It will hop.','It will hop inside.','I think it will hop.'],
+'I think they will sniff each other and play.':['They play.','They will play.','They will play together.','I think they will play.'],
+'I think we will see the Sydney Opera House.':['Opera House.','The Opera House.','See the Opera House.','We will see Opera House.'],
+'I think the drone will see all of Paris.':['See Paris.','It sees Paris.','It will see Paris.','I think it sees Paris.'],
+'I think the robot will find old gold treasure.':['Gold treasure.','It finds gold.','It will find gold.','I think it finds gold.'],
+'I think the owl will fly away because the bell is loud.':['Fly away.','It will fly.','It will fly away.','I think it will fly.'],
+'I think the monkey will climb up the old arches.':['Climb up.','It will climb.','It will climb up.','I think it will climb.'],
+'Hello! I am ready.':['Hello, friend!','Hello! I’m ready.','Hello! I am ready.','Hello there! I am ready.'],
+'I want a new phone for Christmas.':['A phone.','A new phone.','I want a phone.','I want a new phone.'],
+'Because I can play games and take photos.':['Play games.','I play games.','I can play games.','Because I can play games.'],
+'I will put lights and a gold star on the tree.':['Gold star.','Lights and star.','I will put lights.','I will put on lights.'],
+'I would build a giant snowman.':['A snowman.','A giant snowman.','I’d build a snowman.','I would build a snowman.'],
+'I would give it a hat and a scarf.':['A hat.','Hat and scarf.','A hat and scarf.','I would give a hat.'],
+'I would drink hot chocolate.':['Hot chocolate.','Hot chocolate, please.','I’d drink hot chocolate.','I would drink hot chocolate.'],
+'I like the newest phone.':['Newest phone.','The newest phone.','I like new phones.','I like the newest phone.'],
+'The best thing is the camera.':['The camera.','The cool camera.','The camera is best.','The camera is the best.'],
+'It would turn the phone into a robot.':['Robot phone.','A robot phone.','Turn into a robot.','It turns into a robot.'],
+'I like to play games on the weekend.':['Play games.','I play games.','I like playing games.','I like to play games.'],
+'I do it with my mom.':['My mom.','With my mom.','I go with Mom.','I do it with Mom.'],
+'I want to go to the park.':['The park.','To the park.','Go to the park.','I will visit the park.'],
+'My favourite food is pizza.':['Pizza, yum!','I love pizza.','I really love pizza.','My favourite food is pizza.'],
+'It tastes cheesy and yummy.':['Cheesy, yummy.','Cheesy and yummy.','It tastes very cheesy.','It tastes cheesy and yummy.'],
+'I don’t like bitter vegetables.':['No vegetables.','I hate vegetables.','I don’t like vegetables.','I don’t like bitter vegetables.'],
+'I would have a baby shark.':['A shark.','A baby shark.','I want a shark.','I would have a shark.'],
+'I would call it Chomp.':['Called Chomp.','Call it Chomp.','I’d call it Chomp.','I would call it Chomp.'],
+'It would sleep in a big tank.':['Big tank.','In a tank.','In a big tank.','It sleeps in a tank.'],
+'It should clean my room.':['Clean room.','Clean my room.','It cleans my room.','It should clean my room.'],
+'It looks like a small blue robot.':['Blue robot.','A blue robot.','A small blue robot.','It looks like a robot.'],
+'I will call it the Room Bot 3000.':['Room Bot.','The Room Bot.','It is Room Bot.','I’ll call it Room Bot.'],
+'The best part was break time.':['Break time.','Break was best.','Break time was best.','The best part was break.'],
+'I played with my friend.':['My friend.','With my friend.','I played with friends.','I played with my friend.'],
+'The tricky part was maths.':['Tricky maths.','Maths was tricky.','Maths was very tricky.','The tricky part was maths.'],
+'I would take the dog home.':['The dog.','The cute dog.','I’d take the dog.','I would take the dog.'],
+'I would name it Buddy.':['Named Buddy.','Name it Buddy.','I’d name it Buddy.','I would name it Buddy.'],
+'It would sleep in a cosy kennel.':['Cosy kennel.','In a kennel.','In a cosy kennel.','It sleeps in a kennel.'],
+'The cat should eat first.':['The cat.','The cat first.','The cat eats first.','The cat should eat first.'],
+'A rabbit likes carrots.':['Eats carrots.','Rabbits like carrots.','A rabbit likes carrots.','A rabbit likes crunchy carrots.'],
+'I can fill the food bowl.':['Fill bowl.','Fill the bowl.','I fill the bowl.','I can fill the bowl.'],
+'We should play fetch with a ball.':['Play fetch.','Let’s play fetch.','We should play fetch.','We can play fetch together.'],
+'I throw it really far.':['Really far.','I throw far.','I throw it far.','I throw it really far.'],
+'It wags its tail and jumps.':['Wags tail.','It wags happily.','It wags its tail.','It wags its tail happily.'],
+'I would visit France.':['Visit France.','I’d visit France.','I would visit France.','I would visit France first.'],
+'I would see the Eiffel Tower.':['Eiffel Tower.','The Eiffel Tower.','See the Eiffel Tower.','I would see the tower.'],
+'I would go by plane.':['By plane.','I’d fly there.','I would fly there.','I would go by plane.'],
+'My favourite country is India.':['Definitely India.','I love India.','I really love India.','My favourite country is India.'],
+'It is in Asia.':['In Asia.','It’s in Asia.','It is in Asia.','I think it is Asia.'],
+'The capital of India is New Delhi.':['New Delhi.','It’s New Delhi.','It is New Delhi.','The capital is New Delhi.'],
+'I would like to see the Great Wall.':['Great Wall.','The Great Wall.','See the Great Wall.','I’d like the Great Wall.'],
+'I would walk on it and take photos.':['Take photos.','I take photos.','I would take photos.','I would walk on it.'],
+'I would take my family.':['My family.','With my family.','I’d take my family.','I would take my family.'],
+'What do you want for Christmas?':['Your wish?','What’s your wish?','What do you want?','What gift do you want?'],
+'Do you like snow?':['Like snow?','You like snow?','Do you like snow?','Do you like the snow?'],
+'What phone do you like?':['Which phone?','Your favourite phone?','Which phone is best?','What phone do you like?'],
+'What do you do on the weekend?':['Weekend plans?','Your weekend plans?','What about your weekend?','What do you do weekends?'],
+'What do you eat?':['Favourite food?','Your favourite food?','What do you eat?','What do you like eating?'],
+'What animal do you like?':['Favourite animal?','Your favourite animal?','Which animal is best?','What animal do you like?'],
+'What would you invent?':['Your invention?','What’s your invention?','What would you invent?','What would you invent next?'],
+'How was your day?':['Your day?','How was today?','How was your day?','How was your day today?'],
+'Which pet do you like?':['Which pet?','Your favourite pet?','Which pet is best?','Which pet do you like?'],
+'What does a dog eat?':['Dog food?','Dogs eat what?','What do dogs eat?','What does a dog eat?'],
+'Do you like dogs?':['Like dogs?','You like dogs?','Do you like dogs?','Do you like dogs too?'],
+'Where do you want to go?':['Where to?','Where to go?','Where will you go?','Where would you go next?'],
+'What is the biggest country?':['Biggest country?','Which country’s biggest?','Which country is biggest?','What is the biggest country?'],
+'Which place do you like?':['Which place?','Your favourite place?','Which place is best?','Which place do you like?']
+};
+Object.assign(LEN,CHEFTALKLEN);
+const fitS=m=>LEN[m]?byLen(LEN[m]):m;
+/* Sentence Builder: sentence starters for a picture, picked to fit the length */
+function frameFit(k){const it=IT[k],a=it.a,n=it.n,C=CapA,c=[];
+ if(it.f)c.push(['___, please.',C(n)+', please.'],['I want ___.','I want '+a+'.'],['More ___, please.','More '+n+', please.'],['I want more ___.','I want more '+n+'.'],['Can I have ___?','Can I have '+a+'?'],['I want ___, please.','I want '+a+', please.'],['Can I have ___, please?','Can I have '+a+', please?'],['I am hungry, I want ___.','I am hungry, I want '+a+'.'],['I like ___ because it is ___.','I like '+n+' because it is '+(it.tw||it.w[0])+'.']);
+ else if(it.p)c.push(['___.',C(a)+'.'],['In ___.','In '+it.co+'.'],['Fly to ___.','Fly to '+it.city+'.'],['This is ___.','This is '+a+'.'],['I see ___.','I see '+a+'.'],['It is in ___.','It is in '+it.co+'.'],['Let’s fly to ___.','Let’s fly to '+it.city+'.'],['I want to see ___.','I want to see '+a+'.'],['I want to visit ___.','I want to visit '+it.co+'.'],['___ is in ___.',C(a)+' is in '+it.co+'.'],['Can we fly to ___?','Can we fly to '+it.city+'?'],['Can we visit ___, please?','Can we visit '+a+', please?']);
+ else c.push(['___.',C(a)+'.'],['Look, ___.','Look, '+a+'.'],['I like ___.','I like '+a+'.'],['I see ___.','I see '+a+'.'],['I want ___.','I want '+a+'.'],['I like the ___.','I like the '+n+'.'],['I can see ___.','I can see '+a+'.'],['Can I have ___?','Can I have '+a+'?'],['The ___ can ___.','The '+n+' can '+it.can+'.'],['Look, I see ___.','Look, I see '+a+'.'],['My favourite is the ___.','My favourite is the '+n+'.'],['Can I have the ___, please?','Can I have the '+n+', please?']);
+ const m=fitPick(c.map(x=>x[1]));return {f:c.find(x=>x[1]===m)[0],m}}
+/* Describe It: three facts per picture, said as a sentence that fits the length */
+const FACTS={elephant:['is huge','has a long trunk','sprays water'],giraffe:['is tall','has a long neck','eats leaves'],penguin:['is black and white','swims in cold water','waddles'],dog:['is friendly','has floppy ears','barks'],monkey:['is cheeky','climbs trees','eats bananas'],owl:['has big eyes','hoots','flies at night'],shark:['has sharp teeth','lives in the ocean','swims fast'],phone:['has a big screen','has a camera','makes calls'],fold:['folds in half','is thin','has a big screen'],watch:['goes on your wrist','tells the time','counts steps'],headphones:['are red','go over your ears','play music'],drone:['has propellers','flies up high','takes videos'],robot:['is made of metal','has glowing eyes','beeps'],tree:['is green','is tall','has a gold star'],gift:['is red','has a gold ribbon','hides a surprise'],snowman:['is white','is cold','has a carrot nose'],reindeer:['is brown','has big antlers','has a red nose'],bell:['is gold','is shiny','rings'],tablet:['is flat','has a big screen','plays videos'],cat:['is orange','has long whiskers','purrs'],rabbit:['has long ears','has a fluffy tail','hops'],bowl:['is blue','is round','holds food'],ball:['is green','is round','bounces'],globe:['is round','shows the world','spins'],taj:['is white','has a big dome','is in India'],eiffel:['is very tall','is made of iron','is in Paris'],liberty:['is green','holds a torch','is in New York'],bigben:['is a clock tower','has a big clock','is in London'],pyramid:['is made of stone','has a pointy top','is in Egypt'],wall:['is very long','is made of stone','is in China'],opera:['is white','has roofs like sails','is in Sydney'],colosseum:['is round','has lots of arches','is in Rome'],duck:['is yellow','has an orange beak','quacks'],kennel:['has a red roof','is cosy','is for a dog']};
+Object.assign(FACTS,{pizza:['is round','is cheesy','tastes hot and yummy'],burger:['has a soft bun','has a crispy tikki','tastes crunchy'],smoothie:['is pink','is cold','tastes sweet'],cake:['has pink icing','has three candles','tastes sweet'],icecream:['has three scoops','is cold','tastes sweet'],thali:['is a big plate','has rice and dal','tastes like home'],dosa:['is long','is crispy','comes with chutney'],samosa:['is a triangle','has potato inside','tastes spicy'],panipuri:['is small and round','has tangy water','tastes spicy'],momos:['are soft','are hot','taste yummy'],mango:['is orange','is juicy','tastes sweet'],banana:['is yellow','is long','tastes soft and sweet'],apple:['is red','is crunchy','tastes sweet'],tomato:['is red','is juicy','tastes a bit sour'],potato:['is brown','is bumpy','tastes soft when cooked'],onion:['is purple','has lots of layers','smells strong']});
+function factFit(k,p){const it=IT[k],pl=k==='headphones'||k==='momos',S=it.p?CapA(it.a):'The '+it.n,s=pl?'They':'It',last=it.n.split(' ').pop();
+ const rest=p.replace(/^(is|are|has|have)\s+/,'').replace(/^(a|an|the)\s+/,''),verb=/^(is|are|has|have)\s/.test(p);
+ const c=[CapA(rest)+'.',s+' '+p+'.',S+' '+p+'.','Look, '+s.toLowerCase()+' '+p+'.','Look, '+(it.p?it.a:'the '+it.n)+' '+p+'.'];
+ if(!pl&&/^is /.test(p))c.push('It’s '+p.slice(3)+'.');
+ if(/^(has|have) (a|an) /.test(p))c.push(CapA(p.replace(/^(has|have)\s+/,''))+'.','Look, '+p.replace(/^(has|have)\s+/,'')+'.');
+ if(/^(is|are) \w+$/.test(p))c.push(CapA(rest)+' '+last+'.',s+' '+p.split(' ')[0]+' so '+rest+'.');
+ return fitPick(c)}
+
 let SES_TREE=0;
 function buildSession(wd){
  const w=wd.t||wd.id,th=wd.th||'xmas',n=ST.len,t=tier(wd.id),out=[];
@@ -1418,45 +1711,45 @@ function buildSession(wd){
   });
  }
  if(wd.b&&BUILDS[wd.b]){
-  BUILDS[wd.b].steps.forEach((d,i)=>{const m=d.m[t-1];out.push({kind:'tree',b:wd.b,step:i,peer:true,intro:d.i,q:d.i,st:'',m,keys:d.k,goalWords:W(m).length-1,bank:[]})});
+  BUILDS[wd.b].steps.forEach((d,i)=>{const m=buildLine(wd.b,d);out.push({kind:'tree',b:wd.b,step:i,peer:true,intro:d.i,q:d.i,st:'',m,keys:d.k,goalWords:goalN(m),bank:[]})});
  }
  if(wd.mk)out.push(...wd.mk(t,n));
  if(w==='w6'){
-  DECO.forEach((d,i)=>{const m=d.m[t-1];out.push({kind:'tree',b:'tree',step:i,peer:true,intro:d.i,q:d.i,st:'',m,keys:d.k,goalWords:W(m).length-1,bank:[]})});
+  DECO.forEach((d,i)=>{const m=buildLine('tree',d);out.push({kind:'tree',b:'tree',step:i,peer:true,intro:d.i,q:d.i,st:'',m,keys:d.k,goalWords:goalN(m),bank:[]})});
  }
  if(w==='s1'){
-  DUCKSTEPS.forEach((d,i)=>{const m=d.m[t-1];out.push({kind:'tree',b:'duck',step:i,peer:true,intro:d.i,q:d.i,st:'',m,keys:d.k,goalWords:W(m).length-1,bank:[]})});
+  DUCKSTEPS.forEach((d,i)=>{const m=buildLine('duck',d);out.push({kind:'tree',b:'duck',step:i,peer:true,intro:d.i,q:d.i,st:'',m,keys:d.k,goalWords:goalN(m),bank:[]})});
  }
  if(w==='p1'){
-  MAPSTEPS.forEach((d,i)=>{const m=d.m[t-1];out.push({kind:'tree',b:'map',step:i,peer:true,intro:d.i,q:d.i,st:'',m,keys:d.k,goalWords:W(m).length-1,bank:[]})});
+  MAPSTEPS.forEach((d,i)=>{const m=buildLine('map',d);out.push({kind:'tree',b:'map',step:i,peer:true,intro:d.i,q:d.i,st:'',m,keys:d.k,goalWords:goalN(m),bank:[]})});
  }
  if(w==='w7'){
-  SNOWSTEPS.forEach((d,i)=>{const m=d.m[t-1];out.push({kind:'tree',b:'snowman',step:i,peer:true,intro:d.i,q:d.i,st:'',m,keys:d.k,goalWords:W(m).length-1,bank:[]})});
+  SNOWSTEPS.forEach((d,i)=>{const m=buildLine('snowman',d);out.push({kind:'tree',b:'snowman',step:i,peer:true,intro:d.i,q:d.i,st:'',m,keys:d.k,goalWords:goalN(m),bank:[]})});
  }
  if(w==='w2'){
-  mixPool(n,th).forEach(k=>{const fr=pick((IT[k].p?PFRAMES:IT[k].f?FFRAMES:FRAMES)[t-1]);const m=fr.m(k);const intro=pick(IT[k].f?['Look, '+IT[k].a+'!','Yum, '+IT[k].a+'!','The chef made '+IT[k].a+'!']:IT[k].p?['Look, it’s '+IT[k].a+'!','Wow, '+IT[k].a+'!','We flew to '+IT[k].co+'!']:['Look, '+IT[k].a+'!','Wow, '+IT[k].a+'!','Hey, I found '+IT[k].a+'!']);out.push({kind:'pic',pic:k,peer:true,intro,q:intro,ch:IT[k].ch,st:fr.f,m,keys:IT[k].k,goalWords:W(m).length-1,bank:IT[k].w.slice(0,3),cues:t>=2?['col','has','can']:null})});
+  mixPool(n,th).forEach(k=>{const fr=frameFit(k),m=fr.m;const intro=pick(IT[k].f?['Look, '+IT[k].a+'!','Yum, '+IT[k].a+'!','The chef made '+IT[k].a+'!']:IT[k].p?['Look, it’s '+IT[k].a+'!','Wow, '+IT[k].a+'!','We flew to '+IT[k].co+'!']:['Look, '+IT[k].a+'!','Wow, '+IT[k].a+'!','Hey, I found '+IT[k].a+'!']);out.push({kind:'pic',pic:k,peer:true,intro,q:intro,ch:IT[k].ch,st:fr.f,m,keys:IT[k].k,goalWords:goalN(m),bank:IT[k].w.slice(0,3),cues:t>=2?['col','has','can']:null})});
  }
  if(w==='w3'){
   /* one sentence at a time: each picture gets 2-3 short describing sentences, one per turn */
   const items=mixPool(Math.ceil(n/3)+1,th);let left=n;
   for(const k of items){if(left<=0)break;const it=IT[k],pl=k==='headphones';
-   const parts=it.m.split(/(?<=[.!?])\s+/).map(x=>x.trim()).filter(Boolean).slice(0,2);
-   parts.push(it.t3||((pl?'They can ':'It can ')+it.can+'.'));
-   const qs=['What '+(pl?'are':'is')+' the '+it.n+' like?',pl?'What else about them?':'What else about it?',it.t3?'What does it taste like?':'What can '+(pl?'they':'it')+' do?'];
+   const parts=(FACTS[k]||[]).map(f=>factFit(k,f));
+   const qs=['What '+(pl?'are':'is')+' the '+it.n+' like?',pl?'What else about them?':'What else about it?',it.f?'What does it taste like?':'What can '+(pl?'they':'it')+' do?'];
    const intros=['Look at '+it.a+'!','Let’s say one more thing.','And one more!'];
-   parts.slice(0,Math.min(3,left)).forEach((m,i)=>{out.push({kind:'pic',pic:k,peer:true,intro:i===0?intros[0]+' '+qs[0]:intros[i]+' '+qs[i],q:qs[i],ch:it.ch,st:m,m,keys:[],goalWords:W(m).length-1,desc:1})});
+   parts.slice(0,Math.min(3,left)).forEach((m,i)=>{out.push({kind:'pic',pic:k,peer:true,intro:i===0?intros[0]+' '+qs[0]:intros[i]+' '+qs[i],q:qs[i],ch:it.ch,st:m,m,keys:[],goalWords:goalN(m),desc:1})});
    left-=Math.min(3,parts.length)}
  }
  if(w==='w4'){
   const sto=pick(wd.sto||(th==='shelter'?SHSTORIES:th==='places'?PLSTORIES:STORIES));
-  sto.l.forEach((line,i)=>out.push({kind:'story',sto,hl:i,q:['Picture 1. What happens first?','Picture 2. What happens next?','Picture 3. What happens at the end?'][i],st:['First, ___.','Then, ___.','Last, ___.'][i],m:line,keys:[],goalWords:4}));
-  if(t>=2)out.push({kind:'story',sto,hl:-1,q:'Now tell the whole story!',st:'First… Then… Last…',m:sto.l.join(' '),keys:['first','then','last'],goalWords:10});
-  const pr=pick(wd.pre||(th==='shelter'?SHPREDICT:th==='places'?PLPREDICT:PREDICT));out.push({kind:'multi',pics:pr.p,q:pr.q,ch:pr.ch,st:'I think ___.',m:pr.m,keys:['think','because','will'],goalWords:5});
+  const sl=sto.l.map(fitS);
+  sl.forEach((line,i)=>out.push({kind:'story',sto,hl:i,q:['Picture 1. What happens first?','Picture 2. What happens next?','Picture 3. What happens at the end?'][i],st:['First, ___.','Then, ___.','Last, ___.'][i],m:line,keys:[],goalWords:goalN(line)}));
+  if(t>=2)out.push({kind:'story',sto,hl:-1,q:'Now tell the whole story!',st:'First… Then… Last…',m:sl.join(' '),keys:['first','then','last'],goalWords:sl.reduce((a,x)=>a+goalN(x),0)});
+  const pr=pick(wd.pre||(th==='shelter'?SHPREDICT:th==='places'?PLPREDICT:PREDICT));out.push({kind:'multi',pics:pr.p,q:pr.q,ch:pr.ch,st:'I think ___.',m:fitS(pr.m),keys:['think','because','will'],goalWords:goalN(fitS(pr.m))});
  }
  if(w==='w5'){
   const c=pick(wd.chats||(th==='shelter'?SHCHATS:th==='places'?PLCHATS:CHATS));
-  c.turns.forEach(tu=>{if(tu.ask)out.push({kind:'chat',pic:c.i,ask:true,q:tu.ask,st:tu.st,m:tu.st,reply:tu.reply,keys:['what','how','who','where','do you','why','which'],goalWords:3});else out.push({kind:'chat',pic:c.i,q:tu.q,st:tu.st,ch:tu.ch,cp:tu.cp,m:tu.m,r:tu.r,keys:[],goalWords:3})});
-  out.unshift({kind:'chat',pic:c.i,q:'Today we are chatting about '+c.t.toLowerCase()+'. Say hello to start!',st:'Hello!',m:'Hello! I am ready.',keys:['hi','hello','hey','hii'],goalWords:2,warm:true});
+  c.turns.forEach(tu=>{if(tu.ask)out.push({kind:'chat',pic:c.i,ask:true,q:tu.ask.replace(tu.st,fitS(tu.st)),st:tu.st,m:fitS(tu.st),reply:tu.reply,keys:['what','how','who','where','do you','why','which'],goalWords:goalN(fitS(tu.st))});else out.push({kind:'chat',pic:c.i,q:tu.q,st:tu.st,ch:tu.ch,cp:tu.cp,m:fitS(tu.m),r:tu.r,keys:[],goalWords:goalN(fitS(tu.m))})});
+  out.unshift({kind:'chat',pic:c.i,q:'Today we are chatting about '+c.t.toLowerCase()+'. Say hello to start!',st:'Hello!',m:fitS('Hello! I am ready.'),keys:['hi','hello','hey','hii'],goalWords:Math.min(2,wantN()),warm:true});
  }
  return out;
 }
@@ -1954,7 +2247,7 @@ function parent(){
  '<p class="lbl" style="margin-top:14px">Practice by world</p>'+ALLW.map(w=>'<div class="wb"><span>'+w.name+'</span><span class="tr"><i style="width:'+((wt[w.id]||0)/maxW*100)+'%;background:var('+w.col+')"></i></span><span>'+(wt[w.id]||0)+'</span></div>').join('')+
  (longest?'<p class="lbl" style="margin-top:14px">Longest answer heard ('+longest.n+' words)</p><p style="margin:0;font-weight:800">“'+esc(longest.a)+'”</p>':'')+
  '</div>')+('<div class="panel"><h3 style="font-size:22px;margin-bottom:8px">What he said recently</h3><div class="log">'+(ST.log.slice(0,30).map(l=>'<div><small>'+esc(l.d)+' · '+esc((ALLW.find(w=>w.id===l.w)||{}).name||'')+' · '+esc(l.q)+'</small><br>“'+esc(l.a)+'”'+(l.ok===1?' ✓':l.ok===0?' <small>(not matched)</small>':'')+'</div>').join('')||'<p class="note">Nothing yet. Answers show up here after his first mission.</p>')+'</div></div>')+'</section>'+
- '<section class="pt" data-t="prof"><div class="panel">'+profCard('pp')+'<div class="set" style="margin-top:14px">'+('<label>Child’s name<input type="text" id="sName" value="'+esc(ST.name)+'" maxlength="20"></label>')+'<p class="note" style="margin:-4px 0 0">The kids use this name to cheer him on.</p></div>'+
+ '<section class="pt" data-t="prof"><div class="panel">'+profCard('pp')+'<div class="set" style="margin-top:14px">'+('<label>Child’s name<input type="text" id="sName" value="'+esc(ST.name)+'" maxlength="20"></label>')+'<p class="note" style="margin:-4px 0 0">The kids use this name to cheer him on.</p>'+wordsSel('sWords',ST.words)+'</div>'+
   '<p class="lbl" style="margin-top:14px">Stickers collected</p><div class="pstk">'+(stk?ST.stickers.map(k=>'<span title="'+esc((IT[k]||{}).n||k)+'">'+svg(k)+'</span>').join(''):'<p class="note" style="margin:0">None yet. He earns one at the end of each mission.</p>')+'</div></div></section>'+
  '<section class="pt" data-t="models"><div class="panel"><h3 class="ph">Model kids</h3><p class="note" style="margin:0 0 10px">These kids say each sentence first, so he can copy them. You can rename them and use real photos of friends, cousins or siblings.</p>'+
   '<ol class="msteps"><li>Type a new name in the <b>Name</b> box.</li><li>Tap <b>Upload photo</b> and pick a clear, front-facing photo.</li><li>Drag and zoom so only the head fits in the circle, then save.</li><li>Tap <b>Use the drawing</b> any time to go back to the cartoon face.</li></ol>'+facesHTML()+'</div></section>'+
@@ -1984,7 +2277,7 @@ function parent(){
   '<li>Sit beside him. After the kids ask, wait at least 5 seconds before helping.</li>'+
   '<li>Describe It goes one sentence at a time: each picture gets 2 or 3 short sentences (what it is like, what it has, what it can do), each modeled by two kids, and he says just that one sentence.</li><li>Each new scene changes the backdrop and how the picture appears (its stand, angle, size and entrance). Picture colours stay the same so the sentences still match.</li><li>Each turn plays like a short video. Kid characters walk in and talk with subtitles. In Sentence Builder (and Level 1 of Describe It and Story Maker) one kid models the full sentence first, then says “Your turn!”. After two kids say the sentence, one asks “Can you say …?” and the mic listens. If his words match the sentence (small mistakes are allowed) they praise him and move on by themselves. If not, both kids model it again, until he says it (you can limit the extra tries below). Each sentence is said 5 times by default (3 to 10, set below), with new kids and a slightly changed scene each time. If he says nothing for 8 seconds, the kids ask again. Soft music plays and gets quieter while the kids talk and while he answers; the note button turns it off.</li><li>Help goes in steps: a choice question first, then a sentence starter, then a kid models the full sentence to copy.</li>'+
   '<li>Every try earns a star. The kids say his idea back a little longer, and he can copy it once if he wants. Never insist.</li>'+
-  '<li>Practice starts at sentences. A level goes up after 3 missions in a world, and the next world opens after 2 missions.</li><li>At the end of each mission he says “open the surprise gift” to unwrap a sticker. After 2 tries it opens anyway.</li>'+
+  '<li>Sentence length follows <b>Target words per sentence</b> in the Profile tab (2 to 5 words, 3 to start). Every world adapts to it. The next world opens after 2 missions.</li><li>At the end of each mission he says “open the surprise gift” to unwrap a sticker. After 2 tries it opens anyway.</li>'+
   '<li>Hands-free: tapping a world turns the mic on, and it stays on for the whole mission. The app listens after he finishes talking. He can say “help”, “again” or “next” instead of tapping. Tap the mic button to pause listening.</li><li>If the mic can’t hear him, tap “I said it” or type what he said, so his practice still counts.</li>'+
   (ACCT.mode==='cloud'?'<li>Progress saves to your account, so it follows him to any device you sign in on.</li>':'<li>Progress is saved only on this device and browser. Sign in to keep it safe in the cloud.</li>')+
  '</ul><p class="note">This is a practice tool, not therapy. Share the “words per answer” trend with his speech therapist.</p></div>')+'</section>';
@@ -1998,6 +2291,7 @@ function parent(){
  bind('sStrict',e=>{ST.strict=e.target.value;save()});
  bind('sRet',e=>{ST.retries=+e.target.value;save()});
  bind('sReps',e=>{ST.reps=+e.target.value;save()});
+ bind('sWords',e=>{ST.words=+e.target.value;save()});
  bind('sLen',e=>{ST.len=+e.target.value;save()});
  bind('sSfx',e=>{ST.sfx=e.target.checked;save();if(ST.sfx)cheer()});
  bind('sMus',e=>{ST.music=e.target.checked;save()});
@@ -2020,7 +2314,7 @@ function parent(){
  if($('aDel'))$('aDel').onclick=()=>{modal('<h2>Delete your account?</h2><p>This removes your sign-in and every child profile, with all stars, stickers, faces and answer logs. This can’t be undone.</p><div class="small"><button class="go" id="daY">Yes, delete everything</button><button class="go alt" id="daN">Cancel</button></div>');$('daN').onclick=closeModal;
   $('daY').onclick=async()=>{closeModal();am('Deleting…');try{clearTimeout(saveT);cloudDirty=false;const uid=ACCT.user.uid;await FBX.deleteAll(uid);Object.keys(localStorage).filter(k=>k.startsWith('sm_'+uid)).forEach(k=>localStorage.removeItem(k));localStorage.removeItem('sm_pinH');ACCT.cid='';ACCT.kids=[]}catch(e){am('Couldn’t delete: '+(e.code||e.message)+'. Sign out, sign in again, and retry.')}}};
  $('sCopy').onclick=()=>{try{navigator.clipboard.writeText(JSON.stringify(ST,null,1)).then(()=>$('sMsg').textContent='Copied.',()=>$('sMsg').textContent='Copy was blocked here.')}catch(e){$('sMsg').textContent='Copy was blocked here.'}};
- $('sReset').onclick=()=>{modal('<h2>Reset all progress?</h2><p>Stars, stickers, streak and the answer log will be cleared on this device. Settings stay.</p><div class="small"><button class="go" id="rY">Yes, reset</button><button class="go alt" id="rN">Keep progress</button></div>');$('rN').onclick=closeModal;$('rY').onclick=()=>{const keep={};['v2','v3','reps','retries','name','calm','big','voiceOn','rate','len','faces','theme','strict','sfx','music','handsFree','unlockAll','lang'].forEach(k=>{if(ST[k]!==undefined)keep[k]=ST[k]});ST=Object.assign({},DEF,keep,{days:{},sessions:{},log:[],stickers:[],stars:0,streak:0,lastDay:''});migrate();buildCast();save();closeModal();parent();header()}};
+ $('sReset').onclick=()=>{modal('<h2>Reset all progress?</h2><p>Stars, stickers, streak and the answer log will be cleared on this device. Settings stay.</p><div class="small"><button class="go" id="rY">Yes, reset</button><button class="go alt" id="rN">Keep progress</button></div>');$('rN').onclick=closeModal;$('rY').onclick=()=>{const keep={};['v2','v3','reps','words','retries','name','calm','big','voiceOn','rate','len','faces','theme','strict','sfx','music','handsFree','unlockAll','lang'].forEach(k=>{if(ST[k]!==undefined)keep[k]=ST[k]});ST=Object.assign({},DEF,keep,{days:{},sessions:{},log:[],stickers:[],stars:0,streak:0,lastDay:''});migrate();buildCast();save();closeModal();parent();header()}};
  if(FIRSTSET){FIRSTSET=false;const d=document.createElement('div');d.className='panel welcomeSet';d.innerHTML='<h3>Welcome! Let’s set things up'+(ST.name?' for '+esc(ST.name):'')+'</h3><p>Here you can add photos of faces for the kids, rename them, pick how many times each sentence repeats, and turn the voice and calm mode on or off. You can change all of this later. Next, you’ll pick a 4-number parent PIN, so only grown-ups can open this corner from the gear button.</p><button class="go" id="wsGo">I’m done, start playing</button>';$('vParent').prepend(d);$('wsGo').onclick=()=>{if(!getPin())newPin(home);else home()};scrollTo(0,0)}
  show('vParent');
 }
@@ -2080,17 +2374,17 @@ function wizard(step,ctx){ctx=ctx||{};show('vAuth');hush();try{stopMic()}catch(e
   B.innerHTML='<div class="panel authbox wz">'+dots+'<div class="wzico">🔒</div><h2>Create a parent PIN</h2><p>The parent corner holds settings and progress. A 4-number PIN keeps it for grown-ups only.</p>'+(getPin()?'<p class="note" style="margin:0">A PIN is already set for your account. You can keep it or make a new one.</p><button class="go" id="wzKeep">Keep my PIN</button><button class="go alt" id="wzGo">Make a new PIN</button>':'<button class="go" id="wzGo">Create PIN</button>'+later)+'</div>';
   $('wzGo').onclick=()=>newPin(()=>wizard(2,ctx));if($('wzLater'))$('wzLater').onclick=()=>wizard(2,ctx);if($('wzKeep'))$('wzKeep').onclick=()=>wizard(2,ctx);return}
  if(step===2){
-  const cur=ctx.cloudNew?(ctx.name||''):(ST.name||''),lang=(ctx.cloudNew?'':ST.lang)||'en-IN',reps=(ctx.cloudNew?0:ST.reps)||2;
+  const cur=ctx.cloudNew?(ctx.name||''):(ST.name||''),lang=(ctx.cloudNew?'':ST.lang)||'en-IN',reps=(ctx.cloudNew?0:ST.reps)||2,words=(ctx.cloudNew?0:ST.words)||3;
   B.innerHTML='<div class="panel authbox wz">'+dots+'<div class="pav" style="margin:0 auto"><svg viewBox="0 0 200 200" aria-hidden="true">'+veerBust('wz')+'</svg></div><h2>About your child</h2>'+
    '<div class="set" style="width:100%;text-align:left"><label>First name or nickname<input type="text" id="wzName" maxlength="20" value="'+esc(cur)+'" autocomplete="off" placeholder="e.g. Arjun"></label>'+
    '<label>Language and accent<select id="wzLang">'+LANGS.map(([v,l])=>'<option value="'+v+'"'+(lang===v?' selected':'')+'>'+l+'</option>').join('')+'</select></label>'+
-   '<label>Times to say each sentence<select id="wzReps">'+[1,2,3,4,5].map(v=>'<option'+(reps===v?' selected':'')+'>'+v+'</option>').join('')+'</select></label></div>'+
+   '<label>Times to say each sentence<select id="wzReps">'+[1,2,3,4,5].map(v=>'<option'+(reps===v?' selected':'')+'>'+v+'</option>').join('')+'</select></label>'+wordsSel('wzWords',words)+'</div>'+
    (ctx.bringOK?'<label class="chk"><input type="checkbox" id="wzBring" checked> Bring over the '+(ctx.local.stars||0)+' stars, stickers and faces already on this device</label>':'')+
    '<button class="go" id="wzGo">Next</button>'+later+'<div class="msg" id="wzMsg"></div></div>';
-  const fin=async skip=>{const name=skip?'':$('wzName').value.trim().slice(0,20),lg=skip?'en-IN':$('wzLang').value,rp=skip?2:+$('wzReps').value;
-   if(ctx.cloudNew){$('wzMsg').textContent='Saving…';const base=(ctx.bringOK&&$('wzBring')&&$('wzBring').checked)?ctx.local:{};const st=Object.assign({},DEF,base,{name,lang:lg,reps:rp});
+  const fin=async skip=>{const name=skip?'':$('wzName').value.trim().slice(0,20),lg=skip?'en-IN':$('wzLang').value,rp=skip?2:+$('wzReps').value,wd=skip?3:+$('wzWords').value;
+   if(ctx.cloudNew){$('wzMsg').textContent='Saving…';const base=(ctx.bringOK&&$('wzBring')&&$('wzBring').checked)?ctx.local:{};const st=Object.assign({},DEF,base,{name,lang:lg,reps:rp,words:wd});
     try{const k=await FBX.addKid(ACCT.user.uid,{name:name||'Player',st:JSON.stringify(st)});ACCT.kids.push(k);NOINTRO=true;useKid(k);ctx.cloudNew=false;wizard(3,ctx)}catch(e){$('wzMsg').textContent='Couldn’t save: '+((e&&(e.code||e.message))||'error')}}
-   else{if(name)ST.name=name;ST.lang=lg;ST.reps=rp;save();header();wizard(3,ctx)}};
+   else{if(name)ST.name=name;ST.lang=lg;ST.reps=rp;ST.words=wd;save();header();wizard(3,ctx)}};
   $('wzGo').onclick=()=>fin(false);$('wzLater').onclick=()=>fin(true);return}
  B.innerHTML='<div class="panel authbox wz">'+dots+'<h2>Meet the model kids</h2><p>These kids say each sentence first, so '+(ST.name?esc(ST.name):'your child')+' can copy them. Rename them, or add photos of friends, cousins or siblings. You can change this later in the parent corner.</p><div style="width:100%;text-align:left">'+facesHTML()+'</div><button class="go" id="wzGo">Finish and start</button>'+later+'</div>';
  bindFaces();scrollTo(0,0);
@@ -2104,12 +2398,12 @@ function pickKid(){show('vAuth');hush();stopMic();
 function newKid(first){show('vAuth');
  let local=null;try{local=JSON.parse(localStorage.getItem('talkarcade')||'null')}catch(e){}
  const has=first&&local&&((local.stars||0)>0||(local.log||[]).length);
- $('vAuth').innerHTML='<div class="panel authbox"><h2>'+(first?'Add your child':'Add another child')+'</h2><label class="set">Child’s first name or nickname<input type="text" id="kName" maxlength="20" value="'+esc(first&&local&&local.name||'')+'" autocomplete="off"></label>'+
+ $('vAuth').innerHTML='<div class="panel authbox"><h2>'+(first?'Add your child':'Add another child')+'</h2><label class="set">Child’s first name or nickname<input type="text" id="kName" maxlength="20" value="'+esc(first&&local&&local.name||'')+'" autocomplete="off"></label><div class="set" style="width:100%;text-align:left">'+wordsSel('kWords',first&&local&&local.words||3)+'</div>'+
   (has?'<label class="chk"><input type="checkbox" id="kBring" checked> Bring over the '+(local.stars||0)+' stars, stickers and faces already on this device</label>':'')+
   '<button class="go" id="kSave">Save and start</button>'+(first?'':'<button class="link" id="kBack">Back</button>')+'<div class="msg" id="kMsg"></div></div>';
  if($('kBack'))$('kBack').onclick=pickKid;
  $('kSave').onclick=async()=>{const name=$('kName').value.trim().slice(0,20);if(!name){$('kMsg').textContent='Please type a name.';return}
-  const base=(has&&$('kBring')&&$('kBring').checked)?local:{};const st=Object.assign({},DEF,base,{name});
+  const base=(has&&$('kBring')&&$('kBring').checked)?local:{};const st=Object.assign({},DEF,base,{name,words:+$('kWords').value||3});
   $('kMsg').textContent='Saving…';try{const k=await FBX.addKid(ACCT.user.uid,{name,st:JSON.stringify(st)});ACCT.kids.push(k);NOINTRO=true;useKid(k);wizard(3)}catch(e){$('kMsg').textContent='Couldn’t save: '+((e&&(e.code||e.message))||'error')}};
 }
 async function signedIn(u){ACCT.user=u;ACCT.mode='cloud';localStorage.setItem('sm_mode','cloud');
