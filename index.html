@@ -723,7 +723,7 @@ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);if(IOS)document.documentElement.classList.add('ios');
 let lastTap=0,micErr='';document.addEventListener('pointerdown',()=>{lastTap=Date.now()},true);document.addEventListener('touchend',()=>{lastTap=Date.now()},true);
 const micEngine=()=>DICT?'Claude dictation':SR?(IOS?'Safari speech (iPhone mode)':'Browser speech'):'none';
-let SRB=350,micDenied=false,micOn=false,listening=false,heardText='',partial='',rec=null,silence=null,onHeard=null,restartT=null;
+let micDenied=false,micOn=false,listening=false,heardText='',partial='',rec=null,silence=null,onHeard=null,restartT=null;
 function micAvailable(){return !!(DICT||SR)}
 function dropInput(){heardText='';partial='';clearTimeout(silence)}
 function setMicUI(){musDuck();const b=$('micBtn');if(!b)return;const on=micOn&&listening;b.classList.toggle('on',on&&!talking);b.querySelector('span').textContent=!micOn?'Talk':talking?'Listen…':listening?'Listening':'Tap to listen'}
@@ -742,10 +742,10 @@ function wireDict(){
  refreshMicNote();
 }
 function startSR(){try{rec=new SR();rec.lang='en-IN';rec.interimResults=true;rec.continuous=!IOS;rec.maxAlternatives=4;
-  rec.onresult=e=>{rec._got=1;SRB=IOS?350:300;let f='',p='';for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal){f+=e.results[i][0].transcript;if(SES&&!ignoring())SES.alts=((SES.alts||'')+' '+[...e.results[i]].slice(1).map(a=>a.transcript).join(' ')).trim()}else p+=e.results[i][0].transcript}if(f)gotFinal(f.trim());else gotPartial(p)};
+  rec.onresult=e=>{let f='',p='';for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal){f+=e.results[i][0].transcript;if(SES&&!ignoring())SES.alts=((SES.alts||'')+' '+[...e.results[i]].slice(1).map(a=>a.transcript).join(' ')).trim()}else p+=e.results[i][0].transcript}if(f)gotFinal(f.trim());else gotPartial(p)};
   rec.onerror=e=>{micErr=e.error||'';if(e.error==='not-allowed'||e.error==='service-not-allowed'||e.error==='audio-capture'){micOn=false;listening=false;clearTimeout(restartT);if(e.error==='not-allowed'&&Date.now()-lastTap>1500&&!micDenied){heardMsg('<span class="t">Tap <b>Talk</b> to keep listening.</span><div class="note">iPhone needs a tap to turn the mic back on.</div>');setMicUI()}else{if(e.error==='not-allowed')micDenied=true;micFail(e.error)}}};
   rec.onstart=()=>{listening=true;setMicUI()};
-  rec.onend=()=>{listening=false;setMicUI();clearTimeout(restartT);if(!rec._got)SRB=Math.min(1800,SRB*1.5);else SRB=IOS?350:300;if(micOn)restartT=setTimeout(()=>{if(micOn&&!listening)startSR()},(talking&&IOS)?Math.max(SRB,700):SRB)};
+  rec.onend=()=>{listening=false;setMicUI();clearTimeout(restartT);if(micOn)restartT=setTimeout(()=>{if(micOn&&!listening)startSR()},IOS?150:300)};
   rec.start()}catch(e){micErr=(e&&e.name)||'start-failed';micFail(micErr)}}
 function startMic(){
  if(!micAvailable()){micFail();return}
@@ -754,7 +754,7 @@ function startMic(){
  startSR();setMicUI();
 }
 function stopMic(){micOn=false;clearTimeout(silence);clearTimeout(restartT);if(DICT){DICT.stop().catch(()=>{})}else if(rec){try{rec.stop()}catch(e){}}listening=false;setMicUI()}
-function micTap(){SRB=IOS?350:300;if(micOn&&listening)stopMic();else{micDenied=false;startMic()}}
+function micTap(){if(micOn&&listening)stopMic();else{micDenied=false;startMic()}}
 function micFail(code){const tip=code==='not_granted'||code==='not-allowed'?'Microphone permission is off. On iPhone: Settings › Apps › Safari › Microphone › Allow, then reload. ':code==='service-not-allowed'?'Speech recognition is off. On iPhone: Settings › General › Keyboard › turn on Enable Dictation (and allow Siri & Dictation in Screen Time). ':code==='audio-capture'?'Another app may be using the microphone. Close it and tap Talk. ':'';
  heardMsg('<span class="t">The microphone isn’t working here.</span><div class="note">'+tip+'Say it out loud anyway, then tap “I said it”.<br><small>Mic: '+esc(micEngine())+(code?' · '+esc(String(code)):'')+'</small></div>')}
 function refreshMicNote(){const n=$('micNote');if(n)n.hidden=micAvailable()}
