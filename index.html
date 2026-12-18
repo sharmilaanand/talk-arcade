@@ -712,13 +712,14 @@ const rankV=v=>(/en[-_]IN/i.test(v.lang)?50:0)+(/enhanced|premium|natural|neural
 function sysSay(t,pitch,g,rm){return new Promise(r=>{const cap=setTimeout(r,2500+t.split(/\s+/).length*500);const done=()=>{clearTimeout(cap);r()};try{const ss=speechSynthesis,u=new SpeechSynthesisUtterance(t);window._u=u;u.rate=ST.rate;u.pitch=pitch||1;u.lang='en-IN';const v=g?kidVoice(g):sysVoices().sort((a,b)=>rankV(b)-rankV(a))[0];u.rate=g?Math.min(1.4,ST.rate*(rm||1.05)):ST.rate;if(v){u.voice=v;u.lang=v.lang}u.onend=done;u.onerror=done;ss.cancel();ss.speak(u)}catch(e){done()}})}
 let speakId=0;
 let talking=false,quietUntil=0,lastSpoken='';
-async function say(t,o){o=o||{};if(!ST.voiceOn||!t||$('vPlay').hidden)return;const id=++speakId;talking=true;lastSpoken=t;dropInput();setMicUI();
+async function say(t,o){o=o||{};if(!ST.voiceOn||!t||$('vPlay').hidden)return;const id=++speakId;DBG('say: '+t.slice(0,30));talking=true;lastSpoken=t;dropInput();setMicUI();
  try{let done=false;if(TTS&&!listening&&(!o.kid||!('speechSynthesis' in window))){try{await TTS.speak(t,Object.assign({rate:Math.max(.7,Math.min(1.5,ST.rate)),language:'en'},o.voice?{voice:o.voice}:{}));done=true}catch(e){if(id!==speakId||(e&&e.code==='viewer_stopped'))done=true}}
   if(!done)await sysSay(t,o.pitch,o.kid,o.rate)}
- finally{if(id===speakId){talking=false;quietUntil=Date.now()+300;dropInput();setMicUI()}}}
+ finally{DBG('say done '+(id===speakId));if(id===speakId){talking=false;quietUntil=Date.now()+300;dropInput();setMicUI()}}}
 function hush(){speakId++;talking=false;try{TTS&&TTS.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}setTimeout(()=>{try{if($('vPlay').hidden)speechSynthesis.cancel()}catch(e){}},120)}
 
 /* ---------- voice in (hands-free) ---------- */
+const DBGON=/debug/.test(location.search+location.hash);let DBGL=[];function DBG(m){if(!DBGON)return;const t=new Date();DBGL.push(t.toTimeString().slice(3,8)+'.'+String(t.getMilliseconds()).padStart(3,'0').slice(0,1)+' '+m);DBGL=DBGL.slice(-14);let d=document.getElementById('dbgBox');if(!d){d=document.createElement('div');d.id='dbgBox';d.style.cssText='position:fixed;left:4px;right:4px;top:4px;z-index:99;background:#000c;color:#7f7;font:11px/1.35 monospace;padding:6px;border-radius:8px;pointer-events:none;white-space:pre-wrap;max-height:40vh;overflow:hidden';document.body.appendChild(d)}d.textContent=DBGL.join('\n')}
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);if(IOS)document.documentElement.classList.add('ios');
 let lastTap=0,micErr='';document.addEventListener('pointerdown',()=>{lastTap=Date.now()},true);document.addEventListener('touchend',()=>{lastTap=Date.now()},true);
@@ -732,7 +733,7 @@ function showHeard(){const t0=(heardText+' '+partial).trim(),mt=$('micTestOut');
 function ignoring(){return talking||Date.now()<quietUntil}
 function isEcho(t){if(Date.now()>quietUntil+3000)return false;const a=W(t),b=W(lastSpoken);if(a.length<b.length-1)return false;const bs=new Set(b);return a.filter(x=>bs.has(x)).length/a.length>.8}
 function armSilence(){clearTimeout(silence);silence=setTimeout(commit,3500)}
-function commit(){clearTimeout(silence);const t=(heardText+' '+partial).trim();dropInput();if(!t||ignoring()||isEcho(t))return;if(onHeard)onHeard(t,false)}
+function commit(){clearTimeout(silence);const t=(heardText+' '+partial).trim();DBG('commit "'+t+'" ign='+ignoring()+' echo='+(t&&isEcho(t))+' cb='+!!onHeard);dropInput();if(!t||ignoring()||isEcho(t))return;if(onHeard)onHeard(t,false)}
 function gotPartial(t){if(ignoring()){dropInput();return}partial=t||'';showHeard();armSilence()}
 function gotFinal(t){if(ignoring()){dropInput();return}heardText=(heardText+' '+(t||'')).trim();partial='';showHeard();armSilence()}
 function wireDict(){
@@ -742,11 +743,11 @@ function wireDict(){
  refreshMicNote();
 }
 function startSR(){try{rec=new SR();rec.lang='en-IN';rec.interimResults=true;rec.continuous=!IOS;rec.maxAlternatives=4;
-  rec.onresult=e=>{let f='',p='';for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal){f+=e.results[i][0].transcript;if(SES&&!ignoring())SES.alts=((SES.alts||'')+' '+[...e.results[i]].slice(1).map(a=>a.transcript).join(' ')).trim()}else p+=e.results[i][0].transcript}if(f)gotFinal(f.trim());else gotPartial(p)};
-  rec.onerror=e=>{micErr=e.error||'';if(micErr&&!/no-speech|aborted|not-allowed|service-not-allowed|audio-capture/.test(micErr)&&!ignoring())heardMsg('<span class="note">Mic hiccup ('+esc(micErr)+'), still listening…</span>');if(e.error==='not-allowed'||e.error==='service-not-allowed'||e.error==='audio-capture'){micOn=false;listening=false;clearTimeout(restartT);if(e.error==='not-allowed'&&Date.now()-lastTap>1500&&!micDenied){heardMsg('<span class="t">Tap <b>Talk</b> to keep listening.</span><div class="note">iPhone needs a tap to turn the mic back on.</div>');setMicUI()}else{if(e.error==='not-allowed')micDenied=true;micFail(e.error)}}};
-  rec.onstart=()=>{listening=true;setMicUI()};
-  rec.onend=()=>{listening=false;setMicUI();clearTimeout(restartT);if(micOn)restartT=setTimeout(()=>{if(micOn&&!listening)startSR()},IOS?150:300)};
-  rec.start()}catch(e){micErr=(e&&e.name)||'start-failed';micFail(micErr)}}
+  rec.onresult=e=>{DBG('result '+[...e.results].slice(e.resultIndex).map(x=>(x.isFinal?'F:':'p:')+x[0].transcript).join('|')+(ignoring()?' [IGNORED talking='+talking+']':''));let f='',p='';for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal){f+=e.results[i][0].transcript;if(SES&&!ignoring())SES.alts=((SES.alts||'')+' '+[...e.results[i]].slice(1).map(a=>a.transcript).join(' ')).trim()}else p+=e.results[i][0].transcript}if(f)gotFinal(f.trim());else gotPartial(p)};
+  rec.onerror=e=>{micErr=e.error||'';DBG('error '+micErr);if(micErr&&!/no-speech|aborted|not-allowed|service-not-allowed|audio-capture/.test(micErr)&&!ignoring())heardMsg('<span class="note">Mic hiccup ('+esc(micErr)+'), still listening…</span>');if(e.error==='not-allowed'||e.error==='service-not-allowed'||e.error==='audio-capture'){micOn=false;listening=false;clearTimeout(restartT);if(e.error==='not-allowed'&&Date.now()-lastTap>1500&&!micDenied){heardMsg('<span class="t">Tap <b>Talk</b> to keep listening.</span><div class="note">iPhone needs a tap to turn the mic back on.</div>');setMicUI()}else{if(e.error==='not-allowed')micDenied=true;micFail(e.error)}}};
+  rec.onstart=()=>{DBG('start');listening=true;setMicUI()};
+  rec.onend=()=>{DBG('end micOn='+micOn);listening=false;setMicUI();clearTimeout(restartT);if(micOn)restartT=setTimeout(()=>{if(micOn&&!listening)startSR()},IOS?150:300)};
+  DBG('rec.start()');rec.start()}catch(e){DBG('start threw '+(e&&e.name));micErr=(e&&e.name)||'start-failed';micFail(micErr)}}
 function startMic(){
  if(!micAvailable()){micFail();return}
  micOn=true;dropInput();
