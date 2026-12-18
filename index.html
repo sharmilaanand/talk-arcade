@@ -1315,7 +1315,7 @@ function authView(msg){show('vAuth');hush();
   '<p class="note">Sign in with Apple is coming with the iPhone app.</p>'+
   '<div class="msg" id="authMsg">'+(msg||'')+'</div>'+
   '<button class="link" id="guestBtn">Try without an account (saves on this device only)</button></div>';
- $('gIn').onclick=async()=>{const m=$('authMsg');if(!window.FBX){m.textContent='Still connecting… check the internet and try again.';return}m.textContent='Opening Google…';try{await FBX.signIn()}catch(e){m.textContent=(e&&e.code==='auth/popup-closed-by-user')?'Sign-in was closed. Tap the button to try again.':'Sign-in didn’t work: '+((e&&(e.code||e.message))||'unknown error')}};
+ $('gIn').onclick=async()=>{const m=$('authMsg');if(!window.FBX){m.textContent='Still connecting… check the internet and try again.';return}m.textContent='Opening Google…';const tm=setTimeout(()=>{if(m.isConnected&&m.textContent==='Opening Google…')m.textContent='Waiting for the Google window. If you don’t see it, allow pop-ups for this site, or open this link in Chrome or Safari directly (not inside another app).'},12000);try{await FBX.signIn()}catch(e){clearTimeout(tm);m.textContent=(e&&e.code==='auth/popup-closed-by-user')?'Sign-in was closed. Tap the button to try again.':'Sign-in didn’t work: '+((e&&(e.code||e.message))||'unknown error')}};
  $('guestBtn').onclick=()=>{ACCT.mode='guest';localStorage.setItem('sm_mode','guest');useGuest()};
 }
 function useGuest(){LSKEY='talkarcade';ST=Object.assign({},DEF);try{Object.assign(ST,JSON.parse(localStorage.getItem(LSKEY)||'{}'))}catch(e){}migrate();buildCast();applyLook();header();home()}
