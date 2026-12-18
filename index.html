@@ -732,10 +732,10 @@ function heardMsg(html){const mt=$('micTestOut');if(mt)mt.innerHTML=html;const h
 function showHeard(){const t0=(heardText+' '+partial).trim(),mt=$('micTestOut');if(mt&&t0)mt.innerHTML='I heard: “'+esc(t0)+'”';const h=$('heardBox');if(!h)return;const t=t0;if(t){h.dataset.k='msg';h.innerHTML='<div class="lbl">I heard</div><span class="t">“'+esc(t)+'”</span>'}}
 function ignoring(){return talking||Date.now()<quietUntil}
 function isEcho(t){if(Date.now()>quietUntil+3000)return false;const a=W(t),b=W(lastSpoken);if(a.length<b.length-1)return false;const bs=new Set(b);return a.filter(x=>bs.has(x)).length/a.length>.8}
-function armSilence(){clearTimeout(silence);silence=setTimeout(commit,3500)}
+function armSilence(ms){clearTimeout(silence);silence=setTimeout(commit,ms||3000)}
 function commit(){clearTimeout(silence);const t=(heardText+' '+partial).trim();DBG('commit "'+t+'" ign='+ignoring()+' echo='+(t&&isEcho(t))+' cb='+!!onHeard);dropInput();if(!t||ignoring()||isEcho(t))return;if(onHeard)onHeard(t,false)}
 function gotPartial(t){if(ignoring()){dropInput();return}partial=t||'';showHeard();armSilence()}
-function gotFinal(t){if(ignoring()){dropInput();return}heardText=(heardText+' '+(t||'')).trim();partial='';showHeard();armSilence()}
+function gotFinal(t){if(ignoring()){dropInput();return}heardText=(heardText+' '+(t||'')).trim();partial='';showHeard();armSilence(1800)}
 function wireDict(){
  DICT.onPartial(({text})=>gotPartial(text));
  DICT.onFinal(({text})=>gotFinal(text));
@@ -1536,8 +1536,8 @@ function parent(){
  bind('sSfx',e=>{ST.sfx=e.target.checked;save();if(ST.sfx)cheer()});
  bind('sMus',e=>{ST.music=e.target.checked;save()});
  bind('sHF',e=>{ST.handsFree=e.target.checked;save()});
- $('micTestBtn').onclick=()=>{const o=$('micTestOut'),prev=onHeard;if(micOn){stopMic();onHeard=prev;o.textContent='Stopped.';$('micTestBtn').textContent='Test the microphone';return}
-  DBGON=true;DBG('mic test: lang '+SRLANG);onHeard=t=>{o.innerHTML='✓ It works! I heard: “'+esc(t)+'”'};o.textContent='Listening… say “hello”. (Mic: '+micEngine()+')';$('micTestBtn').textContent='Stop test';micDenied=false;startMic()};
+ $('micTestBtn').onclick=()=>{const o=$('micTestOut'),prev=onHeard;if(micOn){const got=(heardText+' '+partial).trim();stopMic();onHeard=prev;o.innerHTML=got?'✓ It works! I heard: “'+esc(got)+'”':'Stopped.';$('micTestBtn').textContent='Test the microphone';return}
+  DBG('mic test: lang '+SRLANG);onHeard=t=>{o.innerHTML='✓ It works! I heard: “'+esc(t)+'”'};o.textContent='Listening… say “hello”. (Mic: '+micEngine()+')';$('micTestBtn').textContent='Stop test';micDenied=false;startMic()};
  bind('sVoice',e=>{ST.voiceOn=e.target.checked;save()});
  bind('sRate',e=>{ST.rate=+e.target.value;save()});
  bind('sCalm',e=>{ST.calm=e.target.checked;save();applyLook()});
