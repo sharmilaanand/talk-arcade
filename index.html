@@ -1720,7 +1720,8 @@ async function replay(){const c=SES.cards[SES.i];const tok=SES.tok=(SES.tok||0)+
 function showChoices(c){const b=$('choices');if(!b)return;b.hidden=false;b.innerHTML=c.cp.map(k=>'<button class="pc" data-k="'+k+'">'+svg(k)+'<span>'+esc(IT[k].n)+'</span></button>').join('');b.querySelectorAll('.pc').forEach(x=>x.onclick=()=>kid(RIGHT,IT[x.dataset.k].n))}
 function route(t,manual){
  if(!SES)return;const c=SES.cards[SES.i];
- if(!manual){
+ /* a short line he was asked to say (like "What do you eat?") is an answer, not a command */
+ if(!manual&&!(c&&c.m&&matchScore(t,c.m)>=.7)){
   if(CMD(t,/ (next|skip|done|go on) /)){next();return}
   if(CMD(t,/ (again|repeat|what) /)&&!SES.fb){replay();return}
   if(CMD(t,/ (help|help me|i don'?t know|dunno) /)&&!SES.fb){help();return}
