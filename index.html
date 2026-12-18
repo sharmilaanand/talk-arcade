@@ -34,6 +34,32 @@ header{background:var(--blue);color:#fff;padding:10px max(4vw,14px)}
 main{max-width:1100px;margin:0 auto;padding:18px max(4vw,14px) 40px}
 .view{display:grid;gap:18px}
 /* home */
+.welcomeSet{border-color:var(--gold,#e3a826)!important;margin-bottom:14px}.welcomeSet p{margin:6px 0 10px}
+.hero2{display:flex;align-items:center;gap:6px;position:relative;margin:2px 0 6px;min-height:200px}
+.warbtn{all:unset;cursor:pointer;flex:0 0 auto;width:min(40vw,190px);-webkit-tap-highlight-color:transparent}
+.war{width:100%;height:auto;overflow:visible;display:block}
+.war .w-body{animation:wFloat 3.6s ease-in-out infinite;transform-origin:100px 230px}
+.war .w-shadow{animation:wShadow 3.6s ease-in-out infinite;transform-origin:100px 238px}
+.war .w-cape{animation:wCape 4.2s ease-in-out infinite;transform-origin:100px 112px}
+.war .w-orb,.war .w-halo{animation:wGlow 2.4s ease-in-out infinite;transform-origin:149.5px 40px}
+.war .w-spark path{animation:wTw 2.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.war .w-spark path:nth-child(2){animation-delay:.7s}.war .w-spark path:nth-child(3){animation-delay:1.4s}.war .w-spark path:nth-child(4){animation-delay:2.1s}
+.war .w-eye{animation:wBlink 5s infinite;transform-box:fill-box;transform-origin:center}
+.war.cast .w-staff{animation:wCast .9s ease-in-out;transform-origin:149px 200px}
+@keyframes wFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes wShadow{0%,100%{transform:scale(1);opacity:.18}50%{transform:scale(.85);opacity:.1}}
+@keyframes wCape{0%,100%{transform:skewX(0)}50%{transform:skewX(-3deg)}}
+@keyframes wGlow{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.18);opacity:1}}
+@keyframes wTw{0%,100%{transform:scale(.4);opacity:.2}50%{transform:scale(1.1);opacity:1}}
+@keyframes wBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes wCast{0%{transform:rotate(0)}40%{transform:rotate(-14deg)}100%{transform:rotate(0)}}
+.tip{position:relative;flex:1;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px 16px;font-size:clamp(17px,2.6vw,22px);line-height:1.35;box-shadow:0 6px 18px rgba(0,0,0,.08);transition:opacity .35s}
+.tip:before{content:"";position:absolute;left:-12px;top:50%;margin-top:-10px;border:10px solid transparent;border-right:12px solid var(--line);border-left:0}
+.tip:after{content:"";position:absolute;left:-8px;top:50%;margin-top:-8px;border:8px solid transparent;border-right:10px solid var(--card);border-left:0}
+.tip.fade{opacity:0}.tip b.wn{display:block;font-size:.8em;color:var(--soft);margin-bottom:2px}
+.tip .rk{display:block;margin-top:8px;font-size:.75em;color:var(--soft)}
+:root.calm .war *{animation:none!important}
+@media (prefers-reduced-motion:reduce){.war *{animation:none!important}}
 .hero{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:18px;align-items:center;background:var(--card);border-radius:24px;padding:16px 20px;border:2px solid var(--line)}
 .hero svg{width:100%;max-width:180px;height:auto}
 .hero h2{font-size:clamp(26px,4vw,38px)}
@@ -855,6 +881,23 @@ function buildSession(wd){
 /* ---------- views ---------- */
 function show(v){['vAuth','vHome','vPlay','vParent'].forEach(x=>$(x).hidden=x!==v);window.scrollTo(0,0)}
 let openTh=null;
+const WARSVG='<svg class="war" viewBox="0 0 200 250" aria-hidden="true"><defs><radialGradient id="orbG" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#7ff6ff"/><stop offset="1" stop-color="#1fa3d6"/></radialGradient><radialGradient id="haloG"><stop offset="0" stop-color="#9ff8ff" stop-opacity=".75"/><stop offset="1" stop-color="#9ff8ff" stop-opacity="0"/></radialGradient><linearGradient id="capeG" x1="0" x2="1"><stop offset="0" stop-color="#5b2bb5"/><stop offset="1" stop-color="#7d45e0"/></linearGradient><linearGradient id="armG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#e3a826"/></linearGradient></defs><ellipse class="w-shadow" cx="100" cy="238" rx="46" ry="7" fill="#000" opacity=".18"/><g class="w-body"><path class="w-cape" d="M62 112 Q48 170 40 222 Q100 236 160 222 Q152 170 138 112 Z" fill="url(#capeG)"/><path d="M70 120 h60 l6 66 q-36 12 -72 0z" fill="#2c2a5e"/><path d="M72 118 h56 l3 38 q-31 10 -62 0z" fill="url(#armG)" stroke="#b9831a" stroke-width="2"/><path d="M100 126 l5 10 11 1.5 -8 7.5 2 11 -10 -5.5 -10 5.5 2 -11 -8 -7.5 11 -1.5z" fill="#fff6d6"/><rect x="68" y="182" width="64" height="9" rx="4" fill="#b9831a"/><rect x="76" y="190" width="16" height="34" rx="7" fill="#2c2a5e"/><rect x="108" y="190" width="16" height="34" rx="7" fill="#2c2a5e"/><ellipse cx="83" cy="226" rx="13" ry="7" fill="#6b3a1e"/><ellipse cx="117" cy="226" rx="13" ry="7" fill="#6b3a1e"/><path d="M72 126 q-16 18 -12 44" stroke="#f1c27d" stroke-width="13" stroke-linecap="round" fill="none"/><circle cx="61" cy="172" r="8" fill="#f1c27d"/><g class="w-staff"><rect x="146" y="60" width="7" height="160" rx="3" fill="#8a5a2b"/><path d="M149.5 64 q-14 -8 -10 -24 M149.5 64 q14 -8 10 -24" stroke="#e3a826" stroke-width="4" fill="none" stroke-linecap="round"/><circle class="w-halo" cx="149.5" cy="40" r="26" fill="url(#haloG)"/><circle class="w-orb" cx="149.5" cy="40" r="12" fill="url(#orbG)"/></g><path d="M128 126 q16 12 20 34" stroke="#f1c27d" stroke-width="13" stroke-linecap="round" fill="none"/><circle cx="149" cy="160" r="8.5" fill="#f1c27d"/><g class="w-head"><path d="M58 96 Q60 34 100 30 Q140 34 142 96 Q136 118 100 120 Q64 118 58 96Z" fill="url(#capeG)"/><circle cx="100" cy="88" r="30" fill="#f1c27d"/><path d="M70 80 q8 -26 30 -26 q22 0 30 26 q-14 -10 -30 -10 q-16 0 -30 10z" fill="#3a2414"/><circle class="w-eye" cx="89" cy="90" r="4.2" fill="#1d1d35"/><circle class="w-eye" cx="111" cy="90" r="4.2" fill="#1d1d35"/><circle cx="90.4" cy="88.6" r="1.3" fill="#fff"/><circle cx="112.4" cy="88.6" r="1.3" fill="#fff"/><circle cx="82" cy="100" r="4.5" fill="#f59a8a" opacity=".55"/><circle cx="118" cy="100" r="4.5" fill="#f59a8a" opacity=".55"/><path d="M92 104 q8 7 16 0" stroke="#7a3b22" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M100 30 l4 -12 -4 4 -4 -4z" fill="#e3a826"/><circle cx="100" cy="17" r="3.5" fill="#7ff6ff"/></g></g><g class="w-spark"><path d="M36 60 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z" fill="#ffe08a"/><path d="M176 120 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2z" fill="#9ff8ff"/><path d="M28 150 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" fill="#c9a7ff"/><path d="M180 30 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" fill="#ffe08a"/></g></svg>';
+let TIPT=null,TIPI=0,FIRSTSET=false;
+function tipList(wl,tgt,r,n){const nm=ST.name?esc(ST.name):'friend',th=ST.theme==='shelter';const L=[
+ 'Hi '+nm+'! I’m <b>Veer</b>, the word warrior. Your voice is my magic!',
+ 'Tap <b>'+(th?'Animal Shelter':'Christmas')+'</b> below to see the worlds.',
+ tgt>=0?'Next quest: <b>'+esc(wl[tgt].name)+'</b>. It’s marked “Next up”.':'',
+ 'Every try earns a star, even a wobbly one.',
+ 'Finish a mission, then say <b>“open the surprise gift”</b>.',
+ 'Want to build something? Try <b>Let’s Build a Christmas Tree</b> or <b>Snowman</b>.',
+ 'Listen to the kids first, then say it your way.',
+ 'Tap me any time for another tip!'];return L.filter(Boolean)}
+function tipStart(wl,tgt,r,n){clearInterval(TIPT);const tip=$('tip'),wb=$('warBtn');if(!tip)return;const L=tipList(wl,tgt,r,n);
+ const rk='<span class="rk">Rank: <b>'+r[1]+'</b> · '+(n?(n[0]-ST.stars)+' stars to '+n[1]:'Top rank!')+'</span>';
+ const put=i=>{TIPI=(i+L.length)%L.length;tip.classList.add('fade');setTimeout(()=>{tip.innerHTML='<b class="wn">Veer says</b>'+L[TIPI]+rk;tip.classList.remove('fade')},250)};
+ tip.innerHTML='<b class="wn">Veer says</b>'+L[0]+rk;TIPI=0;
+ TIPT=setInterval(()=>{if(!tip.isConnected){clearInterval(TIPT);return}put(TIPI+1)},7000);
+ wb.onclick=()=>{const w=wb.querySelector('.war');w.classList.remove('cast');void w.getBoundingClientRect();w.classList.add('cast');put(TIPI+1);clearInterval(TIPT);TIPT=setInterval(()=>{if(!tip.isConnected){clearInterval(TIPT);return}put(TIPI+1)},7000)}}
 function home(){
  hush();stopMic();stopMusic();onHeard=null;clearTimeout(NUDGE);
  const {r,n}=rank();const pct=n?Math.round((ST.stars-r[0])/(n[0]-r[0])*100):100;
@@ -863,9 +906,9 @@ function home(){
  const recI=wl.findIndex((w,i)=>unlocked(i)&&(ST.sessions[w.id]||0)<2);
  const tgt=recI<0?rec:recI;
  $('vHome').innerHTML=
- '<div class="hero">'+svg('byte')+'<div><h2>Hi'+(ST.name?' '+esc(ST.name):'')+'! I’m BYTE.</h2><p>'+(th==='shelter'?'Welcome to the animal shelter! '+esc(dispName('Rio'))+', '+esc(dispName('Maya'))+' and '+esc(dispName('Dev'))+' are looking after the pets today.':'Merry Christmas! '+esc(dispName('Rio'))+', '+esc(dispName('Maya'))+' and '+esc(dispName('Dev'))+' are waiting to talk with you.')+' Pick a world. Each mission is '+ST.len+' short talking turns, and every try earns a star. Finish one to unwrap a surprise gift.</p><div class="small" style="margin-top:8px"><b>Rank: '+r[1]+'</b><span class="note">'+(n?(n[0]-ST.stars)+' stars to '+n[1]:'Top rank!')+'</span></div><div class="rankbar"><i style="width:'+pct+'%"></i></div></div></div>'+
- '<div class="themes">'+Object.keys(THEMES).map(k=>'<button class="thm'+(k===openTh?' on':'')+'" aria-expanded="'+(k===openTh)+'" data-th="'+k+'">'+svg(k==='shelter'?'dog':'tree')+'<span>'+THEMES[k].name+'</span></button>').join('')+'</div><div class="worlds"'+(openTh?'':' hidden')+'>'+wl.map((w,i)=>{const ok=unlocked(i),s=ST.sessions[w.id]||0;return '<button class="world'+(ok?'':' locked')+'" data-w="'+i+'" style="--wc:var('+w.col+')" '+(ok?'':'aria-disabled="true"')+'>'+(i===tgt&&ok?'<span class="tag">Next up</span>':'')+'<div><h3>'+(i+1)+'. '+w.name+'</h3><p>'+w.goal+'</p><span class="lv">'+(ok?'Level '+tier(w.id)+' · '+s+' mission'+(s===1?'':'s'):'Locked: finish 2 missions in '+wl[i-1].name)+'</span></div>'+svg(w.icon)+'</button>'}).join('')+'</div>'+
+ '<div class="hero2"><button class="warbtn" id="warBtn" aria-label="Veer the word warrior. Tap for a tip.">'+WARSVG+'</button><div class="tip" id="tip" role="status" aria-live="polite"></div></div>'+'<div class="themes">'+Object.keys(THEMES).map(k=>'<button class="thm'+(k===openTh?' on':'')+'" aria-expanded="'+(k===openTh)+'" data-th="'+k+'">'+svg(k==='shelter'?'dog':'tree')+'<span>'+THEMES[k].name+'</span></button>').join('')+'</div><div class="worlds"'+(openTh?'':' hidden')+'>'+wl.map((w,i)=>{const ok=unlocked(i),s=ST.sessions[w.id]||0;return '<button class="world'+(ok?'':' locked')+'" data-w="'+i+'" style="--wc:var('+w.col+')" '+(ok?'':'aria-disabled="true"')+'>'+(i===tgt&&ok?'<span class="tag">Next up</span>':'')+'<div><h3>'+(i+1)+'. '+w.name+'</h3><p>'+w.goal+'</p><span class="lv">'+(ok?'Level '+tier(w.id)+' · '+s+' mission'+(s===1?'':'s'):'Locked: finish 2 missions in '+wl[i-1].name)+'</span></div>'+svg(w.icon)+'</button>'}).join('')+'</div>'+
  '<div class="sec"><h2>Gift shelf</h2><p class="note" style="margin:0 0 8px">Every surprise gift holds a sticker. '+ST.stickers.length+' of '+STICKERS.length+' collected.</p><div class="garage">'+STICKERS.map(k=>{const got=ST.stickers.includes(k);return '<div class="stk'+(got?'':' no')+'">'+svg(k)+(got?esc(IT[k].n):'?')+'</div>'}).join('')+'</div></div>';
+ tipStart(wl,tgt,r,n);
  $('vHome').querySelectorAll('.world').forEach(b=>b.onclick=()=>{const i=+b.dataset.w;if(unlocked(i))startWorld(i)});
  $('vHome').querySelectorAll('.thm').forEach(b=>b.onclick=()=>{const k=b.dataset.th;openTh=openTh===k?null:k;ST.theme=k;save();home();if(openTh){const g=$('vHome').querySelector('.worlds');g&&g.scrollIntoView({behavior:'smooth',block:'start'})}});
  header();show('vHome');
@@ -1302,6 +1345,7 @@ function parent(){
   $('daY').onclick=async()=>{closeModal();am('Deleting…');try{clearTimeout(saveT);cloudDirty=false;const uid=ACCT.user.uid;await FBX.deleteAll(uid);Object.keys(localStorage).filter(k=>k.startsWith('sm_'+uid)).forEach(k=>localStorage.removeItem(k));ACCT.cid='';ACCT.kids=[]}catch(e){am('Couldn’t delete: '+(e.code||e.message)+'. Sign out, sign in again, and retry.')}}};
  $('sCopy').onclick=()=>{try{navigator.clipboard.writeText(JSON.stringify(ST,null,1)).then(()=>$('sMsg').textContent='Copied.',()=>$('sMsg').textContent='Copy was blocked here.')}catch(e){$('sMsg').textContent='Copy was blocked here.'}};
  $('sReset').onclick=()=>{modal('<h2>Reset all progress?</h2><p>Stars, stickers, streak and the answer log will be cleared on this device. Settings stay.</p><div class="small"><button class="go" id="rY">Yes, reset</button><button class="go alt" id="rN">Keep progress</button></div>');$('rN').onclick=closeModal;$('rY').onclick=()=>{const keep={v2:1,v3:1,reps:ST.reps,retries:ST.retries,name:ST.name,calm:ST.calm,big:ST.big,voiceOn:ST.voiceOn,rate:ST.rate,len:ST.len};ST=Object.assign({},DEF,keep,{days:{},sessions:{},log:[],stickers:[]});save();closeModal();parent();header()}};
+ if(FIRSTSET){FIRSTSET=false;const d=document.createElement('div');d.className='panel welcomeSet';d.innerHTML='<h3>Welcome! Let’s set things up'+(ST.name?' for '+esc(ST.name):'')+'</h3><p>Here you can add photos of faces for the kids, rename them, pick how many times each sentence repeats, and turn the voice and calm mode on or off. You can change all of this later. Grown-ups get back here by tapping the gear and holding the button.</p><button class="go" id="wsGo">I’m done, start playing</button>';$('vParent').prepend(d);$('wsGo').onclick=home;scrollTo(0,0)}
  show('vParent');
 }
 
@@ -1316,7 +1360,7 @@ function authView(msg){show('vAuth');hush();
   '<div class="msg" id="authMsg">'+(msg||'')+'</div>'+
   '<button class="link" id="guestBtn">Try without an account (saves on this device only)</button></div>';
  $('gIn').onclick=googleGo;
- $('guestBtn').onclick=()=>{ACCT.mode='guest';localStorage.setItem('sm_mode','guest');useGuest()};
+ $('guestBtn').onclick=()=>{const fresh=!localStorage.getItem('talkarcade');ACCT.mode='guest';localStorage.setItem('sm_mode','guest');useGuest();if(fresh){FIRSTSET=true;parent()}};
 }
 /* Google sign-in as a full-page visit to Google and back (no pop-ups, works in iPhone Safari) */
 const GCID='25953478202-790vl0h35piumb112drt6529mudvll48.apps.googleusercontent.com';
@@ -1354,7 +1398,7 @@ function newKid(first){show('vAuth');
  if($('kBack'))$('kBack').onclick=pickKid;
  $('kSave').onclick=async()=>{const name=$('kName').value.trim().slice(0,20);if(!name){$('kMsg').textContent='Please type a name.';return}
   const base=(has&&$('kBring')&&$('kBring').checked)?local:{};const st=Object.assign({},DEF,base,{name});
-  $('kMsg').textContent='Saving…';try{const k=await FBX.addKid(ACCT.user.uid,{name,st:JSON.stringify(st)});ACCT.kids.push(k);useKid(k)}catch(e){$('kMsg').textContent='Couldn’t save: '+((e&&(e.code||e.message))||'error')}};
+  $('kMsg').textContent='Saving…';try{const k=await FBX.addKid(ACCT.user.uid,{name,st:JSON.stringify(st)});ACCT.kids.push(k);useKid(k);FIRSTSET=true;parent()}catch(e){$('kMsg').textContent='Couldn’t save: '+((e&&(e.code||e.message))||'error')}};
 }
 async function signedIn(u){ACCT.user=u;ACCT.mode='cloud';localStorage.setItem('sm_mode','cloud');
  $('vAuth').innerHTML='<div class="panel authbox"><h2>Loading your profiles…</h2></div>';show('vAuth');
