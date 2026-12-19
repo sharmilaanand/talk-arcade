@@ -28,7 +28,7 @@ function useKid(k){ACCT.cid=k.id;LSKEY='sm_'+ACCT.user.uid+'_'+k.id;ST=Object.as
  let st=null;try{st=JSON.parse(k.st||'{}')}catch(e){}
  let loc=null;try{loc=JSON.parse(localStorage.getItem(LSKEY)||'null')}catch(e){}
  /* use whichever copy has more practice in it (covers saves that hadn't reached the cloud yet) */
- const score=o=>o?((o.stars||0)*1000+((o.log||[]).length)):-1;Object.assign(ST,score(loc)>score(st)?loc:st||{});
+ const score=o=>o?((o.stars||0)*1000+Object.values(o.sessions||{}).reduce((a,b)=>a+(+b||0),0)):-1;Object.assign(ST,score(loc)>score(st)?loc:st||{});keepLocalOnly(ST,loc);
  migrate();try{localStorage.setItem(LSKEY,JSON.stringify(ST))}catch(e){}
  FBX.setMeta(ACCT.user.uid,{lastKid:k.id}).catch(()=>{});
  buildCast();applyLook();header();home();introOnce()}
@@ -60,7 +60,7 @@ function wizard(step,ctx){ctx=ctx||{};show('vAuth');hush();try{stopMic()}catch(e
    '<button class="go" id="wzGo">Next</button>'+later+'<div class="msg" id="wzMsg"></div></div>';
   const fin=async skip=>{const name=skip?'':$('wzName').value.trim().slice(0,20),lg=skip?'en-IN':$('wzLang').value,rp=skip?2:+$('wzReps').value,wd=skip?3:+$('wzWords').value;
    if(ctx.cloudNew){$('wzMsg').textContent='Saving…';const base=(ctx.bringOK&&$('wzBring')&&$('wzBring').checked)?ctx.local:{};const st=Object.assign({},DEF,base,{name,lang:lg,reps:rp,words:wd});
-    try{const k=await FBX.addKid(ACCT.user.uid,{name:name||'Player',st:JSON.stringify(st)});ACCT.kids.push(k);NOINTRO=true;useKid(k);ctx.cloudNew=false;wizard(3,ctx)}catch(e){$('wzMsg').textContent='Couldn’t save: '+((e&&(e.code||e.message))||'error')}}
+    try{const k=await FBX.addKid(ACCT.user.uid,{name:name||'Player',st:cloudST(st)});try{localStorage.setItem('sm_'+ACCT.user.uid+'_'+k.id,JSON.stringify(st))}catch(e){}ACCT.kids.push(k);NOINTRO=true;useKid(k);ctx.cloudNew=false;wizard(3,ctx)}catch(e){$('wzMsg').textContent='Couldn’t save: '+((e&&(e.code||e.message))||'error')}}
    else{if(name)ST.name=name;ST.lang=lg;ST.reps=rp;ST.words=wd;save();header();wizard(3,ctx)}};
   $('wzGo').onclick=()=>fin(false);$('wzLater').onclick=()=>fin(true);return}
  B.innerHTML='<div class="panel authbox wz">'+dots+'<h2>Meet the model kids</h2><p>These kids say each sentence first, so '+(ST.name?esc(ST.name):'your child')+' can copy them. Rename them, or add photos of friends, cousins or siblings. You can change this later in the parent corner.</p><div style="width:100%;text-align:left">'+facesHTML()+'</div><button class="go" id="wzGo">Finish and start</button>'+later+'</div>';
@@ -81,7 +81,7 @@ function newKid(first){show('vAuth');
  if($('kBack'))$('kBack').onclick=pickKid;
  $('kSave').onclick=async()=>{const name=$('kName').value.trim().slice(0,20);if(!name){$('kMsg').textContent='Please type a name.';return}
   const base=(has&&$('kBring')&&$('kBring').checked)?local:{};const st=Object.assign({},DEF,base,{name,words:+$('kWords').value||3});
-  $('kMsg').textContent='Saving…';try{const k=await FBX.addKid(ACCT.user.uid,{name,st:JSON.stringify(st)});ACCT.kids.push(k);NOINTRO=true;useKid(k);wizard(3)}catch(e){$('kMsg').textContent='Couldn’t save: '+((e&&(e.code||e.message))||'error')}};
+  $('kMsg').textContent='Saving…';try{const k=await FBX.addKid(ACCT.user.uid,{name,st:cloudST(st)});try{localStorage.setItem('sm_'+ACCT.user.uid+'_'+k.id,JSON.stringify(st))}catch(e){}ACCT.kids.push(k);NOINTRO=true;useKid(k);wizard(3)}catch(e){$('kMsg').textContent='Couldn’t save: '+((e&&(e.code||e.message))||'error')}};
 }
 async function signedIn(u){ACCT.user=u;ACCT.mode='cloud';localStorage.setItem('sm_mode','cloud');
  $('vAuth').innerHTML='<div class="panel authbox"><h2>Loading your profiles…</h2></div>';show('vAuth');
