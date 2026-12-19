@@ -1,5 +1,5 @@
 // Browser fakes injected before the app loads: no real mic, voice, network or waiting.
-// - speechSynthesis finishes each line at once
+// - speechSynthesis finishes each line at once; every spoken line is kept in window.__spoken
 // - SpeechRecognition is a fake the test can "speak" into with window.__say('text')
 // - timers run `speed` times faster (default 10x) so a whole world plays in seconds
 module.exports = function installFakes(opts) {
@@ -14,7 +14,7 @@ module.exports = function installFakes(opts) {
   const synth = {
     speaking: false, pending: false, paused: false,
     getVoices: () => [{ name: 'Test Voice', lang: 'en-IN', default: true, localService: true, voiceURI: 'test' }],
-    speak(u) { st(() => { u.onstart && u.onstart({}); st(() => u.onend && u.onend({}), 5); }, 1); },
+    speak(u) { (window.__spoken = window.__spoken || []).push(u.text); st(() => { u.onstart && u.onstart({}); st(() => u.onend && u.onend({}), 5); }, 1); },
     cancel() {}, pause() {}, resume() {},
     addEventListener() {}, removeEventListener() {},
   };
