@@ -1,0 +1,37 @@
+# Codemagic cloud build for the iPhone speech test app (no Mac needed).
+# Setup (once): connect this GitHub repo in Codemagic, add an App Store Connect API key
+# under Team integrations named "Speech Mantra", and let Codemagic create the signing
+# certificate and profile for in.speechmantra.speechtest. Then start "Speech Test to TestFlight".
+workflows:
+  ios-speech-test:
+    name: Speech Test to TestFlight
+    max_build_duration: 45
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: Speech Mantra
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: in.speechmantra.speechtest
+      node: 24
+      xcode: latest
+    scripts:
+      - name: Install
+        working_directory: speech-test
+        script: npm ci
+      - name: Copy the app's answer matching and sync the iPhone project
+        working_directory: speech-test
+        script: npm run sync
+      - name: Use signing profiles
+        script: xcode-project use-profiles
+      - name: Build number
+        working_directory: speech-test/ios/App
+        script: agvtool new-version -all $(($BUILD_NUMBER + 1))
+      - name: Build the app
+        script: xcode-project build-ipa --project "speech-test/ios/App/App.xcodeproj" --scheme "App"
+    artifacts:
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
