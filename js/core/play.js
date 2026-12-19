@@ -83,7 +83,7 @@ function card(){
  $('vPlay').innerHTML=sceneHTML(propHTML(c,look),{title:w.name,v:c.kind==='tree'?0:(SES.rep||0)%4,bg:c.kind==='tree'?BUILDS[c.b].bg():sceneFor(c,(SES.rep||0)+SES.i),tree:c.kind==='tree',map:c.b==='map'||c.b==='duck'||c.b==='teddy'||!!(BUILDS[c.b]&&BUILDS[c.b].wide),dots:'<span class="rc" id="repC" hidden></span>'+dots,buttons:'<button class="hb" id="hearBtn" aria-label="Hear it again">'+ICON.replay+'</button><button class="hb" id="helpBtn" aria-label="Help">'+ICON.help+'</button><button class="hb" id="skipBtn" aria-label="Next">'+ICON.skip+'</button>'});
  if(!SES.cast||SES.rep>0){let p;do{p=shuffle(NAMES).slice(0,2)}while(SES.cast&&p.join()===SES.cast.join());SES.cast=p}
  castIn(SES.cast[0],SES.cast[1]);
- const sc0=script(c);if(sc0.model&&!c.ask&&!c.warm&&c.kind!=='tree'){const rc=$('repC');rc.hidden=false;rc.textContent='Try '+((SES.rep||0)+1)+' of '+ST.reps}
+ const sc0=script(c);if(sc0.model&&!c.ask&&!c.warm&&c.kind!=='tree'&&!oneWord()){const rc=$('repC');rc.hidden=false;rc.textContent='Try '+((SES.rep||0)+1)+' of '+ST.reps}
  $('quit').onclick=home;$('musBtn').onclick=musTap;musUI();
  $('hearBtn').onclick=()=>replay();
  $('micBtn').onclick=micTap;
@@ -146,6 +146,8 @@ function closeW(x,w){if(x===w)return true;if((w.length>=3&&x.startsWith(w))||(x.
  if(b.length<3||a.length<2)return false;return lev(a,b)<=(b.length>5?2:1)||(w.length>=4&&lev(x,w)<=(w.length>6?2:1))}
 function matchScore(said,target){const tw=W(target).filter(w=>!STOPW.has(w)),sw=W(said);if(!tw.length)return sw.length?1:0;
  const pool=sw.concat(sw.slice(1).map((x,i)=>sw[i]+x));let hit=0;tw.forEach(w=>{if(pool.some(x=>closeW(x,w)))hit++});return hit/tw.length}
+/* 1-word level: the word from the target line he said (first match), or '' */
+function hitWord(said,target){const sw=W(said),pool=sw.concat(sw.slice(1).map((x,i)=>sw[i]+x));return W(target).filter(w=>!STOPW.has(w)).find(w=>pool.some(x=>closeW(x,w)))||''}
 function keyHit(said,keys){const sw=W(said),pool=sw.concat(sw.slice(1).map((x,i)=>sw[i]+x));return keys.some(k=>W(k).every(kw=>pool.some(x=>closeW(x,kw))))}
 function scoreAnswer(c,t,manual){
  const words=W(t),n=words.length;
@@ -165,7 +167,7 @@ function answer(t,manual){
  const sc=scoreAnswer(c,t,manual);
  const bonus=SES.retry;SES.att=(SES.att||0)+1;
  const modelCard=!!(SES.sc&&SES.sc.model)&&!c.ask&&!c.warm;
- const said=(t+' '+(SES.alts||'')).trim();SES.alts='';const ms=t&&c.m?matchScore(said,c.m):0;const thr={gentle:.5,normal:.7,strict:.9}[ST.strict||'gentle']||.5;const kOk=!(c.keys&&c.keys.length&&(c.kind==='pic'||c.kind==='tree'))||keyHit(said,c.keys);const ok=modelCard?(manual&&!t)||(ms>=thr&&kOk):true;
+ const said=(t+' '+(SES.alts||'')).trim();SES.alts='';const ms=t&&c.m?matchScore(said,c.m):0;const thr={gentle:.5,normal:.7,strict:.9}[ST.strict||'gentle']||.5;const kOk=!(c.keys&&c.keys.length&&(c.kind==='pic'||c.kind==='tree'))||keyHit(said,c.keys);const one=oneWord(),ok=modelCard?(manual&&!t)||((one?ms>0:ms>=thr)&&kOk):true;
  if(bonus)sc.stars=1;if(modelCard&&t&&ok)sc.stars=Math.max(sc.stars,bonus?2:3);
  if(modelCard&&t&&!ok&&SES.att<=ST.retries)sc.stars=0;
  SES.stars+=sc.stars;SES.tries++;ST.stars+=sc.stars;
@@ -182,6 +184,9 @@ function answer(t,manual){
  const model=(left&&!c.ask&&!c.warm&&(modelCard?!ok:(!bonus&&longer)))?c.m:'';
  if(!model&&modelCard&&!ok&&!left)first=[A,pick(['Good trying!','Nice effort!','Great practice!'])];
  const nope=!!(model&&modelCard&&!ok&&t);
+ /* 1-word level: after a short answer, a kid adds one word back, like "Star! Red star!" */
+ const hw=one&&t&&c.m?hitWord(said,c.m):'';
+ const expand=(one&&t&&!c.ask&&!c.warm&&!model&&(!modelCard||ok)&&sc.n<W(c.m||'').length)?[B,(hw?CapA(hw)+'! ':'')+c.m.replace(/\.$/,'!')]:null;
  if(nope)first=[A,'Uh-uh! '+pick(['Almost!','Not quite.','So close!'])+' Let’s try again.'];
  SES.fb=true;SES.canRetry=!!model;
  const addDeco=c.kind==='tree'&&!model&&(SES.deco||0)<=c.step;
@@ -194,6 +199,7 @@ function answer(t,manual){
   if(addDeco){talking=true;dropInput();setMicUI();await decorate(c.step);if(BUILDS[c.b].wide&&BUILDS[c.b].steps[c.step].s)kitchenSnd(BUILDS[c.b].steps[c.step].s);if(c.b==='duck')await duckEat(DUCKSTEPS[c.step].id);stars(sc.stars);talking=false;quietUntil=Date.now()+500;setMicUI()}
   if(!nope&&(ok||!model)&&ST.sfx!==false){cheer();talking=true;dropInput();setMicUI();await new Promise(r=>setTimeout(r,1200));talking=false;quietUntil=Date.now()+500}
   await kid(first[0],first[1]);
+  if(expand&&SES.tok===tok)await kid(expand[0],expand[1]);
   kidEl(A)&&kidEl(A).classList.remove('nope');
   if(model&&SES.tok===tok){
    for(const [n,tx] of modelLines(model,B)){if(SES.tok!==tok)return;await kid(n,tx)}
@@ -204,7 +210,7 @@ function answer(t,manual){
   if(SES.tok!==tok)return;
   await new Promise(r=>setTimeout(r,900));
   if(c.kind==='tree'&&c.step===BUILDS[c.b].steps.length-1&&SES.tok===tok){const st=$('stage'),dn=BUILDS[c.b].done;st&&st.classList.add('treedone');await kid(B,pick(dn[0]));await kid(A,dn[1])}
-  if(SES.tok===tok){if(modelCard&&ok&&c.kind!=='tree'&&(SES.rep||0)+1<ST.reps){SES.rep=(SES.rep||0)+1;card()}else next()}
+  if(SES.tok===tok){if(modelCard&&ok&&!one&&c.kind!=='tree'&&(SES.rep||0)+1<ST.reps){SES.rep=(SES.rep||0)+1;card()}else next()}
  })();
 }
 

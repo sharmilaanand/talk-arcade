@@ -17,7 +17,7 @@ function cloudSave(now){if(ACCT.mode!=='cloud'||!ACCT.user||!ACCT.cid||!window.F
 const save=()=>{try{localStorage.setItem(LSKEY,JSON.stringify(ST))}catch(e){}cloudSave()};
 addEventListener('pagehide',()=>{if(cloudDirty)cloudSave(true)});document.addEventListener('visibilitychange',()=>{if(document.hidden&&cloudDirty)cloudSave(true)});
 function migrate(){if(!ST.faces||typeof ST.faces!=="object"){ST.faces={};if(ST.rioName||ST.rioPhoto)ST.faces.Rio={name:ST.rioName||"",photo:ST.rioPhoto||""}}ST.stickers=(ST.stickers||[]).filter(k=>k!=='stocking');if(ST.faces){delete ST.rioName;delete ST.rioPhoto}
- if(!ST.v2){ST.retries=99;ST.v2=1}if(!ST.v3){ST.reps=2;ST.v3=1}if(!(ST.reps>=1&&ST.reps<=5))ST.reps=2;if(!(ST.words>=2&&ST.words<=5))ST.words=3}
+ if(!ST.v2){ST.retries=99;ST.v2=1}if(!ST.v3){ST.reps=2;ST.v3=1}if(!(ST.reps>=1&&ST.reps<=5))ST.reps=2;if(!(ST.words>=1&&ST.words<=5))ST.words=3}
 migrate();try{localStorage.setItem(LSKEY,JSON.stringify(ST))}catch(e){}
 function applyLook(){document.documentElement.classList.toggle('calm',!!ST.calm);document.documentElement.classList.toggle('big',!!ST.big)}
 function bumpDay(){const t=today();if(ST.lastDay===t)return;ST.streak=(ST.lastDay===dayKey(1))?ST.streak+1:1;ST.lastDay=t}

@@ -1,14 +1,19 @@
 /* Speech Mantra: words per sentence: every line in 2 to 5 words
    Loaded by index.html as a classic script; all files share one global scope, in the order index.html lists them. */
-/* ---------- sentence length: target words per sentence, set per child (2 to 5, default 3) ---------- */
-const WMIN=2,WMAX=5;
+/* ---------- sentence length: target words per sentence, set per child (1 to 5, default 3) ---------- */
+/* At 1 word the kids still show and model the 2-word line; one clear word from it counts as a full answer,
+   then a kid adds one word back ("Star! Red star!"). So every list of lines starts at 2 words (LMIN). */
+const WMIN=1,WMAX=5,LMIN=2;
 const WC=s=>(String(s).replace(/[’']/g,'').match(/[A-Za-z0-9]+/g)||[]).length;
 function wantN(){const n=+ST.words;return n>=WMIN&&n<=WMAX?n:3}
+const oneWord=()=>wantN()===1;
+/* length of the line the kids show and model */
+const modelN=()=>Math.max(LMIN,wantN());
 /* pick the candidate whose word count is nearest the target (longer wins a tie, so he stretches) */
-function fitPick(cands){const N=wantN(),c=cands.filter(Boolean),d=s=>Math.abs(WC(s)-N)+(WC(s)<N?.5:0);let best=1e9;c.forEach(s=>{best=Math.min(best,d(s))});return pick(c.filter(s=>d(s)===best))}
-const byLen=a=>a[wantN()-WMIN];
+function fitPick(cands){const N=modelN(),c=cands.filter(Boolean),d=s=>Math.abs(WC(s)-N)+(WC(s)<N?.5:0);let best=1e9;c.forEach(s=>{best=Math.min(best,d(s))});return pick(c.filter(s=>d(s)===best))}
+const byLen=a=>a[modelN()-LMIN];
 function wordsSel(id,v){v=+v>=WMIN&&+v<=WMAX?+v:3;
- return '<label>Target words per sentence<select id="'+id+'">'+[2,3,4,5].map(n=>'<option value="'+n+'"'+(v===n?' selected':'')+'>'+n+(n===3?' (default)':' words')+'</option>').join('')+'</select></label><p class="note" style="margin:-4px 0 0">Every world’s sentences change to this length, like “Red star.” (2), “Add the star.” (3), “Add the red star.” (4). Go up one when it feels easy.</p>'}
+ return '<label>Target words per sentence<select id="'+id+'">'+[1,2,3,4,5].map(n=>'<option value="'+n+'"'+(v===n?' selected':'')+'>'+(n===1?'1 word (single words)':n+(n===3?' (default)':' words'))+'</option>').join('')+'</select></label><p class="note" style="margin:-4px 0 0">Every world’s sentences change to this length, like “Red star.” (2), “Add the star.” (3), “Add the red star.” (4). At 1 word, one clear word like “Star!” wins full stars, then the kids add one word back: “Star! Red star!” Go up one when it feels easy.</p>'}
 const goalN=m=>Math.max(1,Math.min(wantN(),WC(m)));
 /* build scenes: one sentence per length [2,3,4,5 words] for each step */
 const BUILDLEN={
@@ -18,7 +23,7 @@ const BUILDLEN={
  duck:{peas:['Some peas.','Give some peas.','Give the duck peas.','Give the duck some peas.'],corn:['Some corn.','Give some corn.','Give the duck corn.','Give the duck some corn.'],oats:['Some oats.','Throw some oats.','Throw the duck oats.','Throw the duck some oats.'],lettuce:['Green lettuce.','Give some lettuce.','Give the duck lettuce.','Give the duck some lettuce.'],seeds:['Tiny seeds.','Sprinkle some seeds.','Sprinkle the tiny seeds.','Sprinkle seeds for the duck.'],grapes:['Cut grapes.','Give cut grapes.','Give the duck grapes.','Give the duck some grapes.'],babies:['Come, ducklings!','Come here, ducklings!','Come here, little ducklings!','Come and eat, little ducklings!']},
  map:{taj:['Taj Mahal.','Pin Taj Mahal.','Pin the Taj Mahal.','Pin Taj Mahal on India.'],eiffel:['Eiffel Tower.','Pin Eiffel Tower.','Pin the Eiffel Tower.','Pin Eiffel Tower on France.'],bigben:['Big Ben.','Pin Big Ben.','Fly to Big Ben.','Pin Big Ben on England.'],liberty:['Liberty statue.','Pin the statue.','Pin the Liberty statue.','Pin the statue on America.'],pyramid:['The pyramid.','Pin the pyramid.','Pin the Great Pyramid.','Pin the pyramid on Egypt.'],wall:['Great Wall.','Pin Great Wall.','Pin the Great Wall.','Pin Great Wall on China.'],opera:['Opera House.','Pin Opera House.','Pin the Opera House.','Pin Opera House on Australia.'],colosseum:['The Colosseum.','Pin the Colosseum.','Pin Colosseum on Italy.','Pin the Colosseum on Italy.']}
 };
-const buildLine=(b,d)=>{const r=BUILDLEN[b]&&BUILDLEN[b][d.id];return r?byLen(r):d.m[Math.min(2,wantN()-2)]};
+const buildLine=(b,d)=>{const r=BUILDLEN[b]&&BUILDLEN[b][d.id];return r?byLen(r):d.m[Math.min(2,modelN()-LMIN)]};
 /* stories, predictions and chats: the original sentence -> [2,3,4,5 words] */
 Object.assign(BUILDLEN,CHEFLEN);
 const LEN={
