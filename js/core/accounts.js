@@ -11,6 +11,16 @@ function authView(msg){show('vAuth');hush();
  $('gIn').onclick=googleGo;
  $('guestBtn').onclick=()=>{ACCT.mode='guest';localStorage.setItem('sm_mode','guest');let o={};try{o=JSON.parse(localStorage.getItem('talkarcade')||'{}')}catch(e){}const fresh=!localStorage.getItem('sm_setup')&&!o.name&&!o.stars;NOINTRO=fresh;useGuest();if(fresh)wizard(1)};
 }
+/* loading screen while signing in: Veer, a progress bar and the step we're on (replaces the Welcome page, which looked like a loop) */
+const LOADSTEPS=['Signing you in','Loading your profiles','Opening your worlds'];
+function loadingView(step){show('vAuth');hush();const n=LOADSTEPS.length,pct=Math.round((step+.5)/n*100);
+ $('vAuth').innerHTML='<div class="panel authbox loadbox" role="status" aria-live="polite"><div class="authwar">'+veerFull('vl')+'</div><h2>'+LOADSTEPS[step]+'…</h2>'+
+  '<div class="lbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'"><i style="width:'+pct+'%"></i></div>'+
+  '<ol class="lsteps">'+LOADSTEPS.map((t,i)=>'<li class="'+(i<step?'done':i===step?'now':'')+'">'+t+'</li>').join('')+'</ol>'+
+  '<div class="msg" id="authMsg"></div><button class="link" id="loadBack" hidden>Back to the sign-in page</button></div>';
+ $('loadBack').onclick=()=>authView('');
+ /* when a step is slow, the message shows with a way back */
+ new MutationObserver(()=>{const b=$('loadBack');if(b&&$('authMsg').textContent)b.hidden=false}).observe($('authMsg'),{childList:true,characterData:true,subtree:true})}
 /* Google sign-in as a full-page visit to Google and back (no pop-ups, works in iPhone Safari) */
 const GCID='25953478202-790vl0h35piumb112drt6529mudvll48.apps.googleusercontent.com';
 const BACKURL=location.origin+location.pathname.replace(/index\.html$/,'');
@@ -84,7 +94,7 @@ function newKid(first){show('vAuth');
   $('kMsg').textContent='Saving…';try{const k=await FBX.addKid(ACCT.user.uid,{name,st:cloudST(st)});try{localStorage.setItem('sm_'+ACCT.user.uid+'_'+k.id,JSON.stringify(st))}catch(e){}ACCT.kids.push(k);NOINTRO=true;useKid(k);wizard(3)}catch(e){$('kMsg').textContent='Couldn’t save: '+((e&&(e.code||e.message))||'error')}};
 }
 async function signedIn(u){ACCT.user=u;ACCT.mode='cloud';localStorage.setItem('sm_mode','cloud');
- $('vAuth').innerHTML='<div class="panel authbox"><h2>Loading your profiles…</h2></div>';show('vAuth');
+ loadingView(1);
  try{ACCT.kids=await FBX.listKids(u.uid);const meta=await FBX.getMeta(u.uid);if(meta&&meta.pinH)localStorage.setItem('sm_pinH',meta.pinH);else localStorage.removeItem('sm_pinH');
   if(!ACCT.kids.length){let local=null;try{local=JSON.parse(localStorage.getItem('talkarcade')||'null')}catch(e){}return wizard(1,{cloudNew:true,local,name:local&&local.name||'',bringOK:!!(local&&((local.stars||0)>0||(local.log||[]).length))})}
   const last=ACCT.kids.find(k=>k.id===(meta&&meta.lastKid));
@@ -93,10 +103,10 @@ async function signedIn(u){ACCT.user=u;ACCT.mode='cloud';localStorage.setItem('s
 function boot(){applyLook();
  if(GBACK&&GBACK.tok&&ACCT.mode==='guest'){ACCT.mode='';localStorage.removeItem('sm_mode')}
  if(ACCT.mode==='guest'){useGuest();return}
- authView(GBACK?(GBACK.err||'Signing you in…'):ACCT.mode==='cloud'?'Signing you in…':'');
+ if(GBACK&&GBACK.err)authView(GBACK.err);else if((GBACK&&GBACK.tok)||ACCT.mode==='cloud')loadingView(0);else authView('');
  let pend=GBACK&&GBACK.tok;
- const go=()=>FBX.onUser(u=>{if(u)signedIn(u);else if(pend){const t=pend;pend=null;const tw=setTimeout(()=>{if($('authMsg')&&/Signing/.test($('authMsg').textContent))$('authMsg').textContent='Still waiting for Firebase to sign you in. Check the internet, then reload the page.'},15000);FBX.signInWithToken(t).then(()=>clearTimeout(tw)).catch(e=>authView('Sign-in didn’t work: '+((e&&(e.code||e.message))||'unknown error')))}else{ACCT.user=null;if(ACCT.mode==='cloud'){ACCT.mode='';localStorage.removeItem('sm_mode')}authView(GBACK&&GBACK.err||'')}});
- setTimeout(()=>{if(!ACCT.user&&$('authMsg')&&/Signing/.test($('authMsg').textContent))$('authMsg').textContent='Sign-in is taking too long (step: '+(window.FBX?'auth':'loading')+'). Reload the page to try again.'},20000);
+ const go=()=>FBX.onUser(u=>{if(u)signedIn(u);else if(pend){const t=pend;pend=null;const tw=setTimeout(()=>{if($('vAuth').querySelector('.loadbox'))$('authMsg').textContent='Still waiting for Firebase to sign you in. Check the internet, then reload the page.'},15000);FBX.signInWithToken(t).then(()=>clearTimeout(tw)).catch(e=>authView('Sign-in didn’t work: '+((e&&(e.code||e.message))||'unknown error')))}else{ACCT.user=null;if(ACCT.mode==='cloud'){ACCT.mode='';localStorage.removeItem('sm_mode')}authView(GBACK&&GBACK.err||'')}});
+ setTimeout(()=>{if(!ACCT.user&&$('vAuth').querySelector('.loadbox'))$('authMsg').textContent='Sign-in is taking too long (step: '+(window.FBX?'auth':'loading')+'). Reload the page to try again.'},20000);
  if(window.FBX)go();else{addEventListener('fbx-ready',go,{once:true});setTimeout(()=>{if(!window.FBX&&$('authMsg'))$('authMsg').textContent='Can’t reach the sign-in service right now. You can still try without an account.'},8000)}}
 let SPLASHED=false,NOINTRO=false;function introOnce(){if(SPLASHED||NOINTRO)return;SPLASHED=true;showSplash(ST.name||'')}
 function showSplash(nm0){let nm='';try{nm=JSON.parse(localStorage.getItem('talkarcade')||'{}').name||''}catch(e){}if(nm0!==undefined)nm=nm0;
