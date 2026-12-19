@@ -3,6 +3,7 @@ const { defineConfig, devices } = require('@playwright/test');
 const PORT = 8123;
 module.exports = defineConfig({
   testDir: 'tests',
+  testMatch: '*.spec.js',
   timeout: 90000,
   fullyParallel: true,
   workers: process.env.CI ? 2 : 4,

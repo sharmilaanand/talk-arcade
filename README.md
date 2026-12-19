@@ -30,7 +30,12 @@ There is no build step. `index.html` loads one style file and a list of plain sc
 npm install
 npm run serve     # http://localhost:8080
 npm test          # every world in every theme plays to the end, a spoken answer is scored
+npm run test:rules  # database rules, in the Firestore emulator (needs Java)
 npm run bump      # before merging: new ?v= stamp so phones load the new files together
 ```
 
 Tests also run on every pull request (GitHub Actions).
+
+## Database rules
+
+`firestore.rules` is the source of truth for who can read and write the database: a signed-in parent reaches only their own record and their own children, with only known fields and a size cap. After a change, deploy it with `npx firebase login` then `npx firebase deploy --only firestore:rules`, or paste the file into Firebase console > Firestore > Rules.
