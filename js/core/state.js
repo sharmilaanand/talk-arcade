@@ -1,0 +1,28 @@
+/* Speech Mantra: saved progress, settings, streaks and cloud save
+   Loaded by index.html as a classic script; all files share one global scope, in the order index.html lists them. */
+/* ---------- state ---------- */
+const DEF={retries:99,reps:2,name:'',stars:0,days:{},sessions:{},log:[],stickers:[],unlockAll:false,calm:false,big:false,voiceOn:true,rate:0.95,len:5,words:3,lastDay:'',streak:0};
+/* ---------- accounts: guest (this device) or signed-in parent with child profiles ---------- */
+const ACCT={mode:localStorage.getItem('sm_mode')||'',user:null,cid:'',kids:[]};
+let LSKEY='talkarcade';
+let ST=Object.assign({},DEF);
+try{Object.assign(ST,JSON.parse(localStorage.getItem(LSKEY)||'{}'))}catch(e){}
+let saveT=null,cloudDirty=false;
+/* the kids' face photos and the log of what he said stay on this device only: the cloud copy leaves them out */
+function cloudST(o){const c=Object.assign({},o);delete c.log;if(o.faces&&typeof o.faces==='object'){c.faces={};for(const k in o.faces){const f=Object.assign({},o.faces[k]);delete f.photo;c.faces[k]=f}}return JSON.stringify(c)}
+/* after loading a profile, put back this device's photos and answer log, which the cloud copy doesn't have */
+function keepLocalOnly(dst,loc){if(!loc)return;if(!(dst.log&&dst.log.length)&&Array.isArray(loc.log))dst.log=loc.log;
+ if(loc.faces&&typeof loc.faces==='object'){const fs=Object.assign({},dst.faces);for(const k in loc.faces){const p=loc.faces[k]&&loc.faces[k].photo;if(p)fs[k]=Object.assign({},fs[k],{photo:p})}dst.faces=fs}}
+function cloudSave(now){if(ACCT.mode!=='cloud'||!ACCT.user||!ACCT.cid||!window.FBX)return;cloudDirty=true;clearTimeout(saveT);const go=()=>{cloudDirty=false;return FBX.saveKid(ACCT.user.uid,ACCT.cid,{name:ST.name||'',st:cloudST(ST)}).then(()=>true,e=>{console.warn('cloud save',e);return false})};if(now)return go();else saveT=setTimeout(go,1500)}
+const save=()=>{try{localStorage.setItem(LSKEY,JSON.stringify(ST))}catch(e){}cloudSave()};
+addEventListener('pagehide',()=>{if(cloudDirty)cloudSave(true)});document.addEventListener('visibilitychange',()=>{if(document.hidden&&cloudDirty)cloudSave(true)});
+function migrate(){if(!ST.faces||typeof ST.faces!=="object"){ST.faces={};if(ST.rioName||ST.rioPhoto)ST.faces.Rio={name:ST.rioName||"",photo:ST.rioPhoto||""}}ST.stickers=(ST.stickers||[]).filter(k=>k!=='stocking');if(ST.faces){delete ST.rioName;delete ST.rioPhoto}
+ if(!ST.v2){ST.retries=99;ST.v2=1}if(!ST.v3){ST.reps=2;ST.v3=1}if(!(ST.reps>=1&&ST.reps<=5))ST.reps=2;if(!(ST.words>=2&&ST.words<=5))ST.words=3}
+migrate();try{localStorage.setItem(LSKEY,JSON.stringify(ST))}catch(e){}
+function applyLook(){document.documentElement.classList.toggle('calm',!!ST.calm);document.documentElement.classList.toggle('big',!!ST.big)}
+function bumpDay(){const t=today();if(ST.lastDay===t)return;ST.streak=(ST.lastDay===dayKey(1))?ST.streak+1:1;ST.lastDay=t}
+function tier(w){return Math.min(3,1+Math.floor((ST.sessions[w]||0)/3))}
+function unlocked(i){const wl=WL();if(ST.unlockAll||wl[i].free)return true;let j=i-1;while(j>=0&&wl[j].free)j--;if(j<0)return true;return (ST.sessions[wl[j].id]||0)>=2}
+function rank(){let r=RANKS[0],n=null;for(let i=0;i<RANKS.length;i++)if(ST.stars>=RANKS[i][0]){r=RANKS[i];n=RANKS[i+1]||null}return{r,n}}
+function header(){$('hStars').textContent=ST.stars;$('hStreak').textContent=ST.lastDay===today()||ST.lastDay===dayKey(1)?ST.streak:0}
+

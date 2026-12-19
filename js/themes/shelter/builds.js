@@ -1,0 +1,31 @@
+/* Speech Mantra: Animal Shelter build world: feed the duck
+   Loaded by index.html as a classic script; all files share one global scope, in the order index.html lists them. */
+const DUCKSTEPS=[
+ {id:'peas',k:['pea','peas'],i:'The duck is hungry! First, some peas.',m:['Give the duck some peas.','Let’s give the duck green peas.','Let’s throw some little green peas to the hungry duck.']},
+ {id:'corn',k:['corn'],i:'Next, yummy corn!',m:['Give the duck some corn.','Let’s give the duck yellow corn.','Let’s sprinkle some sweet yellow corn in the pond.']},
+ {id:'oats',k:['oat','oats'],i:'Now, some oats!',m:['Give the duck some oats.','Let’s throw the duck some oats.','Let’s throw a handful of crunchy oats to the duck.']},
+ {id:'lettuce',k:['lettuce','leaf','leaves'],i:'Ooh, green lettuce!',m:['Give the duck some lettuce.','Let’s give the duck fresh lettuce.','Let’s float some fresh green lettuce leaves on the water.']},
+ {id:'seeds',k:['seed','seeds'],i:'Look, tiny seeds!',m:['Give the duck some seeds.','Let’s sprinkle some seeds for the duck.','Let’s sprinkle some tiny seeds near the hungry duck.']},
+ {id:'grapes',k:['grape','grapes'],i:'Now, cut grapes!',m:['Give the duck some grapes.','Let’s give the duck cut grapes.','Let’s give the duck some purple grapes, cut in half.']},
+ {id:'babies',k:['duckling','ducklings','baby','babies'],i:'Last, call the ducklings!',m:['Come here, little ducklings!','Come and eat, little ducklings!','Come here, little ducklings, there is food for everyone!']}
+];
+const DKP=(x,y,c,r)=>'<circle cx="'+x+'" cy="'+y+'" r="'+(r||7)+'" fill="'+c+'"/><circle cx="'+(x-2)+'" cy="'+(y-2)+'" r="'+((r||7)*.35)+'" fill="#fff" opacity=".6"/>';
+const BABY=(x,y)=>'<g><ellipse cx="'+x+'" cy="'+(y+16)+'" rx="22" ry="5" fill="#4a9fe0" opacity=".45"/><path d="M'+(x-20)+' '+(y+6)+'q0-16 20-16h4q8-14 18-4q4 8-4 12q10 4 6 14q-6 6-26 6q-18 0-18-12z" fill="url(#dkBody)"/><circle cx="'+(x+14)+'" cy="'+(y-14)+'" r="11" fill="url(#dkBody)"/><path d="M'+(x+23)+' '+(y-14)+'q9 0 10 4q-4 3-10 1z" fill="#ff8c1a"/><circle cx="'+(x+17)+'" cy="'+(y-17)+'" r="2.2" fill="#1d1d35"/></g>';
+const DUCKSVG={
+ peas:'<g>'+DKP(120,218,'#4caf50')+DKP(134,226,'#5cc15f')+'</g><g>'+DKP(110,232,'#4caf50')+DKP(128,240,'#5cc15f')+'</g><g>'+DKP(146,236,'#4caf50')+DKP(100,222,'#5cc15f')+'</g>',
+ corn:'<g>'+DKP(260,216,'#ffc93c',6)+DKP(272,224,'#ffb020',6)+'</g><g>'+DKP(250,230,'#ffc93c',6)+DKP(284,234,'#ffb020',6)+'</g><g>'+DKP(266,240,'#ffc93c',6)+DKP(240,240,'#ffb020',6)+'</g>',
+ oats:'<g><ellipse cx="160" cy="250" rx="7" ry="4" fill="#e8d3a0" transform="rotate(20 160 250)"/><ellipse cx="174" cy="256" rx="7" ry="4" fill="#d9bf86" transform="rotate(-30 174 256)"/></g><g><ellipse cx="190" cy="252" rx="7" ry="4" fill="#e8d3a0"/><ellipse cx="204" cy="258" rx="7" ry="4" fill="#d9bf86" transform="rotate(40 204 258)"/></g><g><ellipse cx="220" cy="252" rx="7" ry="4" fill="#e8d3a0" transform="rotate(-10 220 252)"/><ellipse cx="180" cy="262" rx="7" ry="4" fill="#d9bf86"/></g>',
+ lettuce:'<g><path d="M66 210q14-22 34-10q-6 22-34 10z" fill="#7ed957" stroke="#3e9b2f" stroke-width="2"/><path d="M68 210q14-4 30-8" stroke="#3e9b2f" stroke-width="1.5"/></g><g><path d="M300 248q16-20 34-6q-10 20-34 6z" fill="#8be063" stroke="#3e9b2f" stroke-width="2"/><path d="M302 248q14-4 30-6" stroke="#3e9b2f" stroke-width="1.5"/></g>',
+ seeds:'<g>'+[[200,214],[208,220],[194,222]].map(([x,y])=>'<ellipse cx="'+x+'" cy="'+y+'" rx="3" ry="2" fill="#6b4a2a"/>').join('')+'</g><g>'+[[216,228],[188,232],[204,236]].map(([x,y])=>'<ellipse cx="'+x+'" cy="'+y+'" rx="3" ry="2" fill="#8a6038"/>').join('')+'</g>',
+ grapes:'<g><path d="M318 212a9 9 0 0 1 18 0z" fill="#8e44ad"/><path d="M320 212a7 6 0 0 1 14 0z" fill="#c39bd3"/></g><g><path d="M336 224a9 9 0 0 1 18 0z" fill="#8e44ad"/><path d="M338 224a7 6 0 0 1 14 0z" fill="#c39bd3"/></g><g><path d="M306 226a9 9 0 0 1 18 0z" fill="#9b59b6"/><path d="M308 226a7 6 0 0 1 14 0z" fill="#d2b4de"/></g>',
+ babies:BABY(70,262)+BABY(320,272)+BABY(250,280)
+};
+const DUCKVB={peas:'90 205 70 45',corn:'230 205 65 45',oats:'150 240 80 30',lettuce:'60 190 280 70',seeds:'180 205 45 40',grapes:'300 196 60 40',babies:'40 230 320 70'};
+function duckSVG(n,ghost){const happy=n>=DUCKSTEPS.length-1;
+ return '<svg class="xtree xmap" viewBox="0 0 400 300" aria-hidden="true"><defs><radialGradient id="dkBody" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fff7b0"/><stop offset=".6" stop-color="#ffd23f"/><stop offset="1" stop-color="#e0a000"/></radialGradient><radialGradient id="dkPond" cx="50%" cy="35%" r="70%"><stop offset="0" stop-color="#bfe6ff"/><stop offset=".7" stop-color="#5fb0ee"/><stop offset="1" stop-color="#3a8fd6"/></radialGradient></defs>'+
+  '<ellipse cx="200" cy="236" rx="196" ry="62" fill="#7ed07a"/><ellipse cx="200" cy="238" rx="178" ry="52" fill="url(#dkPond)"/><path d="M60 236q20-6 40 0M250 256q20-6 40 0M140 270q16-5 32 0" stroke="#e8f6ff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>'+
+  '<g stroke="#3e9b2f" stroke-width="5" stroke-linecap="round"><path d="M28 220q-4-40 4-70M40 222q2-34 14-56M362 220q4-40-6-66M374 224q-2-30-12-50"/></g><g fill="#8a5a2b"><ellipse cx="32" cy="150" rx="5" ry="14"/><ellipse cx="356" cy="154" rx="5" ry="14"/></g>'+
+  '<g filter="url(#f3d)"><g class="dkDuck"><ellipse cx="200" cy="232" rx="66" ry="12" fill="#3a8fd6" opacity=".5"/><path d="M128 206q0-44 56-44h20q30-34 58-6q8 16-10 28q34 8 28 34q-8 28-78 28q-74 0-74-40z" fill="url(#dkBody)"/><g class="dkHead"><circle cx="238" cy="128" r="34" fill="url(#dkBody)"/><path d="M266 128q26-2 30 9q-12 10-30 5z" fill="#ff8c1a"/><path d="M266 137q16 2 28-1" stroke="#c96200" stroke-width="2"/>'+
+  (happy?'<path d="M236 118q6-7 12 0" stroke="#1d1d35" stroke-width="3.5" fill="none" stroke-linecap="round"/>':'<circle cx="244" cy="119" r="6" fill="#1d1d35"/><circle cx="246" cy="117" r="2" fill="#fff"/>')+
+  '<ellipse cx="228" cy="136" rx="7" ry="4" fill="#ff9a8a" opacity=".55"/></g><path d="M160 196q24 22 60 4" stroke="#e0a000" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M132 186q-14-12-8-26q12 8 16 20z" fill="#ffd23f"/></g></g>'+
+  DUCKSTEPS.map((d,i)=>'<g class="dg'+(i<n?' on'+(d.id!=='babies'?' eaten':''):'')+'" data-d="'+d.id+'">'+DUCKSVG[d.id]+'</g>').join('')+'</svg>'}

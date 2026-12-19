@@ -1,0 +1,68 @@
+/* Speech Mantra: picture words, theme word lists and sentence frames
+   Loaded by index.html as a classic script; all files share one global scope, in the order index.html lists them. */
+/* ---------- content ---------- */
+const IT={
+elephant:{n:'elephant',a:'an elephant',k:['elephant'],w:['huge','grey','long trunk','big ears','heavy','sprays water'],ch:'Is it big or small?',m:'The elephant is huge and grey. It has a long trunk.',can:'spray water'},
+giraffe:{n:'giraffe',a:'a giraffe',k:['giraffe','giraf'],w:['tall','long neck','spots','yellow','eats leaves'],ch:'Is its neck long or short?',m:'The giraffe is very tall. It has a long neck and brown spots.',can:'eat leaves from tall trees'},
+penguin:{n:'penguin',a:'a penguin',k:['penguin'],w:['black and white','bird','swims','waddles','cold','beak'],ch:'Can it swim or climb trees?',m:'The penguin is black and white. It swims in cold water.',can:'swim fast'},
+dog:{n:'dog',a:'a dog',k:['dog','puppy'],w:['brown','friendly','barks','waggy tail','floppy ears'],ch:'Does it bark or meow?',m:'The dog is brown and friendly. It has floppy ears.',can:'bark and fetch a ball'},
+monkey:{n:'monkey',a:'a monkey',k:['monkey'],w:['cheeky','brown','climbs','long tail','bananas'],ch:'Does it climb or swim?',m:'The monkey is cheeky. It climbs trees and eats bananas.',can:'climb trees'},
+owl:{n:'owl',a:'an owl',k:['owl'],w:['big eyes','feathers','night','hoots','wings'],ch:'Does it have big eyes or small eyes?',m:'The owl has big round eyes. It wakes up at night.',can:'fly at night'},
+shark:{n:'shark',a:'a shark',k:['shark'],w:['sharp teeth','fin','ocean','fast','grey'],ch:'Does it live in the sea or in a tree?',m:'The shark lives in the ocean. It has sharp teeth.',can:'swim very fast'},
+phone:{n:'phone',a:'a phone',k:['phone','mobile','smartphone','iphone'],w:['screen','camera','apps','calls','battery'],ch:'Is it for calling or for cooking?',m:'The phone has a big touch screen and a camera.',can:'make calls and take photos'},
+fold:{n:'folding phone',a:'a folding phone',k:['fold','flip'],w:['folds','hinge','opens','thin','big screen'],ch:'Does it fold or bounce?',m:'This phone can fold in half. When it opens, the screen is big.',can:'fold in half'},
+watch:{n:'smartwatch',a:'a smartwatch',k:['watch'],w:['wrist','strap','time','counts steps','beeps'],ch:'Do you wear it on your wrist or your foot?',m:'The smartwatch goes on your wrist. It shows the time.',can:'tell the time'},
+headphones:{n:'headphones',a:'headphones',k:['headphone','earphone','headset'],w:['music','ears','loud','wireless','red'],ch:'Are they for your ears or your eyes?',m:'The headphones go over your ears. You can listen to music.',can:'play music'},
+drone:{n:'drone',a:'a drone',k:['drone'],w:['flies','propellers','camera','remote','buzzes'],ch:'Does it fly or swim?',m:'The drone has propellers. It flies up high and takes videos.',can:'fly up high'},
+robot:{n:'robot',a:'a robot',k:['robot','bot'],w:['metal','antenna','beeps','walks','glowing eyes'],ch:'Is it made of metal or fur?',m:'The robot is made of metal. It has glowing eyes.',can:'walk and beep'},
+tree:{n:'Christmas tree',a:'a Christmas tree',k:['tree'],w:['green','tall','star on top','shiny balls','lights','sparkly'],ch:'Is it a tree or a flower?',m:'The Christmas tree is tall and green. It has a gold star on top.',can:'sparkle with lights',x:1},
+gift:{n:'present',a:'a present',k:['present','gift','box'],w:['red','ribbon','big bow','surprise','wrapped','shiny'],ch:'Is it a present or a shoe?',m:'The present is red with a gold ribbon. It is a surprise inside.',can:'hide a surprise',x:1},
+snowman:{n:'snowman',a:'a snowman',k:['snowman','snow man','snow'],w:['white','cold','carrot nose','black hat','red scarf','stick arms'],ch:'Is it hot or cold?',m:'The snowman is white and cold. He has a carrot nose and a red scarf.',can:'stand in the snow',x:1},
+reindeer:{n:'reindeer',a:'a reindeer',k:['reindeer','deer'],w:['brown','antlers','red nose','four legs','fast','pulls a sleigh'],ch:'Does it have antlers or a trunk?',m:'The reindeer is brown with big antlers. It has a shiny red nose.',can:'pull a sleigh',x:1},
+bell:{n:'bell',a:'a bell',k:['bell'],w:['gold','shiny','rings','jingle','loud'],ch:'Does it ring or bark?',m:'The bell is gold and shiny. It rings jingle jingle.',can:'ring very loudly',x:1},
+tablet:{n:'tablet',a:'a tablet',k:['tablet','ipad'],w:['big screen','games','videos','flat','charges'],ch:'Is it big or tiny?',m:'The tablet is flat with a big screen. You can watch videos.',can:'play videos'},
+cat:{n:'cat',a:'a cat',k:['cat','kitty','kitten'],w:['orange','soft fur','whiskers','purrs','long tail'],ch:'Does it meow or bark?',m:'The cat is orange and soft. It has long whiskers.',can:'purr and climb',s:1},
+rabbit:{n:'rabbit',a:'a rabbit',k:['rabbit','bunny'],w:['white','long ears','fluffy tail','hops','eats carrots'],ch:'Does it hop or fly?',m:'The rabbit has long ears. It has a fluffy white tail.',can:'hop very fast',s:1},
+bowl:{n:'food bowl',a:'a food bowl',k:['bowl','food'],w:['blue','round','full of food','paw print','yummy'],ch:'Is it for food or for shoes?',m:'The food bowl is blue and round. It is full of pet food.',can:'hold food for a pet',s:1},
+ball:{n:'ball',a:'a ball',k:['ball'],w:['green','round','bouncy','fuzzy','for fetch'],ch:'Is it round or square?',m:'The ball is green and round. It is very bouncy.',can:'bounce high',s:1},
+globe:{n:'globe',a:'a globe',city:'every city',co:'the world',k:['globe','world','earth'],w:['round','blue seas','green land','spins','a stand'],ch:'Is it round or flat?',m:'The globe is round. It shows blue seas and green land.',can:'spin around',dd:'spin the globe',p:1},
+taj:{n:'Taj Mahal',a:'the Taj Mahal',city:'Agra',co:'India',k:['taj','mahal','india','agra'],w:['white','a big round dome','four tall towers','a long pool','very old'],ch:'Is it in India or in France?',m:'The Taj Mahal is white. It has a big round dome.',can:'shine white in the moonlight',dd:'see the Taj Mahal at sunrise',p:1},
+eiffel:{n:'Eiffel Tower',a:'the Eiffel Tower',city:'Paris',co:'France',k:['eiffel','tower','paris','france'],w:['very tall','made of iron','lights at night','a pointy top','brown'],ch:'Is it in Paris or in London?',m:'The Eiffel Tower is very tall. It is made of iron.',can:'sparkle with lights at night',dd:'go up the Eiffel Tower',p:1},
+liberty:{n:'Statue of Liberty',a:'the Statue of Liberty',city:'New York',co:'America',k:['statue','liberty','new york','america','usa'],w:['green','a torch','a spiky crown','very big','on an island'],ch:'Is she holding a torch or a ball?',m:'The Statue of Liberty is green. She holds a torch up high.',can:'welcome boats to New York',dd:'take a boat to the Statue of Liberty',p:1},
+bigben:{n:'Big Ben clock tower',a:'Big Ben',city:'London',co:'England',k:['big ben','ben','clock','london','england'],w:['a big clock','tall','gold and brown','loud bells','near a river'],ch:'Does it have a clock or a slide?',m:'Big Ben is a tall clock tower. It has a big clock.',can:'ring loud bells every hour',dd:'hear Big Ben ring',p:1},
+pyramid:{n:'Great Pyramid',a:'the Great Pyramid',city:'Giza',co:'Egypt',k:['pyramid','pyramids','egypt','giza'],w:['made of stone','a pointy top','very old','in the desert','huge'],ch:'Is it in the desert or in the snow?',m:'The Great Pyramid is made of stone. It has a pointy top.',can:'stand in the hot desert',dd:'ride a camel to the pyramids',p:1},
+wall:{n:'Great Wall',a:'the Great Wall',city:'Beijing',co:'China',k:['great wall','wall','china','beijing'],w:['very long','made of stone','on the mountains','tall towers','wiggly'],ch:'Is it long or short?',m:'The Great Wall is very long. It goes over the mountains.',can:'go over the mountains',dd:'walk on the Great Wall',p:1},
+opera:{n:'Sydney Opera House',a:'the Sydney Opera House',city:'Sydney',co:'Australia',k:['opera','sydney','australia'],w:['white','roofs like sails','by the water','shiny','music inside'],ch:'Is it by the water or in the desert?',m:'The Sydney Opera House is white. Its roofs look like sails.',can:'hold big music shows',dd:'watch a show at the Opera House',p:1},
+colosseum:{n:'Colosseum',a:'the Colosseum',city:'Rome',co:'Italy',k:['colosseum','rome','italy'],w:['round','very old','lots of arches','made of stone','huge'],ch:'Is it round or square?',m:'The Colosseum is round. It has lots of arches.',can:'hold thousands of people',dd:'explore the Colosseum',p:1},
+kit:{n:'first aid kit',a:'a first aid kit',k:['kit','first aid','box'],w:['white','a green cross','a handle','plasters inside','a zip'],ch:'Is it a first aid kit or a lunch box?',m:'The first aid kit has a green cross. It has plasters and bandages inside.',can:'help when someone is hurt',why:'someone is hurt',use:'help them',sh:'kit',f:1},
+plaster:{n:'plaster',a:'a plaster',k:['plaster','band aid','bandaid','band-aid'],w:['small','sticky','soft in the middle','covers a cut','peels off'],ch:'Do you put it on a cut or on a shoe?',m:'The plaster is small and sticky. It covers a little cut.',can:'cover a small cut',why:'my knee has a cut',use:'cover it',f:1},
+bandage:{n:'bandage',a:'a bandage',k:['bandage'],w:['white','long','soft','rolls up','wraps around'],ch:'Is it long or short?',m:'The bandage is long and white. It wraps around a sore arm.',can:'wrap a sore arm',why:'my arm hurts',use:'wrap it',f:1},
+icepack:{n:'ice pack',a:'an ice pack',k:['ice','pack','cold'],w:['cold','blue','squishy','frozen','smooth'],ch:'Is it cold or hot?',m:'The ice pack is cold and blue. It helps a bump feel better.',can:'make a bump feel better',why:'my head has a bump',use:'cool it',sh:'ice',f:1},
+thermometer:{n:'thermometer',a:'a thermometer',k:['thermometer','temperature'],w:['thin','white','beeps','a little screen','shows numbers'],ch:'Does it check if you are hot or if you are hungry?',m:'The thermometer is thin and white. It checks if you have a fever.',can:'check your temperature',why:'I feel hot',use:'check my temperature',f:1},
+water:{n:'glass of water',a:'a glass of water',k:['water','glass','drink'],w:['cool','clear','wet','fresh','in a glass'],ch:'Do you drink it or eat it?',m:'The water is cool and clear. You sip it slowly.',can:'help you feel better',why:'I am thirsty',use:'drink',sh:'water',f:1},
+tissue:{n:'tissue',a:'a tissue',k:['tissue','tissues'],w:['soft','white','thin','in a box','for your nose'],ch:'Is it for your nose or your feet?',m:'The tissue is soft and white. You use it to wipe your nose.',can:'wipe a runny nose',why:'my nose is runny',use:'wipe it',f:1},
+teddy:{n:'teddy',a:'a teddy',k:['teddy','bear'],w:['soft','brown','cuddly','fluffy','round ears'],ch:'Is it soft or hard?',m:'The teddy is soft and brown. It is nice to hug.',can:'give cosy hugs',why:'I feel sad',use:'hug',f:1},
+duck:{n:'duck',a:'a duck',k:['duck','quack'],w:['yellow','orange beak','swims','soft feathers','quacks'],ch:'Does it swim or fly a plane?',m:'The duck is yellow. It has an orange beak.',can:'swim in the pond',s:1},
+kennel:{n:'kennel',a:'a kennel',k:['kennel','dog house','doghouse','house'],w:['red roof','wooden','door','name sign','cosy'],ch:'Is it a house for a dog or a fish?',m:'The kennel has a red roof. It is a cosy house for a dog.',can:'keep a dog warm',s:1}
+};
+const KEYS=Object.keys(IT);
+const ANIMALS=['elephant','giraffe','penguin','dog','monkey','owl','shark'];
+const GADGETS=['phone','fold','watch','headphones','drone','robot','tablet'];
+const XMAS=['tree','gift','snowman','reindeer','bell'];
+const SHELTER=['dog','cat','rabbit','bowl','ball','kennel','duck'];
+const PLACES=['taj','eiffel','liberty','bigben','pyramid','wall','opera','colosseum'];
+const FIRSTAID=['kit','plaster','bandage','icepack','thermometer','water','tissue','teddy'];
+const mixPool=(n,th)=>{if(th==='shelter'||th==='places'||th==='firstaid'||th==='chef'){const s=shuffle(th==='places'?PLACES:th==='firstaid'?FIRSTAID:th==='chef'?FOODS:SHELTER);return [...Array(n)].map((_,i)=>s[i%s.length])}const x=shuffle(XMAS).slice(0,Math.ceil(n/2)),o=shuffle(KEYS.filter(k=>!IT[k].x&&!IT[k].p&&!IT[k].f&&!IT[k].fd)).slice(0,n-x.length);return shuffle(x.concat(o))};
+
+const CapA=x=>x.charAt(0).toUpperCase()+x.slice(1);
+const PFRAMES=[
+ [{f:'This is ___.',m:k=>'This is '+IT[k].a+'.'},{f:'It is in ___.',m:k=>'It is in '+IT[k].co+'.'},{f:'I want to see ___.',m:k=>'I want to see '+IT[k].a+'.'}],
+ [{f:'___ is in ___.',m:k=>CapA(IT[k].a)+' is in '+IT[k].city+', '+IT[k].co+'.'},{f:'I want to visit ___ because ___.',m:k=>'I want to visit '+IT[k].co+' because I can '+IT[k].dd+'.'},{f:'Can we fly to ___, please?',m:k=>'Can we fly to '+IT[k].city+', please?'}],
+ [{f:'___ is in ___, and it is ___.',m:k=>CapA(IT[k].a)+' is in '+IT[k].city+', and it is '+IT[k].w[0]+'.'},{f:'If I went to ___, I would ___.',m:k=>'If I went to '+IT[k].co+', I would '+IT[k].dd+'.'},{f:'My favourite thing about ___ is ___.',m:k=>'My favourite thing about '+IT[k].a+' is that it has '+IT[k].w[1]+'.'}]
+];
+/* sentence frames: tier 1 short, tier 2 medium, tier 3 long */
+const FRAMES=[
+ [{f:'I see ___.',m:k=>'I see '+IT[k].a+'.'},{f:'I want ___.',m:k=>'I want '+IT[k].a+'.'},{f:'It is ___.',m:k=>'It is '+IT[k].a+'.'}],
+ [{f:'The ___ can ___.',m:k=>'The '+IT[k].n+' can '+IT[k].can+'.'},{f:'I like the ___ because ___.',m:k=>'I like the '+IT[k].n+' because it is cool.'},{f:'Can I have the ___, please?',m:k=>'Can I have the '+IT[k].n+', please?'}],
+ [{f:'The ___ is ___ and it can ___.',m:k=>'The '+IT[k].n+' is '+IT[k].w[0]+' and it can '+IT[k].can+'.'},{f:'If I had ___, I would ___.',m:k=>'If I had '+IT[k].a+', I would show it to my friends.'},{f:'My favourite thing about the ___ is ___.',m:k=>'My favourite thing about the '+IT[k].n+' is its '+IT[k].w[1]+'.'}]
+];

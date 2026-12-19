@@ -1,0 +1,17 @@
+{
+  "name": "speech-mantra",
+  "private": true,
+  "description": "Speech Mantra web app. No build step: index.html loads the files in css/ and js/ directly.",
+  "scripts": {
+    "serve": "node tests/serve.js",
+    "test": "playwright test --trace off",
+    "bump": "node scripts/bump-version.js",
+    "test:rules": "firebase emulators:exec --only firestore --project speech-mantra-test \"node --test tests/rules/firestore.rules.test.mjs\""
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^4.0.1",
+    "@playwright/test": "1.63.0",
+    "firebase": "^11.10.0",
+    "firebase-tools": "^14.27.0"
+  }
+}

@@ -1,0 +1,43 @@
+rules_version = '2';
+// Speech Mantra database rules.
+// A parent can read and write only their own record and their own children's records.
+// Everything else is closed. Deploy with: npx firebase deploy --only firestore:rules
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    function optString(d, key, maxLen) {
+      return !(key in d) || (d[key] is string && d[key].size() <= maxLen);
+    }
+    function optNumber(d, key) {
+      return !(key in d) || d[key] is number;
+    }
+
+    // users/{uid}: the parent's own settings (PIN hash, last child picked)
+    match /users/{uid} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['pinH', 'lastKid'])
+        && optString(request.resource.data, 'pinH', 128)
+        && optString(request.resource.data, 'lastKid', 64);
+
+      // users/{uid}/children/{cid}: one child's profile and progress
+      match /children/{cid} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && request.resource.data.keys().hasOnly(['name', 'st', 'created', 'updated'])
+          && optString(request.resource.data, 'name', 60)
+          && request.resource.data.st is string
+          && request.resource.data.st.size() <= 900000
+          && optNumber(request.resource.data, 'created')
+          && optNumber(request.resource.data, 'updated');
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

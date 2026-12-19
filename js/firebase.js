@@ -1,0 +1,27 @@
+/* Speech Mantra: Firebase sign-in and cloud save (an ES module, loaded after the app scripts) */
+const cfg={apiKey:"AIzaSyAkW7gYJSs-LSkTUM6p6rHC4HnaQQDi_vM",authDomain:"speech-mantra.firebaseapp.com",projectId:"speech-mantra",storageBucket:"speech-mantra.firebasestorage.app",messagingSenderId:"25953478202",appId:"1:25953478202:web:449f622fc29294a102b703"};
+const V='13.5.1',B='https://www.gstatic.com/firebasejs/'+V+'/';
+try{
+ const {initializeApp}=await import(B+'firebase-app.js');
+ const A=await import(B+'firebase-auth.js');
+ const F=await import(B+'firebase-firestore.js');
+ const app=initializeApp(cfg),auth=A.initializeAuth(app,{persistence:A.browserLocalPersistence});
+ let db;try{db=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(e){db=F.getFirestore(app)}
+ const prov=new A.GoogleAuthProvider();prov.setCustomParameters({prompt:'select_account'});
+ const kidsCol=uid=>F.collection(db,'users',uid,'children');
+ window.FBX={
+  onUser:cb=>A.onAuthStateChanged(auth,cb),
+  signIn:async()=>{try{return await A.signInWithPopup(auth,prov,A.browserPopupRedirectResolver)}catch(e){if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'))return A.signInWithRedirect(auth,prov,A.browserPopupRedirectResolver);throw e}},
+  signInWithToken:t=>A.signInWithCredential(auth,A.GoogleAuthProvider.credential(t)),
+  signOut:()=>A.signOut(auth),
+  listKids:async uid=>{const q=await F.getDocs(kidsCol(uid));return q.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(a.created||0)-(b.created||0))},
+  addKid:async(uid,data)=>{const ref=F.doc(kidsCol(uid));const v=Object.assign({},data,{created:Date.now(),updated:Date.now()});await F.setDoc(ref,v);return Object.assign({id:ref.id},v)},
+  saveKid:(uid,cid,data)=>F.setDoc(F.doc(db,'users',uid,'children',cid),Object.assign({},data,{updated:Date.now()}),{merge:true}),
+  deleteKid:(uid,cid)=>F.deleteDoc(F.doc(db,'users',uid,'children',cid)),
+  getMeta:async uid=>{const d=await F.getDoc(F.doc(db,'users',uid));return d.exists()?d.data():null},
+  setMeta:(uid,data)=>F.setDoc(F.doc(db,'users',uid),data,{merge:true}),
+  deleteAll:async uid=>{const q=await F.getDocs(kidsCol(uid));for(const d of q.docs)await F.deleteDoc(d.ref);await F.deleteDoc(F.doc(db,'users',uid));
+   try{await A.deleteUser(auth.currentUser)}catch(e){if(e&&e.code==='auth/requires-recent-login'){await A.reauthenticateWithPopup(auth.currentUser,prov,A.browserPopupRedirectResolver);await A.deleteUser(auth.currentUser)}else throw e}}
+ };
+  dispatchEvent(new Event('fbx-ready'));
+}catch(e){console.warn('Firebase failed to load',e)}
