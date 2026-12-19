@@ -71,3 +71,27 @@ test('newer progress from another device keeps this phone\'s photos and answer l
   expect(cloud.log).toBeUndefined();
   expect(errors).toEqual([]);
 });
+
+test('coming back from Google shows a loading screen, not the Welcome page', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', e => errors.push(String(e)));
+  await page.route(/^https?:\/\/(?!localhost)/, r => r.abort());
+  await page.addInitScript(installFakes, { speed: 1 });
+  await page.addInitScript(() => {
+    localStorage.setItem('sm_mode', 'cloud'); sessionStorage.setItem('sm_gstate', 'S1');
+    const kids = [{ id: 'k0', name: 'Veer', st: JSON.stringify({ name: 'Veer', stars: 5 }), created: 1 }];
+    let user = null; const cbs = [];
+    window.FBX = {
+      onUser: cb => { cbs.push(cb); setTimeout(() => cb(user), 200); },
+      signInWithToken: () => new Promise(r => setTimeout(() => { user = { uid: 'u1' }; cbs.forEach(c => c(user)); r(); }, 800)),
+      listKids: () => new Promise(r => setTimeout(() => r(kids), 800)),
+      getMeta: async () => ({ lastKid: 'k0' }), setMeta: async () => {}, saveKid: async () => {},
+    };
+  });
+  await page.goto('/#state=S1&id_token=TOK');
+  await expect(page.locator('.loadbox h2')).toHaveText('Signing you in…');
+  await expect(page.locator('#gIn')).toHaveCount(0);
+  await expect(page.locator('.loadbox h2')).toHaveText('Loading your profiles…');
+  await expect(page.locator('#vHome')).toBeVisible({ timeout: 10000 });
+  expect(errors).toEqual([]);
+});
