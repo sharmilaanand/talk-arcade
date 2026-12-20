@@ -6,14 +6,21 @@ try{window.claude&&window.claude.use&&window.claude.use('tts').then(t=>{TTS=t}).
 try{window.claude&&window.claude.use&&window.claude.use('dictation').then(d=>{if(d){DICT=d;wireDict()}}).catch(()=>{})}catch(e){}
 const sysVoices=()=>{try{return speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang))}catch(e){return[]}};
 const rankV=v=>(new RegExp((ST.lang||'en-IN').replace('-','[-_]'),'i').test(v.lang)?50:/en[-_]IN/i.test(v.lang)?20:0)+(/enhanced|premium|natural|neural/i.test(v.name)?30:0);
-function sysSay(t,pitch,g,rm){return new Promise(r=>{const cap=setTimeout(r,2500+t.split(/\s+/).length*500);const done=()=>{clearTimeout(cap);r()};try{const ss=speechSynthesis,u=new SpeechSynthesisUtterance(t);window._u=u;u.rate=ST.rate;u.pitch=pitch||1;u.lang=ST.lang||'en-IN';const v=g?kidVoice(g):sysVoices().sort((a,b)=>rankV(b)-rankV(a))[0];u.rate=g?Math.min(1.4,ST.rate*(rm||1.05)):ST.rate;if(v){u.voice=v;u.lang=v.lang}u.onend=done;u.onerror=done;ss.cancel();ss.speak(u)}catch(e){done()}})}
+function sysSay(t,pitch,g,rm){return new Promise(r=>{const done=()=>{clearTimeout(cap);if(TTSU===u)TTSU=null;r()},cap=setTimeout(done,2500+t.split(/\s+/).length*500);let u=null;try{const ss=speechSynthesis,u0=new SpeechSynthesisUtterance(t);u=u0;window._u=u;u.rate=ST.rate;u.pitch=pitch||1;u.lang=ST.lang||'en-IN';const v=g?kidVoice(g):sysVoices().sort((a,b)=>rankV(b)-rankV(a))[0];u.rate=g?Math.min(1.4,ST.rate*(rm||1.05)):ST.rate;if(v){u.voice=v;u.lang=v.lang}u.onend=done;u.onerror=done;ttsStop();TTSU=u;ss.speak(u)}catch(e){done()}})}
 let speakId=0;
 let talking=false,quietUntil=0,lastSpoken='';
 async function say(t,o){o=o||{};if(!ST.voiceOn||!t||$('vPlay').hidden)return;const id=++speakId;DBG('say: '+t.slice(0,30));talking=true;lastSpoken=t;dropInput();setMicUI();
  try{let done=false;if(TTS&&!listening&&(!o.kid||!('speechSynthesis' in window))){try{await TTS.speak(t,Object.assign({rate:Math.max(.7,Math.min(1.5,ST.rate)),language:'en'},o.voice?{voice:o.voice}:{}));done=true}catch(e){if(id!==speakId||(e&&e.code==='viewer_stopped'))done=true}}
+  /* iPhone: the last line is left to finish (see ttsStop), so wait for it; a line that went stale meanwhile is not said */
+  if(!done&&IOS){const t1=Date.now();while(ttsBusy()&&id===speakId&&Date.now()-t1<6000)await new Promise(r=>setTimeout(r,100));if(id!==speakId)done=true}
   if(!done)await sysSay(t,o.pitch,o.kid,o.rate)}
  finally{DBG('say done '+(id===speakId));if(id===speakId){talking=false;quietUntil=Date.now()+300;dropInput();setMicUI()}}}
-function hush(){speakId++;talking=false;try{TTS&&TTS.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}setTimeout(()=>{try{if($('vPlay').hidden)speechSynthesis.cancel()}catch(e){}},120)}
+/* Stop the voice. On iPhone and iPad, stopping Safari's voice in the middle of a line can freeze the whole page
+   (tapping Next while the kids talk locked the screen), so there the line is left to finish and the next one queues after it. */
+/* our own line still playing (Safari's speaking flag can stay stuck on true, so it is not trusted alone) */
+let TTSU=null;const ttsBusy=()=>{try{return !!TTSU&&(speechSynthesis.speaking||speechSynthesis.pending)}catch(e){return false}};
+function ttsStop(){try{if(IOS&&ttsBusy())return;speechSynthesis.cancel()}catch(e){}}
+function hush(){speakId++;talking=false;try{TTS&&TTS.stop()}catch(e){}ttsStop();setTimeout(()=>{if($('vPlay').hidden)ttsStop()},120)}
 
 /* ---------- voice in (hands-free) ---------- */
 let DBGON=/debug/.test(location.search+location.hash);let DBGL=[];function DBG(m){if(!DBGON)return;const t=new Date();DBGL.push(t.toTimeString().slice(3,8)+'.'+String(t.getMilliseconds()).padStart(3,'0').slice(0,1)+' '+m);DBGL=DBGL.slice(-14);let d=document.getElementById('dbgBox');if(!d){d=document.createElement('div');d.id='dbgBox';d.style.cssText='position:fixed;left:4px;right:4px;top:4px;z-index:99;background:#000c;color:#7f7;font:11px/1.35 monospace;padding:6px;border-radius:8px;pointer-events:none;white-space:pre-wrap;max-height:40vh;overflow:hidden';document.body.appendChild(d)}d.textContent=DBGL.join('\n')}
