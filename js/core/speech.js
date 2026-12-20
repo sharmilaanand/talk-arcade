@@ -6,14 +6,24 @@ try{window.claude&&window.claude.use&&window.claude.use('tts').then(t=>{TTS=t}).
 try{window.claude&&window.claude.use&&window.claude.use('dictation').then(d=>{if(d){DICT=d;wireDict()}}).catch(()=>{})}catch(e){}
 const sysVoices=()=>{try{return speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang))}catch(e){return[]}};
 const rankV=v=>(new RegExp((ST.lang||'en-IN').replace('-','[-_]'),'i').test(v.lang)?50:/en[-_]IN/i.test(v.lang)?20:0)+(/enhanced|premium|natural|neural/i.test(v.name)?30:0);
-function sysSay(t,pitch,g,rm){return new Promise(r=>{const cap=setTimeout(r,2500+t.split(/\s+/).length*500);const done=()=>{clearTimeout(cap);r()};try{const ss=speechSynthesis,u=new SpeechSynthesisUtterance(t);window._u=u;u.rate=ST.rate;u.pitch=pitch||1;u.lang=ST.lang||'en-IN';const v=g?kidVoice(g):sysVoices().sort((a,b)=>rankV(b)-rankV(a))[0];u.rate=g?Math.min(1.4,ST.rate*(rm||1.05)):ST.rate;if(v){u.voice=v;u.lang=v.lang}u.onend=done;u.onerror=done;ss.cancel();ss.speak(u)}catch(e){done()}})}
+function sysSay(t,pitch,g,rm){return new Promise(r=>{const done=()=>{clearTimeout(cap);if(TTSU===u)TTSU=null;r()},cap=setTimeout(done,2500+t.split(/\s+/).length*500);let u=null;try{const ss=speechSynthesis,u0=new SpeechSynthesisUtterance(t);u=u0;window._u=u;u.rate=ST.rate;u.pitch=pitch||1;u.lang=ST.lang||'en-IN';const v=g?kidVoice(g):sysVoices().sort((a,b)=>rankV(b)-rankV(a))[0];u.rate=g?Math.min(1.4,ST.rate*(rm||1.05)):ST.rate;if(v){u.voice=v;u.lang=v.lang}u.onend=done;u.onerror=done;ttsStop();TTSU=u;ss.speak(u)}catch(e){done()}})}
 let speakId=0;
 let talking=false,quietUntil=0,lastSpoken='';
 async function say(t,o){o=o||{};if(!ST.voiceOn||!t||$('vPlay').hidden)return;const id=++speakId;DBG('say: '+t.slice(0,30));talking=true;lastSpoken=t;dropInput();setMicUI();
  try{let done=false;if(TTS&&!listening&&(!o.kid||!('speechSynthesis' in window))){try{await TTS.speak(t,Object.assign({rate:Math.max(.7,Math.min(1.5,ST.rate)),language:'en'},o.voice?{voice:o.voice}:{}));done=true}catch(e){if(id!==speakId||(e&&e.code==='viewer_stopped'))done=true}}
+  /* iPhone: the last line is left to finish (see ttsStop), so wait for it; a line that went stale meanwhile is not said */
+  if(!done&&IOS){const t1=Date.now();while(ttsBusy()&&id===speakId&&Date.now()-t1<6000)await new Promise(r=>setTimeout(r,100));if(id!==speakId)done=true}
   if(!done)await sysSay(t,o.pitch,o.kid,o.rate)}
  finally{DBG('say done '+(id===speakId));if(id===speakId){talking=false;quietUntil=Date.now()+300;dropInput();setMicUI()}}}
-function hush(){speakId++;talking=false;try{TTS&&TTS.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}setTimeout(()=>{try{if($('vPlay').hidden)speechSynthesis.cancel()}catch(e){}},120)}
+/* Stop the voice. On iPhone and iPad, stopping Safari's voice in the middle of a line can freeze the whole page
+   (tapping Next while the kids talk locked the screen), so there the line is left to finish and the next one queues after it. */
+/* our own line still playing (Safari's speaking flag can stay stuck on true, so it is not trusted alone) */
+let TTSU=null;const ttsBusy=()=>{try{return !!TTSU&&(speechSynthesis.speaking||speechSynthesis.pending)}catch(e){return false}};
+function ttsStop(){try{if(IOS&&ttsBusy())return;speechSynthesis.cancel()}catch(e){}}
+/* on iPhone, run an audio change (music on, mic on or off) only once the kids' current line has finished:
+   switching Safari's audio while it is speaking can stall or freeze the page */
+function whenQuiet(fn){if(!IOS||!ttsBusy())return fn();const t1=Date.now(),w=()=>{if(ttsBusy()&&Date.now()-t1<8000)return setTimeout(w,100);fn()};setTimeout(w,100)}
+function hush(){speakId++;talking=false;try{TTS&&TTS.stop()}catch(e){}ttsStop();setTimeout(()=>{if($('vPlay').hidden)ttsStop()},120)}
 
 /* ---------- voice in (hands-free) ---------- */
 let DBGON=/debug/.test(location.search+location.hash);let DBGL=[];function DBG(m){if(!DBGON)return;const t=new Date();DBGL.push(t.toTimeString().slice(3,8)+'.'+String(t.getMilliseconds()).padStart(3,'0').slice(0,1)+' '+m);DBGL=DBGL.slice(-14);let d=document.getElementById('dbgBox');if(!d){d=document.createElement('div');d.id='dbgBox';d.style.cssText='position:fixed;left:4px;right:4px;top:4px;z-index:99;background:#000c;color:#7f7;font:11px/1.35 monospace;padding:6px;border-radius:8px;pointer-events:none;white-space:pre-wrap;max-height:40vh;overflow:hidden';document.body.appendChild(d)}d.textContent=DBGL.join('\n')}
@@ -43,7 +53,7 @@ function startSR(){try{rec=new SR();rec.lang=SRLANG;rec.interimResults=true;rec.
   rec.onresult=e=>{rec._got=1;NORES=0;DBG('result '+[...e.results].slice(e.resultIndex).map(x=>(x.isFinal?'F:':'p:')+x[0].transcript).join('|')+(ignoring()?' [IGNORED talking='+talking+']':''));let f='',p='';for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal){f+=e.results[i][0].transcript;if(SES&&!ignoring())SES.alts=((SES.alts||'')+' '+[...e.results[i]].slice(1).map(a=>a.transcript).join(' ')).trim()}else p+=e.results[i][0].transcript}if(f)gotFinal(f.trim());else gotPartial(p)};
   rec.onerror=e=>{micErr=e.error||'';DBG('error '+micErr);if(micErr&&!/no-speech|aborted|not-allowed|service-not-allowed|audio-capture/.test(micErr)&&!ignoring())heardMsg('<span class="note">Mic hiccup ('+esc(micErr)+'), still listening…</span>');if(e.error==='not-allowed'||e.error==='service-not-allowed'||e.error==='audio-capture'){micOn=false;listening=false;clearTimeout(restartT);if(e.error==='not-allowed'&&Date.now()-lastTap>1500&&!micDenied){heardMsg('<span class="t">Tap <b>Talk</b> to keep listening.</span><div class="note">iPhone needs a tap to turn the mic back on.</div>');setMicUI()}else{if(e.error==='not-allowed')micDenied=true;micFail(e.error)}}};
   rec.onstart=()=>{DBG('start');listening=true;setMicUI()};
-  rec.onend=()=>{DBG('end micOn='+micOn+(rec._got?'':' (no words)'));if(!rec._got&&!talking&&++NORES>=3){NORES=0;const L0=ST.lang||'en-IN';SRLANG=SRLANG===L0?(L0==='en-US'?'en-IN':'en-US'):L0;DBG('switch lang '+SRLANG)}listening=false;setMicUI();clearTimeout(restartT);if(micOn)restartT=setTimeout(()=>{if(micOn&&!listening)startSR()},IOS?150:300)};
+  rec.onend=()=>{DBG('end micOn='+micOn+(rec._got?'':' (no words)'));if(!rec._got&&!talking&&++NORES>=3){NORES=0;const L0=ST.lang||'en-IN';SRLANG=SRLANG===L0?(L0==='en-US'?'en-IN':'en-US'):L0;DBG('switch lang '+SRLANG)}listening=false;setMicUI();clearTimeout(restartT);if(micOn)restartT=setTimeout(function again(){if(!micOn||listening)return;/* iPhone: never switch the mic on while a kid is mid-sentence */if(IOS&&ttsBusy()){restartT=setTimeout(again,150);return}startSR()},IOS?150:300)};
   DBG('rec.start()');rec.start()}catch(e){DBG('start threw '+(e&&e.name));micErr=(e&&e.name)||'start-failed';micFail(micErr)}}
 function startMic(){
  if(!micAvailable()){micFail();return}
@@ -52,8 +62,8 @@ function startMic(){
  if(DICT){DICT.start().then(()=>{listening=true;setMicUI()}).catch(e=>{micErr='dictation: '+((e&&(e.code||e.message))||'failed');listening=false;micOn=false;setMicUI();micFail(e&&e.code==='not_granted'?'not_granted':micErr)});setMicUI();return}
  startSR();setMicUI();
 }
-function stopMic(){micOn=false;clearTimeout(silence);clearTimeout(restartT);if(DICT){DICT.stop().catch(()=>{})}else if(rec){try{rec.stop()}catch(e){}}listening=false;setMicUI()}
-function micTap(){if(micOn&&listening)stopMic();else{micDenied=false;startMic()}}
+function stopMic(){micOn=false;clearTimeout(silence);clearTimeout(restartT);const r0=rec;whenQuiet(()=>{if(micOn)return;if(DICT){DICT.stop().catch(()=>{})}else if(r0){try{r0.stop()}catch(e){}}});listening=false;setMicUI()}
+function micTap(){DBG('tap mic');if(micOn&&listening)stopMic();else{micDenied=false;whenQuiet(startMic)}}
 function micFail(code){const tip=code==='not_granted'||code==='not-allowed'?'Microphone permission is off. On iPhone: Settings › Apps › Safari › Microphone › Allow, then reload. ':code==='service-not-allowed'?'Speech recognition is off. On iPhone: Settings › General › Keyboard › turn on Enable Dictation (and allow Siri & Dictation in Screen Time). ':code==='audio-capture'?'Another app may be using the microphone. Close it and tap Talk. ':'';
  heardMsg('<span class="t">The microphone isn’t working here.</span><div class="note">'+tip+'Say it out loud anyway, then tap “I said it”.<br><small>Mic: '+esc(micEngine())+(code?' · '+esc(String(code)):'')+'</small></div>')}
 function refreshMicNote(){const n=$('micNote');if(n)n.hidden=micAvailable()}
