@@ -20,6 +20,12 @@ try{
   deleteKid:(uid,cid)=>F.deleteDoc(F.doc(db,'users',uid,'children',cid)),
   getMeta:async uid=>{const d=await F.getDoc(F.doc(db,'users',uid));return d.exists()?d.data():null},
   setMeta:(uid,data)=>F.setDoc(F.doc(db,'users',uid),data,{merge:true}),
+  /* sentence scripts: one shared document, an admins list and an append-only change log */
+  getScripts:async()=>{const d=await F.getDoc(F.doc(db,'config','scripts'));return d.exists()?d.data():null},
+  isAdmin:async uid=>{try{return (await F.getDoc(F.doc(db,'admins',uid))).exists()}catch(e){return false}},
+  saveScripts:async(data,ver,by,logs)=>{const b=F.writeBatch(db);b.set(F.doc(db,'config','scripts'),{data,ver,by,updated:Date.now()});
+   logs.forEach(l=>b.set(F.doc(F.collection(db,'scriptLog')),Object.assign({},l,{ver})));await b.commit()},
+  scriptLog:async n=>{const q=await F.getDocs(F.query(F.collection(db,'scriptLog'),F.orderBy('at','desc'),F.limit(n||200)));return q.docs.map(d=>Object.assign({key:d.id},d.data()))},
   deleteAll:async uid=>{const q=await F.getDocs(kidsCol(uid));for(const d of q.docs)await F.deleteDoc(d.ref);await F.deleteDoc(F.doc(db,'users',uid));
    try{await A.deleteUser(auth.currentUser)}catch(e){if(e&&e.code==='auth/requires-recent-login'){await A.reauthenticateWithPopup(auth.currentUser,prov,A.browserPopupRedirectResolver);await A.deleteUser(auth.currentUser)}else throw e}}
  };

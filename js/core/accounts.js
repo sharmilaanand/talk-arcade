@@ -33,8 +33,8 @@ const GBACK=(()=>{if(!/id_token=|error=/.test(location.hash))return null;const h
  history.replaceState(null,'',location.pathname+location.search);let ok=false;try{ok=h.get('state')&&h.get('state')===sessionStorage.getItem('sm_gstate');sessionStorage.removeItem('sm_gstate')}catch(e){}
  if(h.get('error'))return {err:h.get('error')==='access_denied'?'Sign-in was cancelled. Tap the button to try again.':'Google said: '+h.get('error')};
  return ok?{tok:h.get('id_token')}:{err:'Sign-in expired. Please tap the button again.'}})();
-function useGuest(){LSKEY='talkarcade';ST=Object.assign({},DEF);try{Object.assign(ST,JSON.parse(localStorage.getItem(LSKEY)||'{}'))}catch(e){}migrate();buildCast();applyLook();header();home();introOnce()}
-function useKid(k){ACCT.cid=k.id;LSKEY='sm_'+ACCT.user.uid+'_'+k.id;ST=Object.assign({},DEF);
+function useGuest(){LSKEY='talkarcade';scriptsBoot();ST=Object.assign({},DEF);try{Object.assign(ST,JSON.parse(localStorage.getItem(LSKEY)||'{}'))}catch(e){}migrate();buildCast();applyLook();header();home();introOnce()}
+function useKid(k){ACCT.cid=k.id;scriptsBoot();scriptsFromCloud();LSKEY='sm_'+ACCT.user.uid+'_'+k.id;ST=Object.assign({},DEF);
  let st=null;try{st=JSON.parse(k.st||'{}')}catch(e){}
  let loc=null;try{loc=JSON.parse(localStorage.getItem(LSKEY)||'null')}catch(e){}
  /* use whichever copy has more practice in it (covers saves that hadn't reached the cloud yet) */

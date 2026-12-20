@@ -2,7 +2,7 @@
 import { test, before, after, beforeEach } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
-import { doc, getDoc, setDoc, deleteDoc, collection, getDocs } from 'firebase/firestore';
+import { doc, getDoc, setDoc, deleteDoc, collection, getDocs, writeBatch, updateDoc } from 'firebase/firestore';
 
 let env;
 before(async () => {
@@ -67,4 +67,55 @@ test('nothing outside users/ can be read or written', async () => {
   const db = parent('mum');
   await assertFails(setDoc(doc(db, 'other/x'), { a: 1 }));
   await assertFails(getDoc(doc(db, 'other/x')));
+});
+
+// sentence scripts: everyone signed in reads, only admins save, and every save is logged
+const scripts = ver => ({ data: JSON.stringify({ 'len:Are you okay?#2': 'Are you okay now?' }), ver, by: 'Ms Rao', updated: Date.now() });
+const entry = (uid, ver) => ({ at: Date.now(), by: 'Ms Rao', uid, id: 'len:Are you okay?#2', where: 'First Aid', from: 'Are you okay now?', to: 'Are you okay, friend?', note: 'why', act: 'edit', ver });
+const makeAdmin = uid => env.withSecurityRulesDisabled(c => setDoc(doc(c.firestore(), 'admins/' + uid), { note: 'therapist' }));
+const saveWithLog = (db, uid, ver) => { const b = writeBatch(db); b.set(doc(db, 'config/scripts'), scripts(ver)); b.set(doc(collection(db, 'scriptLog')), entry(uid, ver)); return b.commit(); };
+
+test('any signed-in parent can read the scripts, someone not signed in cannot', async () => {
+  await env.withSecurityRulesDisabled(c => setDoc(doc(c.firestore(), 'config/scripts'), scripts(1)));
+  await assertSucceeds(getDoc(doc(parent('mum'), 'config/scripts')));
+  await assertFails(getDoc(doc(nobody(), 'config/scripts')));
+});
+
+test('an admin saves the scripts with log entries; the version must go up by one', async () => {
+  await makeAdmin('slp');
+  const db = parent('slp');
+  await assertSucceeds(getDoc(doc(db, 'admins/slp')));
+  await assertSucceeds(saveWithLog(db, 'slp', 1));
+  await assertSucceeds(saveWithLog(db, 'slp', 2));
+  await assertFails(saveWithLog(db, 'slp', 2));   // someone else saved first
+  await assertFails(saveWithLog(db, 'slp', 5));
+  await assertSucceeds(getDocs(collection(db, 'scriptLog')));
+});
+
+test('a log entry must match a save, and cannot be changed or deleted', async () => {
+  await makeAdmin('slp');
+  const db = parent('slp');
+  await assertSucceeds(saveWithLog(db, 'slp', 1));
+  await assertFails(setDoc(doc(db, 'scriptLog/x'), entry('slp', 7)));          // no matching save
+  await assertFails(setDoc(doc(db, 'scriptLog/y'), entry('someoneelse', 1)));  // must be my own uid
+  const q = await getDocs(collection(db, 'scriptLog'));
+  await assertFails(updateDoc(q.docs[0].ref, { note: 'changed' }));
+  await assertFails(deleteDoc(q.docs[0].ref));
+  await assertFails(deleteDoc(doc(db, 'config/scripts')));
+});
+
+test('a parent who is not an admin cannot save scripts, read the log or make themselves admin', async () => {
+  const db = parent('mum');
+  await assertFails(saveWithLog(db, 'mum', 1));
+  await assertFails(setDoc(doc(db, 'config/scripts'), scripts(1)));
+  await assertFails(getDocs(collection(db, 'scriptLog')));
+  await assertFails(setDoc(doc(db, 'admins/mum'), { yes: true }));
+  await assertFails(getDoc(doc(db, 'admins/slp')));
+});
+
+test('an admin cannot add unknown fields to the scripts', async () => {
+  await makeAdmin('slp');
+  const db = parent('slp');
+  await assertFails(setDoc(doc(db, 'config/scripts'), { ...scripts(1), extra: 1 }));
+  await assertFails(setDoc(doc(db, 'config/scripts'), { ...scripts(1), data: { a: 1 } }));
 });

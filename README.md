@@ -13,7 +13,8 @@ There is no build step. `index.html` loads one style file and a list of plain sc
 | `css/app.css` | All styles |
 | `js/core/` | Shared app code: helpers and pictures, word lists, state and saving, speech in and out, sounds, sessions, home screen, play, sign-in and start-up |
 | `js/themes/<theme>/` | One folder per theme: `content.js` (stories, chats, worlds) and `builds.js` (the build-it world). My Little Chef keeps everything in `chef.js` |
-| `js/parent/` | Parent corner, PIN and photo cropper |
+| `js/parent/` | Parent corner, PIN and photo cropper, and the Sentence editor (`scripts-admin.js`) |
+| `js/core/scripts.js` | The list of every editable sentence and how a therapist's changes are applied |
 | `js/firebase.js` | Firebase sign-in and cloud save (an ES module) |
 | `tests/` | Playwright smoke tests with a fake microphone and voice |
 
@@ -39,3 +40,13 @@ Tests also run on every pull request (GitHub Actions).
 ## Database rules
 
 `firestore.rules` is the source of truth for who can read and write the database: a signed-in parent reaches only their own record and their own children, with only known fields and a size cap. After a change, deploy it with `npx firebase login` then `npx firebase deploy --only firestore:rules`, or paste the file into Firebase console > Firestore > Rules.
+
+## Changing sentences without code (Sentence editor)
+
+Parent corner › **Sentences** › **Open the sentence editor**. A speech therapist or admin can review and change any sentence, question, choice hint or reply, in every theme and at every length (2 to 5 words), and download them all as a CSV. Each save asks for a reason and adds one change-log entry per sentence (who, when, before, after, why); any entry can be undone.
+
+- The code keeps the original sentences. Changes are stored separately as `{ fieldId: newText }` and laid on top when the app starts, so code updates and therapist changes don't overwrite each other.
+- Signed in: changes are saved in Firestore `config/scripts` and shared with every device; the log is `scriptLog`. Every signed-in family can read the sentences, but only **admins** can save.
+- Not signed in (guest): changes and the log are kept on that device only.
+
+**Make someone an admin:** they open the editor once while signed in, which shows their editor ID. In Firebase console › Firestore, add a collection `admins` with a document whose ID is that editor ID (any field, for example `name: "Ms Rao"`). Remove the document to take access away.

@@ -57,7 +57,7 @@ function parent(){
  const wt={};ST.log.forEach(l=>wt[l.w]=(wt[l.w]||0)+1);const maxW=Math.max(1,...Object.values(wt));
  if(FIRSTSET)PTAB='prof';
  const rk=rank(),stk=(ST.stickers||[]).length,nm=ST.name||'';
- const TABS=[['dash','Dashboard'],['prof','Profile'],['models','Model kids'],['set','Settings'],['acct','Account'],['help','How to use']];
+ const TABS=[['dash','Dashboard'],['prof','Profile'],['models','Model kids'],['set','Settings'],['scripts','Sentences'],['acct','Account'],['help','How to use']];
  const profCard=px=>'<div class="profcard"><div class="pav"><svg viewBox="0 0 200 200" aria-hidden="true">'+veerBust(px)+'</svg></div><div class="pinfo"><div class="pname pName">'+(nm?esc(nm):'Add your child’s name')+'</div><div class="prank">'+rk.r[1]+' · '+ST.stars+' stars'+(rk.n?' · '+(rk.n[0]-ST.stars)+' to '+rk.n[1]:'')+'</div><div class="pchips"><span>🔥 '+ST.streak+' day streak</span><span>🎁 '+stk+' of '+STICKERS.length+' stickers</span><span>🗣️ '+tot+' tries</span></div></div></div>';
  $('vParent').innerHTML=
  '<div class="top2"><button class="back" id="pBack">Back to the app</button><h2 style="font-size:30px">Parent corner</h2></div>'+
@@ -96,6 +96,8 @@ function parent(){
   '<label>Open all worlds<input type="checkbox" id="sAll"'+(ST.unlockAll?' checked':'')+'></label>'+
   '<div class="small"><button class="go alt" id="sCopy">Copy progress</button><button class="go alt" id="sReset">Reset progress</button><span class="note" id="sMsg"></span></div>'+
  '</div></div>')+'</section>'+
+ '<section class="pt" data-t="scripts"><div class="panel"><h3 class="ph">Sentences</h3><p class="note" style="margin:0 0 10px">For his speech therapist or an admin: review and change any sentence, question or reply the kids say, in every theme and every length (2 to 5 words). No code changes needed. Every change goes in a change log with who, when and why, and can be undone.</p>'+
+  '<p class="note" style="margin:0 0 10px">'+(()=>{const n=Object.keys(SCRIPT_OV).filter(id=>SCRIPT_FIELDS[id]).length;return n?'<b>'+n+'</b> sentence'+(n>1?'s are':' is')+' changed from the original.':'All sentences are the original ones.'})()+'</p><button class="go" id="seOpen">Open the sentence editor</button></div></section>'+
  '<section class="pt" data-t="acct">'+('<div class="panel"><h3 style="font-size:22px;margin-bottom:8px">Parent PIN</h3><p class="note" style="margin:0 0 8px">The parent corner opens only with this PIN.</p><button class="go alt" id="pinChg">'+(getPin()?'Change PIN':'Set a PIN')+'</button></div>')+('<div class="panel"><h3 style="font-size:22px;margin-bottom:8px">Account</h3>'+(ACCT.mode==='cloud'&&ACCT.user?'<p>Signed in as <b>'+esc(ACCT.user.email||'')+'</b>. Playing as <b>'+esc(ST.name||'Player')+'</b>. Progress saves to your account.</p><div class="small"><button class="go alt" id="aSwitch">Switch or add child</button><button class="go alt" id="aOut">Sign out</button><button class="go alt" id="aDelKid">Delete this child’s profile</button><button class="go alt" id="aDel">Delete account and all data</button></div>':'<p>Not signed in. Progress is saved on this device only.</p><div class="small"><button class="go" id="aIn">Sign in to save to the cloud</button></div>')+'<div class="msg" id="aMsg"></div></div>')+'</section>'+
  '<section class="pt" data-t="help">'+('<div class="panel"><h3 style="font-size:22px;margin-bottom:8px">How to use it</h3><ul style="margin:0;padding-left:20px">'+
   '<li>Aim for one mission a day, about 5 to 10 minutes. Stop while it’s still fun.</li>'+
@@ -109,6 +111,7 @@ function parent(){
  const tabGo=k=>{PTAB=k;document.querySelectorAll('.ptab').forEach(b=>{b.classList.toggle('on',b.dataset.t===k);if(b.dataset.t===k){const st=b.parentNode;st.scrollLeft=b.offsetLeft-(st.clientWidth-b.offsetWidth)/2}});document.querySelectorAll('.pt').forEach(x=>x.hidden=x.dataset.t!==k)};
  document.querySelectorAll('.ptab').forEach(b=>b.onclick=()=>{tabGo(b.dataset.t);scrollTo(0,0)});tabGo(PTAB);
  $('pBack').onclick=home;
+ $('seOpen').onclick=openScriptEditor;
  const bind=(id,fn)=>{$(id).onchange=fn};
  bindFaces();
  $('sName').oninput=e=>{ST.name=e.target.value.trim().slice(0,20);save();document.querySelectorAll('.pName').forEach(n=>n.textContent=ST.name||'Add your child’s name')};
