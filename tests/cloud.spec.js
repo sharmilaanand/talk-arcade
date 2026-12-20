@@ -95,3 +95,39 @@ test('coming back from Google shows a loading screen, not the Welcome page', asy
   await expect(page.locator('#vHome')).toBeVisible({ timeout: 10000 });
   expect(errors).toEqual([]);
 });
+
+test('while playing, the cloud copy is saved every 5 answers, on leaving the world, and when the app is hidden', async ({ page }) => {
+  const kid = { id: 'k1', name: 'Veer', st: JSON.stringify({ name: 'Veer', stars: 0 }) };
+  const { errors } = await signIn(page, kid);
+  const saves = () => page.evaluate(() => JSON.parse(sessionStorage.getItem('__cloud')).saves.length);
+  await page.waitForTimeout(1800); // let the theme change from signIn finish saving
+  const start = await saves();
+  // pretend a world is being played and 4 answers come in: nothing goes to the cloud yet, but the phone keeps every one
+  await page.evaluate(() => { document.body.classList.add('playing'); for (let i = 1; i <= 4; i++) { ST.stars = 100 + i; save(); } });
+  await page.waitForTimeout(1800);
+  expect(await saves()).toBe(start);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem(LSKEY)).stars)).toBe(104);
+  // the 5th answer saves to the cloud straight away
+  await page.evaluate(() => { ST.stars = 105; save(); });
+  await expect.poll(saves).toBe(start + 1);
+  // 2 more answers, then he leaves the world halfway: they are saved as he leaves
+  await page.evaluate(() => { ST.stars = 107; save(); save(); show('vHome'); });
+  await expect.poll(saves).toBe(start + 2);
+  const last = await page.evaluate(() => JSON.parse(JSON.parse(sessionStorage.getItem('__cloud')).saves.slice(-1)[0].st).stars);
+  expect(last).toBe(107);
+  // finishing a world saves right away
+  await page.evaluate(() => { document.body.classList.add('playing'); ST.stars = 110; save(true); });
+  await expect.poll(saves).toBe(start + 3);
+  // an answer, then the app goes to the background: saved then
+  await page.evaluate(() => {
+    ST.stars = 111; save();
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await expect.poll(saves).toBe(start + 4);
+  // nothing new to save: hiding again writes nothing
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await page.waitForTimeout(500);
+  expect(await saves()).toBe(start + 4);
+  expect(errors).toEqual([]);
+});

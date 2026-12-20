@@ -13,9 +13,17 @@ function cloudST(o){const c=Object.assign({},o);delete c.log;if(o.faces&&typeof 
 /* after loading a profile, put back this device's photos and answer log, which the cloud copy doesn't have */
 function keepLocalOnly(dst,loc){if(!loc)return;if(!(dst.log&&dst.log.length)&&Array.isArray(loc.log))dst.log=loc.log;
  if(loc.faces&&typeof loc.faces==='object'){const fs=Object.assign({},dst.faces);for(const k in loc.faces){const p=loc.faces[k]&&loc.faces[k].photo;if(p)fs[k]=Object.assign({},fs[k],{photo:p})}dst.faces=fs}}
-function cloudSave(now){if(ACCT.mode!=='cloud'||!ACCT.user||!ACCT.cid||!window.FBX)return;cloudDirty=true;clearTimeout(saveT);const go=()=>{cloudDirty=false;return FBX.saveKid(ACCT.user.uid,ACCT.cid,{name:ST.name||'',st:cloudST(ST)}).then(()=>true,e=>{console.warn('cloud save',e);return false})};if(now)return go();else saveT=setTimeout(go,1500)}
-const save=()=>{try{localStorage.setItem(LSKEY,JSON.stringify(ST))}catch(e){}cloudSave()};
-addEventListener('pagehide',()=>{if(cloudDirty)cloudSave(true)});document.addEventListener('visibilitychange',()=>{if(document.hidden&&cloudDirty)cloudSave(true)});
+/* Cloud saving, kept to a few writes a session so the free daily write quota goes a long way:
+   while a world is being played, the cloud copy is written every CLOUD_EVERY answers, when the world is finished,
+   when he leaves the world (any screen change), and when the app is hidden or closed. Outside a world, changes
+   (settings, names, theme) still save 1.5 seconds after the last change. This phone's own copy saves on every change. */
+const CLOUD_EVERY=5;let cloudN=0;
+function cloudSave(now){if(ACCT.mode!=='cloud'||!ACCT.user||!ACCT.cid||!window.FBX)return;cloudDirty=true;clearTimeout(saveT);const go=()=>{cloudDirty=false;cloudN=0;return FBX.saveKid(ACCT.user.uid,ACCT.cid,{name:ST.name||'',st:cloudST(ST)}).then(()=>true,e=>{console.warn('cloud save',e);return false})};if(now)return go();
+ if(document.body.classList.contains('playing')){if(++cloudN>=CLOUD_EVERY)return go();return}
+ saveT=setTimeout(go,1500)}
+function cloudFlush(){if(cloudDirty)return cloudSave(true)}
+const save=now=>{try{localStorage.setItem(LSKEY,JSON.stringify(ST))}catch(e){}return cloudSave(now===true)};
+addEventListener('pagehide',cloudFlush);document.addEventListener('visibilitychange',()=>{if(document.hidden)cloudFlush()});
 function migrate(){if(!ST.faces||typeof ST.faces!=="object"){ST.faces={};if(ST.rioName||ST.rioPhoto)ST.faces.Rio={name:ST.rioName||"",photo:ST.rioPhoto||""}}ST.stickers=(ST.stickers||[]).filter(k=>k!=='stocking');if(ST.faces){delete ST.rioName;delete ST.rioPhoto}
  if(!ST.v2){ST.retries=99;ST.v2=1}if(!ST.v3){ST.reps=2;ST.v3=1}if(!(ST.reps>=1&&ST.reps<=5))ST.reps=2;if(!(ST.words>=1&&ST.words<=5))ST.words=3}
 migrate();try{localStorage.setItem(LSKEY,JSON.stringify(ST))}catch(e){}
