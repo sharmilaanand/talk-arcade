@@ -85,9 +85,9 @@ function card(){
  castIn(SES.cast[0],SES.cast[1]);
  const sc0=script(c);if(sc0.model&&!c.ask&&!c.warm&&c.kind!=='tree'&&!oneWord()){const rc=$('repC');rc.hidden=false;rc.textContent='Try '+((SES.rep||0)+1)+' of '+ST.reps}
  $('quit').onclick=()=>{DBG('tap close');home()};$('musBtn').onclick=musTap;musUI();
- $('hearBtn').onclick=()=>{DBG('tap hear again');replay()};
+ $('hearBtn').onclick=()=>{DBG('tap hear again');afterLine('hearBtn',replay)};
  $('micBtn').onclick=micTap;
- $('helpBtn').onclick=()=>{DBG('tap help');help()};
+ $('helpBtn').onclick=()=>{DBG('tap help');afterLine('helpBtn',help)};
  $('skipBtn').onclick=()=>{DBG('tap next');tryNext()};nextUI();
  $('saidBtn').onclick=()=>{DBG('tap I said it');route('',true)};
  $('typeBtn').onclick=()=>{$('typeForm').hidden=!$('typeForm').hidden;if(!$('typeForm').hidden)$('typeIn').focus()};
@@ -236,7 +236,11 @@ function decorate(i){SES.deco=i+1;const g=document.querySelector('.xtree .dg[dat
 const nextOpen=()=>!SES||!!(SES.fb&&!SES.canRetry)||(SES.help||0)>=2||(SES.att||0)>=2;
 function nextUI(){const b=$('skipBtn');if(!b)return;const lk=!nextOpen();b.classList.toggle('locked',lk);b.setAttribute('aria-label',lk?'Next (say the sentence first)':'Next')}
 function tryNext(){if(nextOpen())return next();const b=$('skipBtn');if(b){b.classList.remove('nope');void b.offsetWidth;b.classList.add('nope')}
- heardMsg('<span class="t">Say the sentence first 🙂</span><div class="note">Or tap 💡 Help. After 2 helps or 2 tries, Next opens.</div>')}
+ const c=SES.cards[SES.i]||{};heardMsg('<span class="t">'+(SES.sc&&SES.sc.model&&!c.ask?'Say the sentence first 🙂':'Have a go first 🙂')+'</span><div class="note">Or tap 💡 Help. After 2 helps or 2 tries, Next opens.</div>')}
+/* Help and Hear again on iPhone: if a kid is mid-sentence, stop the lines that would come next, let this one finish,
+   then run the button (it pulses while it waits). Nothing new is said over or cuts into a line Safari is still saying. */
+function afterLine(id,fn){if(!IOS||!ttsBusy())return fn();if(SES)SES.tok=(SES.tok||0)+1;const b=$(id),card0=SES&&SES.i;if(b)b.classList.add('wait');DBG('wait for line: '+id);
+ whenQuiet(()=>{if(b)b.classList.remove('wait');if(SES&&!SES.fin&&SES.i===card0&&!$('vPlay').hidden){DBG('run '+id);fn()}})}
 function next(){hush();dropInput();clearTimeout(NUDGE);SES.rep=0;if(SES.i<SES.cards.length-1){SES.i++;card()}else finish()}
 function finish(){
  SES.fin=true;clearTimeout(NUDGE);const w=SES.w;ST.sessions[w]=(ST.sessions[w]||0)+1;

@@ -395,3 +395,4 @@ main,header{position:relative;z-index:1}
 /* Next is locked until he says the sentence (opens after 2 helps or 2 tries) */
 .hb.locked{opacity:.45;position:relative}.hb.locked::after{content:'🔒';position:absolute;right:-4px;bottom:-4px;font-size:15px;line-height:1}
 .hb.nope{animation:nopeShake .4s}@keyframes nopeShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.hb.wait{animation:hbWait .8s ease-in-out infinite}@keyframes hbWait{50%{transform:scale(1.12);box-shadow:0 0 0 6px #ffd54a88}}
