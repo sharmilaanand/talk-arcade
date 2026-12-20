@@ -1,6 +1,8 @@
 rules_version = '2';
 // Speech Mantra database rules.
 // A parent can read and write only their own record and their own children's records.
+// Sentence scripts: any signed-in parent can read them; only admins (a document in admins/{uid},
+// added by hand in the Firebase console) can change them, and every change is logged in scriptLog.
 // Everything else is closed. Deploy with: npx firebase deploy --only firestore:rules
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -34,6 +36,51 @@ service cloud.firestore {
           && optNumber(request.resource.data, 'created')
           && optNumber(request.resource.data, 'updated');
       }
+    }
+
+    function isAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // admins/{uid}: who may edit the sentence scripts. Added only in the Firebase console.
+    match /admins/{uid} {
+      allow read: if isOwner(uid);
+      allow write: if false;
+    }
+
+    // config/scripts: the therapist's changes to the sentences, as JSON { fieldId: text }.
+    // ver goes up by one on every save, so two editors can't overwrite each other.
+    match /config/scripts {
+      allow read: if request.auth != null;
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['data', 'ver', 'by', 'updated'])
+        && request.resource.data.data is string
+        && request.resource.data.data.size() <= 500000
+        && request.resource.data.ver is int
+        && request.resource.data.ver == (resource == null ? 1 : resource.data.ver + 1)
+        && optString(request.resource.data, 'by', 120)
+        && optNumber(request.resource.data, 'updated');
+      allow delete: if false;
+    }
+
+    // scriptLog/{id}: one entry per changed sentence. Admins can add and read; nobody can change or delete.
+    match /scriptLog/{id} {
+      allow read: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['at', 'by', 'uid', 'id', 'where', 'from', 'to', 'note', 'act', 'ver'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.at is number
+        && request.resource.data.ver is int
+        && request.resource.data.ver == getAfter(/databases/$(database)/documents/config/scripts).data.ver
+        && request.resource.data.act in ['edit', 'reset', 'undo']
+        && optString(request.resource.data, 'by', 120)
+        && optString(request.resource.data, 'id', 600)
+        && optString(request.resource.data, 'where', 400)
+        && optString(request.resource.data, 'from', 600)
+        && optString(request.resource.data, 'to', 600)
+        && optString(request.resource.data, 'note', 300);
+      allow update, delete: if false;
     }
 
     match /{document=**} {
