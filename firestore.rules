@@ -83,6 +83,27 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // feedback/{id}: a family's message (missing interest, idea, complaint or bug).
+    // Anyone signed in can send one as themselves; only admins read it and change its status. Nobody deletes it from the app.
+    match /feedback/{id} {
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['type', 'text', 'uid', 'email', 'ctx', 'at', 'status'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.type in ['missing', 'idea', 'complaint', 'bug']
+        && request.resource.data.text is string
+        && request.resource.data.text.size() >= 3
+        && request.resource.data.text.size() <= 1000
+        && request.resource.data.at is number
+        && request.resource.data.status == 'new'
+        && optString(request.resource.data, 'email', 200)
+        && optString(request.resource.data, 'ctx', 500);
+      allow read: if isAdmin();
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['new', 'done'];
+      allow delete: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
