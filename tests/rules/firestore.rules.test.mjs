@@ -144,3 +144,41 @@ test('reminder devices refuse bad times, wrong types and unknown fields', async 
   await assertFails(setDoc(doc(db, 'users/mum/devices/d1'), { ...device, extra: 1 }));
   await assertFails(setDoc(doc(db, 'users/mum/devices/d1'), { ...device, token: 'x'.repeat(5000) }));
 });
+
+// feedback: anyone signed in sends as themselves; only admins read it and mark it done
+const fb = uid => ({ type: 'missing', text: 'He loves phone models, please add a phone shop world', uid, email: 'mum@example.com', ctx: 'App 1 · Theme: Christmas', at: Date.now(), status: 'new' });
+
+test('a signed-in parent can send feedback as themselves, but cannot read it back', async () => {
+  const db = parent('mum');
+  await assertSucceeds(setDoc(doc(db, 'feedback/f1'), fb('mum')));
+  const { email, ...noEmail } = fb('mum');
+  await assertSucceeds(setDoc(doc(db, 'feedback/f2'), { ...noEmail, type: 'bug' }));
+  await assertFails(getDoc(doc(db, 'feedback/f1')));
+  await assertFails(getDocs(collection(db, 'feedback')));
+  await assertFails(updateDoc(doc(db, 'feedback/f1'), { status: 'done' }));
+  await assertFails(deleteDoc(doc(db, 'feedback/f1')));
+});
+
+test('bad feedback is refused: not signed in, someone else’s uid, unknown type or fields, empty or too long', async () => {
+  await assertFails(setDoc(doc(nobody(), 'feedback/f1'), fb('mum')));
+  const db = parent('mum');
+  await assertFails(setDoc(doc(db, 'feedback/f1'), fb('dad')));
+  await assertFails(setDoc(doc(db, 'feedback/f1'), { ...fb('mum'), type: 'spam' }));
+  await assertFails(setDoc(doc(db, 'feedback/f1'), { ...fb('mum'), extra: 1 }));
+  await assertFails(setDoc(doc(db, 'feedback/f1'), { ...fb('mum'), text: 'hi' }));
+  await assertFails(setDoc(doc(db, 'feedback/f1'), { ...fb('mum'), text: 'x'.repeat(1001) }));
+  await assertFails(setDoc(doc(db, 'feedback/f1'), { ...fb('mum'), status: 'done' }));
+  await assertFails(setDoc(doc(db, 'feedback/f1'), { ...fb('mum'), ctx: 'x'.repeat(501) }));
+});
+
+test('an admin can read feedback and mark it done, but not change what was said or delete it', async () => {
+  await env.withSecurityRulesDisabled(c => setDoc(doc(c.firestore(), 'feedback/f1'), fb('mum')));
+  await makeAdmin('slp');
+  const db = parent('slp');
+  await assertSucceeds(getDocs(collection(db, 'feedback')));
+  await assertSucceeds(updateDoc(doc(db, 'feedback/f1'), { status: 'done' }));
+  await assertSucceeds(updateDoc(doc(db, 'feedback/f1'), { status: 'new' }));
+  await assertFails(updateDoc(doc(db, 'feedback/f1'), { status: 'deleted' }));
+  await assertFails(updateDoc(doc(db, 'feedback/f1'), { text: 'changed' }));
+  await assertFails(deleteDoc(doc(db, 'feedback/f1')));
+});

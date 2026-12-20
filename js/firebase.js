@@ -36,6 +36,10 @@ try{
   getDevice:async(uid,id)=>{const d=await F.getDoc(F.doc(db,'users',uid,'devices',id));return d.exists()?d.data():null},
   saveDevice:(uid,id,data)=>F.setDoc(F.doc(db,'users',uid,'devices',id),Object.assign({},data,{updated:Date.now()}),{merge:true}),
   deleteDevice:(uid,id)=>F.deleteDoc(F.doc(db,'users',uid,'devices',id)),
+  /* feedback from families: anyone signed in can send; admins read it and mark it done */
+  sendFeedback:async d=>(await F.addDoc(F.collection(db,'feedback'),d)).id,
+  feedbackList:async n=>{const q=await F.getDocs(F.query(F.collection(db,'feedback'),F.orderBy('at','desc'),F.limit(n||300)));return q.docs.map(d=>Object.assign({key:d.id},d.data()))},
+  setFeedbackStatus:(id,status)=>F.updateDoc(F.doc(db,'feedback',id),{status}),
   deleteAll:async uid=>{const q=await F.getDocs(kidsCol(uid));for(const d of q.docs)await F.deleteDoc(d.ref);
    const dv=await F.getDocs(F.collection(db,'users',uid,'devices'));for(const d of dv.docs)await F.deleteDoc(d.ref);await F.deleteDoc(F.doc(db,'users',uid));
    try{await A.deleteUser(auth.currentUser)}catch(e){if(e&&e.code==='auth/requires-recent-login'){await A.reauthenticateWithPopup(auth.currentUser,prov,A.browserPopupRedirectResolver);await A.deleteUser(auth.currentUser)}else throw e}}

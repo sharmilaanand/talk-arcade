@@ -13,7 +13,7 @@ There is no build step. `index.html` loads one style file and a list of plain sc
 | `css/app.css` | All styles |
 | `js/core/` | Shared app code: helpers and pictures, word lists, state and saving, speech in and out, sounds, sessions, home screen, play, sign-in and start-up |
 | `js/themes/<theme>/` | One folder per theme: `content.js` (stories, chats, worlds) and `builds.js` (the build-it world). My Little Chef keeps everything in `chef.js` |
-| `js/parent/` | Parent corner, PIN and photo cropper, and the Sentence editor (`scripts-admin.js`) |
+| `js/parent/` | Parent corner, PIN and photo cropper, the Sentence editor (`scripts-admin.js`) and Feedback (`feedback.js`) |
 | `js/core/scripts.js` | The list of every editable sentence and how a therapist's changes are applied |
 | `js/firebase.js` | Firebase sign-in and cloud save (an ES module) |
 | `tests/` | Playwright smoke tests with a fake microphone and voice |
@@ -64,3 +64,10 @@ Once Speech Mantra is installed on a phone, a signed-in parent can turn on one r
 2. Firebase console › Project settings › **Service accounts** › **Generate new private key**. In GitHub › Settings › Secrets and variables › Actions, add a secret `FIREBASE_SERVICE_ACCOUNT` with the whole JSON file as its value. Don't commit the file.
 3. Deploy the database rules (see above), so phones can save their reminder setting.
 4. Test: turn the reminder on, then GitHub › Actions › Daily practice reminders › **Run workflow**. `npm run test:reminders` tests the timing rules.
+
+## Feedback from families
+
+Parent corner › **Feedback**. A signed-in parent picks what it's about (something their child loves is missing, nice to have, complaint, or bug), types a message, and can let us email them back. The app version, theme, word level and device go with it to help find bugs, never the child's name. Guests are asked to sign in first.
+
+- Saved in Firestore `feedback`. Anyone signed in can send one as themselves; nobody else can read it.
+- **Admins** (the same `admins` list as the Sentence editor) see "Feedback from families" under the form, newest first, can filter by type and mark each one done. You can also read it in Firebase console › Firestore › `feedback`.
