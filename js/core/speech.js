@@ -20,6 +20,9 @@ async function say(t,o){o=o||{};if(!ST.voiceOn||!t||$('vPlay').hidden)return;con
 /* our own line still playing (Safari's speaking flag can stay stuck on true, so it is not trusted alone) */
 let TTSU=null;const ttsBusy=()=>{try{return !!TTSU&&(speechSynthesis.speaking||speechSynthesis.pending)}catch(e){return false}};
 function ttsStop(){try{if(IOS&&ttsBusy())return;speechSynthesis.cancel()}catch(e){}}
+/* on iPhone, run an audio change (music on, mic on or off) only once the kids' current line has finished:
+   switching Safari's audio while it is speaking can stall or freeze the page */
+function whenQuiet(fn){if(!IOS||!ttsBusy())return fn();const t1=Date.now(),w=()=>{if(ttsBusy()&&Date.now()-t1<8000)return setTimeout(w,100);fn()};setTimeout(w,100)}
 function hush(){speakId++;talking=false;try{TTS&&TTS.stop()}catch(e){}ttsStop();setTimeout(()=>{if($('vPlay').hidden)ttsStop()},120)}
 
 /* ---------- voice in (hands-free) ---------- */
@@ -59,8 +62,8 @@ function startMic(){
  if(DICT){DICT.start().then(()=>{listening=true;setMicUI()}).catch(e=>{micErr='dictation: '+((e&&(e.code||e.message))||'failed');listening=false;micOn=false;setMicUI();micFail(e&&e.code==='not_granted'?'not_granted':micErr)});setMicUI();return}
  startSR();setMicUI();
 }
-function stopMic(){micOn=false;clearTimeout(silence);clearTimeout(restartT);if(DICT){DICT.stop().catch(()=>{})}else if(rec){try{rec.stop()}catch(e){}}listening=false;setMicUI()}
-function micTap(){if(micOn&&listening)stopMic();else{micDenied=false;startMic()}}
+function stopMic(){micOn=false;clearTimeout(silence);clearTimeout(restartT);const r0=rec;whenQuiet(()=>{if(micOn)return;if(DICT){DICT.stop().catch(()=>{})}else if(r0){try{r0.stop()}catch(e){}}});listening=false;setMicUI()}
+function micTap(){DBG('tap mic');if(micOn&&listening)stopMic();else{micDenied=false;whenQuiet(startMic)}}
 function micFail(code){const tip=code==='not_granted'||code==='not-allowed'?'Microphone permission is off. On iPhone: Settings › Apps › Safari › Microphone › Allow, then reload. ':code==='service-not-allowed'?'Speech recognition is off. On iPhone: Settings › General › Keyboard › turn on Enable Dictation (and allow Siri & Dictation in Screen Time). ':code==='audio-capture'?'Another app may be using the microphone. Close it and tap Talk. ':'';
  heardMsg('<span class="t">The microphone isn’t working here.</span><div class="note">'+tip+'Say it out loud anyway, then tap “I said it”.<br><small>Mic: '+esc(micEngine())+(code?' · '+esc(String(code)):'')+'</small></div>')}
 function refreshMicNote(){const n=$('micNote');if(n)n.hidden=micAvailable()}

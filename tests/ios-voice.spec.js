@@ -7,7 +7,7 @@ const installFakes = require('./fakes');
 const { defaultBrowserType, ...iphone } = devices['iPhone 13'];
 test.use(iphone);
 
-test('on iPhone, Next while the kids talk never stops the voice mid-line, and play goes on', async ({ page }) => {
+test('on iPhone, Help and Next while the kids talk never stop the voice mid-line, and play goes on', async ({ page }) => {
   const errors = [];
   page.on('pageerror', e => errors.push(String(e)));
   await page.route(/^https?:\/\/(?!localhost)/, r => r.abort());
@@ -50,6 +50,10 @@ test('on iPhone, Next while the kids talk never stops the voice mid-line, and pl
   // tap Next while the first line is still being said, three times in a row
   for (let k = 1; k <= 3; k++) {
     await page.waitForFunction(() => window.speechSynthesis.speaking, null, { timeout: 5000 });
+    // Next is locked until he says the sentence: two taps on Help open it (and Help must not cut the voice either)
+    await page.locator('#helpBtn').tap();
+    await page.locator('#helpBtn').tap();
+    await expect(page.locator('#skipBtn')).not.toHaveClass(/locked/);
     await page.locator('#skipBtn').tap();
     await expect.poll(() => page.evaluate(() => SES.i)).toBe(k);
   }
