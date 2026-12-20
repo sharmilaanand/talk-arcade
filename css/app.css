@@ -392,3 +392,7 @@ main,header{position:relative;z-index:1}
 /* Sentence editor: suggested changes */
 .sesugbox{margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(80,140,255,.08);border:1px solid rgba(80,140,255,.25)}
 .smeta .swhy{display:block;flex-basis:100%;font-size:13px;opacity:.85;font-style:italic}
+/* Next is locked until he says the sentence (opens after 2 helps or 2 tries) */
+.hb.locked{opacity:.45;position:relative}.hb.locked::after{content:'🔒';position:absolute;right:-4px;bottom:-4px;font-size:15px;line-height:1}
+.hb.nope{animation:nopeShake .4s}@keyframes nopeShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.hb.wait{animation:hbWait .8s ease-in-out infinite}@keyframes hbWait{50%{transform:scale(1.12);box-shadow:0 0 0 6px #ffd54a88}}
