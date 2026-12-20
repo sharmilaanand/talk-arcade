@@ -95,7 +95,9 @@ function home(){
 }
 
 let SES=null;
-function startWorld(i){startMusic();if(ST.handsFree!==false&&!micOn)startMic();const wl=WL(),w=wl[i];SES={wi:i,w:w.id,th:w.th||(THEMES[ST.theme]?ST.theme:'xmas'),wl,cards:buildSession(w),i:0,rep:0,stars:0,tries:0,help:0,retry:false};card()}
+let TOKBASE=0;
+function startWorld(i){startMusic();if(ST.handsFree!==false&&!micOn)startMic();const wl=WL(),w=wl[i];/* tok keeps counting across worlds, so lines still running from the last world can't pass for this one's */
+ SES={tok:(TOKBASE+=100000),wi:i,w:w.id,th:w.th||(THEMES[ST.theme]?ST.theme:'xmas'),wl,cards:buildSession(w),i:0,rep:0,stars:0,tries:0,help:0,retry:false};card()}
 const ICON={
  ear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',
  mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',

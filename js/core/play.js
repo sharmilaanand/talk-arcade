@@ -84,12 +84,12 @@ function card(){
  if(!SES.cast||SES.rep>0){let p;do{p=shuffle(NAMES).slice(0,2)}while(SES.cast&&p.join()===SES.cast.join());SES.cast=p}
  castIn(SES.cast[0],SES.cast[1]);
  const sc0=script(c);if(sc0.model&&!c.ask&&!c.warm&&c.kind!=='tree'&&!oneWord()){const rc=$('repC');rc.hidden=false;rc.textContent='Try '+((SES.rep||0)+1)+' of '+ST.reps}
- $('quit').onclick=home;$('musBtn').onclick=musTap;musUI();
- $('hearBtn').onclick=()=>replay();
+ $('quit').onclick=()=>{DBG('tap close');home()};$('musBtn').onclick=musTap;musUI();
+ $('hearBtn').onclick=()=>{DBG('tap hear again');afterLine('hearBtn',replay)};
  $('micBtn').onclick=micTap;
- $('helpBtn').onclick=help;
- $('skipBtn').onclick=next;
- $('saidBtn').onclick=()=>route('',true);
+ $('helpBtn').onclick=()=>{DBG('tap help');afterLine('helpBtn',help)};
+ $('skipBtn').onclick=()=>{DBG('tap next');tryNext()};nextUI();
+ $('saidBtn').onclick=()=>{DBG('tap I said it');route('',true)};
  $('typeBtn').onclick=()=>{$('typeForm').hidden=!$('typeForm').hidden;if(!$('typeForm').hidden)$('typeIn').focus()};
  $('typeForm').onsubmit=e=>{e.preventDefault();const v=$('typeIn').value.trim();if(v){$('typeIn').value='';route(v,true)}};
  show('vPlay');setMicUI();
@@ -110,7 +110,7 @@ function route(t,manual){
  if(!SES)return;const c=SES.cards[SES.i];
  /* a short line he was asked to say (like "What do you eat?") is an answer, not a command */
  if(!manual&&!(c&&c.m&&matchScore(t,c.m)>=.7)){
-  if(CMD(t,/ (next|skip|done|go on) /)){next();return}
+  if(CMD(t,/ (next|skip|done|go on) /)){tryNext();return}
   if(CMD(t,/ (again|repeat|what) /)&&!SES.fb){replay();return}
   if(CMD(t,/ (help|help me|i don'?t know|dunno) /)&&!SES.fb){help();return}
  }
@@ -125,7 +125,7 @@ function help(){
  const c=SES.cards[SES.i];const tok=SES.tok=(SES.tok||0)+1;
  const steps=[c.ch?'ch':'','model'].filter(Boolean);
  const s=steps[Math.min(SES.help,steps.length-1)];
- if(SES.help===0&&c.cp)showChoices(c);SES.help++;
+ if(SES.help===0&&c.cp)showChoices(c);SES.help++;nextUI();
  (async()=>{
   let ask;
   if(s==='ch'){ask=[RIGHT,c.ch];await kid(RIGHT,c.ch)}
@@ -188,7 +188,7 @@ function answer(t,manual){
  const hw=one&&t&&c.m?hitWord(said,c.m):'';
  const expand=(one&&t&&!c.ask&&!c.warm&&!model&&(!modelCard||ok)&&sc.n<W(c.m||'').length)?[B,(hw?CapA(hw)+'! ':'')+c.m.replace(/\.$/,'!')]:null;
  if(nope)first=[A,'Uh-uh! '+pick(['Almost!','Not quite.','So close!'])+' Let’s try again.'];
- SES.fb=true;SES.canRetry=!!model;
+ SES.fb=true;SES.canRetry=!!model;nextUI();
  const addDeco=c.kind==='tree'&&!model&&(SES.deco||0)<=c.step;
  const tok=SES.tok=(SES.tok||0)+1;
  if(t)heardMsg('<b>You</b> “'+esc(t)+'”'+(modelCard?(ok?' <span class="ok">✓</span>':''):''));
@@ -231,6 +231,16 @@ function decorate(i){SES.deco=i+1;const g=document.querySelector('.xtree .dg[dat
  return new Promise(res=>{let k=0;const step=()=>{if(k>=kids.length){const gh=document.querySelector('.xtree .ghost');gh&&gh.remove();setTimeout(()=>{doneSound();g.classList.remove('seq');kids.forEach(x=>x.classList.remove('pin'));setTimeout(res,slow?700:100)},250);return}
    if(k===kids.length-1){const gh=document.querySelector('.xtree .ghost');gh&&gh.remove()}
    kids[k].classList.add('pin');if(kids[k].tagName!=='path'||kids.length<=2)ding(k);k++;setTimeout(step,gap)};setTimeout(step,350)})}
+/* Next stays locked until he finishes the sentence (any answer that is accepted, or "I said it").
+   Safety valve: it unlocks after 2 taps on Help or 2 tries, so he is never stuck. */
+const nextOpen=()=>!SES||!!(SES.fb&&!SES.canRetry)||(SES.help||0)>=2||(SES.att||0)>=2;
+function nextUI(){const b=$('skipBtn');if(!b)return;const lk=!nextOpen();b.classList.toggle('locked',lk);b.setAttribute('aria-label',lk?'Next (say the sentence first)':'Next')}
+function tryNext(){if(nextOpen())return next();const b=$('skipBtn');if(b){b.classList.remove('nope');void b.offsetWidth;b.classList.add('nope')}
+ const c=SES.cards[SES.i]||{};heardMsg('<span class="t">'+(SES.sc&&SES.sc.model&&!c.ask?'Say the sentence first 🙂':'Have a go first 🙂')+'</span><div class="note">Or tap 💡 Help. After 2 helps or 2 tries, Next opens.</div>')}
+/* Help and Hear again on iPhone: if a kid is mid-sentence, stop the lines that would come next, let this one finish,
+   then run the button (it pulses while it waits). Nothing new is said over or cuts into a line Safari is still saying. */
+function afterLine(id,fn){if(!IOS||!ttsBusy())return fn();if(SES)SES.tok=(SES.tok||0)+1;const b=$(id),card0=SES&&SES.i;if(b)b.classList.add('wait');DBG('wait for line: '+id);
+ whenQuiet(()=>{if(b)b.classList.remove('wait');if(SES&&!SES.fin&&SES.i===card0&&!$('vPlay').hidden){DBG('run '+id);fn()}})}
 function next(){hush();dropInput();clearTimeout(NUDGE);SES.rep=0;if(SES.i<SES.cards.length-1){SES.i++;card()}else finish()}
 function finish(){
  SES.fin=true;clearTimeout(NUDGE);const w=SES.w;ST.sessions[w]=(ST.sessions[w]||0)+1;
@@ -268,7 +278,7 @@ function finish(){
   if(has(t,['open'])&&has(t,['gift','present','surprise'])||tries>=2){open(t);return}
   (async()=>{await kid(B,has(t,['open'])?'So close!':'Nice try!');await kid(A,'Open the surprise gift!');await kid(B,'Open the surprise gift!');await kid(A,'Can you say: open the surprise gift?');holdCap([A,'Can you say: open the surprise gift?'])})();
  };
- $('quit').onclick=home;$('musBtn').onclick=musTap;musUI();
+ $('quit').onclick=()=>{DBG('tap close');home()};$('musBtn').onclick=musTap;musUI();
  $('hearBtn').onclick=async()=>{await kid(A,'Open the surprise gift!');await kid(B,'Open the surprise gift!');holdCap([B,'Can you say: open the surprise gift?'])};
  $('micBtn').onclick=micTap;
  $('saidBtn').onclick=()=>open('');

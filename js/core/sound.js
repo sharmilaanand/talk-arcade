@@ -37,8 +37,11 @@ function cheer(big){
 function startMusic(){if(ST.music===false)return;try{if(!MUS.ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;MUS.ctx=new AC();MUS.g=MUS.ctx.createGain();MUS.g.gain.value=0;MUS.g.connect(MUS.ctx.destination)}
  MUS.ctx.resume();if(!MUS.iv){MUS.t=MUS.ctx.currentTime+.15;MUS.iv=setInterval(msched,200);msched()}musDuck();musUI()}catch(e){}}
 function stopMusic(){if(!MUS.ctx)return;clearInterval(MUS.iv);MUS.iv=null;try{MUS.g.gain.setTargetAtTime(0,MUS.ctx.currentTime,.3)}catch(e){}musUI()}
-function musUI(){const b=$('musBtn');if(b){b.classList.toggle('off',!MUS.iv);b.setAttribute('aria-label',MUS.iv?'Music off':'Music on')}}
-function musTap(){if(MUS.iv){stopMusic();ST.music=false}else{ST.music=true;startMusic()}save();musUI()}
+function musUI(){const b=$('musBtn');if(b){b.classList.toggle('off',!MUS.iv&&!MUS.wait);b.setAttribute('aria-label',MUS.iv?'Music off':'Music on')}}
+function musTap(){DBG('tap music');if(MUS.iv||ST.music===true&&MUS.wait){MUS.wait=false;stopMusic();ST.music=false}else{ST.music=true;MUS.wait=true;const b=$('musBtn');if(b)b.classList.remove('off');whenQuiet(()=>{if(MUS.wait&&ST.music){MUS.wait=false;startMusic()}})}save();musUI()}
+/* make both sound engines on the first tap, before any kid talks, so they are never created mid-sentence (iPhone) */
+function audioWarm(){try{fxCtx();if(!MUS.ctx){const AC=window.AudioContext||window.webkitAudioContext;if(AC){MUS.ctx=new AC();MUS.g=MUS.ctx.createGain();MUS.g.gain.value=0;MUS.g.connect(MUS.ctx.destination)}}}catch(e){}}
+document.addEventListener('pointerdown',()=>{if(!$('vPlay')||$('vPlay').hidden)audioWarm()},{capture:true,once:true});
 
 /* intro tune for the Veer splash: a short magical jingle */
 function introTune(c){const t0=c.currentTime+.05,out=c.createGain();out.gain.value=ST&&ST.calm?.5:.9;out.connect(c.destination);
