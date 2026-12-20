@@ -1,7 +1,7 @@
 /* Speech Mantra: views, Veer, home screen, cast of kids and backgrounds
    Loaded by index.html as a classic script; all files share one global scope, in the order index.html lists them. */
 /* ---------- views ---------- */
-function show(v){['vAuth','vHome','vPlay','vParent'].forEach(x=>$(x).hidden=x!==v);document.body.classList.toggle('playing',v==='vPlay');window.scrollTo(0,0)}
+function show(v){if(v!=='vPlay'&&document.body.classList.contains('playing'))cloudFlush();['vAuth','vHome','vPlay','vParent'].forEach(x=>$(x).hidden=x!==v);document.body.classList.toggle('playing',v==='vPlay');window.scrollTo(0,0)}
 let openTh=null;
 function veerDefs(p){return '<defs>'+
  '<radialGradient id="'+p+'Skin" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#ffe0bd"/><stop offset=".6" stop-color="#f2b98a"/><stop offset="1" stop-color="#d48f5e"/></radialGradient>'+
