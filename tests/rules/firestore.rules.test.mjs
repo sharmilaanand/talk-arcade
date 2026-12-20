@@ -119,3 +119,28 @@ test('an admin cannot add unknown fields to the scripts', async () => {
   await assertFails(setDoc(doc(db, 'config/scripts'), { ...scripts(1), extra: 1 }));
   await assertFails(setDoc(doc(db, 'config/scripts'), { ...scripts(1), data: { a: 1 } }));
 });
+
+const device = { token: 'tok-123', on: true, time: '18:00', tz: 'Asia/Kolkata', kid: 'Veer', seen: '2026-12-20', plat: 'ios', updated: 1 };
+
+test('a parent can save, change and remove a reminder device of their own', async () => {
+  const db = parent('mum');
+  await assertSucceeds(setDoc(doc(db, 'users/mum/devices/d1'), device));
+  await assertSucceeds(setDoc(doc(db, 'users/mum/devices/d1'), { time: '07:30', seen: '2026-12-21' }, { merge: true }));
+  await assertSucceeds(getDoc(doc(db, 'users/mum/devices/d1')));
+  await assertSucceeds(deleteDoc(doc(db, 'users/mum/devices/d1')));
+});
+
+test('nobody else can read or write my reminder devices', async () => {
+  await env.withSecurityRulesDisabled(c => setDoc(doc(c.firestore(), 'users/mum/devices/d1'), device));
+  await assertFails(getDoc(doc(parent('dad'), 'users/mum/devices/d1')));
+  await assertFails(setDoc(doc(parent('dad'), 'users/mum/devices/d2'), device));
+  await assertFails(getDoc(doc(nobody(), 'users/mum/devices/d1')));
+});
+
+test('reminder devices refuse bad times, wrong types and unknown fields', async () => {
+  const db = parent('mum');
+  await assertFails(setDoc(doc(db, 'users/mum/devices/d1'), { ...device, time: '25:00' }));
+  await assertFails(setDoc(doc(db, 'users/mum/devices/d1'), { ...device, on: 'yes' }));
+  await assertFails(setDoc(doc(db, 'users/mum/devices/d1'), { ...device, extra: 1 }));
+  await assertFails(setDoc(doc(db, 'users/mum/devices/d1'), { ...device, token: 'x'.repeat(5000) }));
+});

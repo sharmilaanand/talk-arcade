@@ -76,7 +76,7 @@ function parent(){
   '<p class="lbl" style="margin-top:14px">Stickers collected</p><div class="pstk">'+(stk?ST.stickers.map(k=>'<span title="'+esc((IT[k]||{}).n||k)+'">'+svg(k)+'</span>').join(''):'<p class="note" style="margin:0">None yet. He earns one at the end of each mission.</p>')+'</div></div></section>'+
  '<section class="pt" data-t="models"><div class="panel"><h3 class="ph">Model kids</h3><p class="note" style="margin:0 0 10px">These kids say each sentence first, so he can copy them. You can rename them and use real photos of friends, cousins or siblings.</p>'+
   '<ol class="msteps"><li>Type a new name in the <b>Name</b> box.</li><li>Tap <b>Upload photo</b> and pick a clear, front-facing photo.</li><li>Drag and zoom so only the head fits in the circle, then save.</li><li>Tap <b>Use the drawing</b> any time to go back to the cartoon face.</li></ol>'+facesHTML()+'</div></section>'+
- '<section class="pt" data-t="set">'+('<div class="panel"><h3 class="ph">Speech and listening</h3><div class="set">'+
+ '<section class="pt" data-t="set">'+remindHTML()+('<div class="panel"><h3 class="ph">Speech and listening</h3><div class="set">'+
   '<label>Language and accent<select id="sLang">'+LANGS.map(([v,l])=>'<option value="'+v+'"'+((ST.lang||'en-IN')===v?' selected':'')+'>'+l+'</option>').join('')+'</select></label><p class="note" style="margin:-4px 0 0">Used for the mic and the kids’ voices. Indian English is the default.</p>'+
   '<label>How close his words must be<select id="sStrict">'+[['gentle','Gentle (best for Indian English)'],['normal','Normal'],['strict','Strict']].map(([v,l])=>'<option value="'+v+'"'+((ST.strict||'gentle')===v?' selected':'')+'>'+l+'</option>').join('')+'</select></label>'+
   '<label>Extra tries per sentence<select id="sRet">'+[0,1,2,3,99].map(v=>'<option value="'+v+'"'+(ST.retries===v?' selected':'')+'>'+(v===99?'Until he says it':v)+'</option>').join('')+'</select></label>'+
@@ -114,6 +114,7 @@ function parent(){
  $('seOpen').onclick=openScriptEditor;
  const bind=(id,fn)=>{$(id).onchange=fn};
  bindFaces();
+ bindRemind();
  $('sName').oninput=e=>{ST.name=e.target.value.trim().slice(0,20);save();document.querySelectorAll('.pName').forEach(n=>n.textContent=ST.name||'Add your child’s name')};
  bind('sLang',e=>{ST.lang=e.target.value;SRLANG=ST.lang;save()});
  bind('sStrict',e=>{ST.strict=e.target.value;save()});

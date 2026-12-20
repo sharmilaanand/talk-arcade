@@ -92,6 +92,7 @@ function home(){
  $('vHome').querySelectorAll('.world').forEach(b=>b.onclick=()=>{const i=+b.dataset.w;if(unlocked(i))startWorld(i)});
  $('vHome').querySelectorAll('.thm').forEach(b=>b.onclick=()=>{const k=b.dataset.th;openTh=openTh===k?null:k;ST.theme=k;save();home();if(openTh){const g=$('vHome').querySelector('.worlds');g&&g.scrollIntoView({behavior:'smooth',block:'start'})}});
  header();show('vHome');
+ if(typeof remindSeen==='function')remindSeen();
 }
 
 let SES=null;
