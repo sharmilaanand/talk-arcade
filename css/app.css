@@ -389,3 +389,6 @@ main,header{position:relative;z-index:1}
 .semsg{min-height:1.2em;margin:6px 2px;font-weight:700}
 .slog{display:grid;gap:8px;max-height:none}.slrow{border-bottom:1px solid var(--line);padding:6px 0;display:grid;gap:3px}.slrow small{color:var(--soft)}.slw{font-weight:800;font-size:14px}.sldiff s{color:var(--soft)}
 .slundo{justify-self:start}
+/* Sentence editor: suggested changes */
+.sesugbox{margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(80,140,255,.08);border:1px solid rgba(80,140,255,.25)}
+.smeta .swhy{display:block;flex-basis:100%;font-size:13px;opacity:.85;font-style:italic}

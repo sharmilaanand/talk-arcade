@@ -2,7 +2,10 @@
    A therapist or admin reviews and changes any sentence, question or reply, and every change goes in a change log.
    Signed in: changes are shared with every device (only admins can save). Guest: this device only.
    Loaded by index.html as a classic script; all files share one global scope, in the order index.html lists them. */
-const SE={th:'xmas',wid:'',q:'',only:false,tab:'edit',pending:{},acts:{},admin:null,log:null,msg:''};
+const SE={th:'xmas',wid:'',q:'',only:false,tab:'edit',pending:{},acts:{},notes:{},admin:null,log:null,msg:''};
+/* per-change "why" notes (from a suggested-changes pack); a change without one uses the note typed in the Save bar */
+const seDropPending=id=>{delete SE.pending[id];delete SE.acts[id];delete SE.notes[id]};
+const seClear=()=>{SE.pending={};SE.acts={};SE.notes={};SE.note=''};
 const seCloud=()=>ACCT.mode==='cloud'&&!!ACCT.user;
 const seCan=()=>!seCloud()||SE.admin===true;
 const seCur=id=>{const f=SCRIPT_FIELDS[id];return Object.prototype.hasOwnProperty.call(SCRIPT_OV,id)?SCRIPT_OV[id]:f.def};
@@ -21,10 +24,10 @@ function seRow(f){const v=seVal(f.id),ch=seCur(f.id)!==f.def,pend=Object.prototy
  const long=v.length>48||f.kind==='sent';
  return '<div class="sfield'+(ch?' ch':'')+(pend?' pend':'')+(f.kind==='len'?' len':'')+'" data-id="'+esc(f.id)+'"><label><span class="sl">'+esc(f.label)+(ch?' <i class="sbadge">changed</i>':'')+'</span>'+
   (long?'<textarea rows="2" class="sin"'+dis+'>'+esc(v)+'</textarea>':'<input type="text" class="sin" value="'+esc(v)+'"'+dis+'>')+'</label>'+
-  '<div class="smeta"><span class="swarn">'+esc(w)+'</span>'+(f.lvl&&!w?'<span class="sok">'+f.lvl+' words ✓</span>':'')+
+  '<div class="smeta"><span class="swarn">'+esc(w)+'</span>'+(pend&&SE.notes[f.id]?'<span class="swhy">Why: '+esc(SE.notes[f.id])+'</span>':'')+(f.lvl&&!w?'<span class="sok">'+f.lvl+' words ✓</span>':'')+
   ((ch||pend)&&v!==f.def?'<span class="sdef">Original: “'+esc(f.def)+'”</span>'+(seCan()?'<button class="link srst" type="button">Use the original</button>':''):'')+'</div></div>'}
 function seItems(){const q=SE.q.trim().toLowerCase(),out=[];
- for(const g of seGroups()){if(!q&&(g.th!==SE.th||(SE.wid&&g.w.id!==SE.wid)))continue;
+ for(const g of seGroups()){if(!q&&((SE.th!=='*'&&g.th!==SE.th)||(SE.wid&&g.w.id!==SE.wid)))continue;
   for(const it of g.items){let fs=it.fields;
    if(SE.only)fs=fs.some(f=>seCur(f.id)!==f.def||SE.pending[f.id]!==undefined)?fs:[];
    if(q&&!fs.some(f=>seVal(f.id).toLowerCase().includes(q)||f.def.toLowerCase().includes(q)))fs=[];
@@ -66,8 +69,8 @@ async function seSave(){const ids=Object.keys(SE.pending);if(!ids.length||!seCan
  const note=($('seNote')&&$('seNote').value.trim().slice(0,300))||'',by=seBy(),at=Date.now(),ov=Object.assign({},SCRIPT_OV),logs=[];
  for(const id of ids){const f=SCRIPT_FIELDS[id],v=SE.pending[id].trim(),from=seCur(id);if(!f||!v||v===from)continue;
   if(v===f.def)delete ov[id];else ov[id]=v;
-  logs.push({at,by:by.slice(0,120),uid:seCloud()?ACCT.user.uid:'',id:id.slice(0,600),where:scriptWhere(id).slice(0,400),from:from.slice(0,600),to:v.slice(0,600),note,act:SE.acts[id]||(v===f.def?'reset':'edit')})}
- if(!logs.length){SE.pending={};SE.acts={};scriptEditor();return}
+  logs.push({at,by:by.slice(0,120),uid:seCloud()?ACCT.user.uid:'',id:id.slice(0,600),where:scriptWhere(id).slice(0,400),from:from.slice(0,600),to:v.slice(0,600),note:(SE.notes[id]||note).slice(0,300),act:SE.acts[id]||(v===f.def?'reset':'edit')})}
+ if(!logs.length){seClear();scriptEditor();return}
  SE.msg='Saving…';seMsg();
  if(seCloud()){
   try{await FBX.saveScripts(JSON.stringify(ov),SCRIPT_VER+1,by.slice(0,120),logs)}
@@ -76,15 +79,15 @@ async function seSave(){const ids=Object.keys(SE.pending);if(!ids.length||!seCan
   SCRIPT_VER++;SCRIPT_META={ov,ver:SCRIPT_VER,updated:at,by};cacheScripts(SCRIPT_META);
  }else{SCRIPT_VER++;SCRIPT_META={ov,ver:SCRIPT_VER,updated:at,by};cacheScripts(SCRIPT_META);
   try{localStorage.setItem('sm_scriptlog',JSON.stringify(logs.map(l=>Object.assign(l,{ver:SCRIPT_VER})).concat(localLog()).slice(0,2000)))}catch(e){}}
- applyScripts(ov);SE.pending={};SE.acts={};SE.note='';SE.msg='Saved '+logs.length+' change'+(logs.length>1?'s':'')+'. They show in the next mission.';
+ applyScripts(ov);seClear();SE.msg='Saved '+logs.length+' change'+(logs.length>1?'s':'')+'. They show in the next mission.';
  if(SE.log!==null)await seLoadLog();scriptEditor()}
 function seMsg(){const m=$('seMsg');if(m)m.textContent=SE.msg||''}
 function scriptEditor(){
- const tabs=[['edit','Edit sentences'],['log','Change log']],ths=seThemes();if(!ths.some(t=>t[0]===SE.th))SE.th=ths[0][0];
+ const tabs=[['edit','Edit sentences'],['log','Change log']],ths=seThemes().concat([['*','All themes']]);if(!ths.some(t=>t[0]===SE.th))SE.th=ths[0][0];
  const nChanged=Object.keys(SCRIPT_OV).filter(id=>SCRIPT_FIELDS[id]).length;
  $('vParent').innerHTML='<div class="top2"><button class="back" id="seBack">Back to Parent corner</button><h2 style="font-size:30px">Sentence editor</h2></div>'+
   '<div class="panel sehead">'+seStatus()+'<div class="set" style="margin-top:8px"><label>Your name for the change log<input type="text" id="seName" maxlength="40" value="'+esc(seEditor())+'" placeholder="e.g. Speech therapist"></label></div>'+
-  '<p class="note" style="margin:6px 0 0">'+nChanged+' sentence'+(nChanged===1?'':'s')+' changed from the original. <button class="link" id="seCsv" type="button">Download all sentences (CSV)</button></p></div>'+
+  '<p class="note" style="margin:6px 0 0">'+nChanged+' sentence'+(nChanged===1?'':'s')+' changed from the original. <button class="link" id="seCsv" type="button">Download all sentences (CSV)</button></p>'+seSugHTML()+'</div>'+
   '<div class="ptabs" role="tablist">'+tabs.map(([k,l])=>'<button class="ptab'+(SE.tab===k?' on':'')+'" data-t="'+k+'" role="tab">'+l+'</button>').join('')+'</div>'+
   '<div class="note semsg" id="seMsg" role="status" aria-live="polite">'+esc(SE.msg||'')+'</div>'+
   (SE.tab==='edit'?'<div class="panel sefilt"><div class="sfrow"><label>Theme<select id="seTh">'+ths.map(([k,l])=>'<option value="'+k+'"'+(SE.th===k?' selected':'')+'>'+esc(l)+'</option>').join('')+'</select></label>'+
@@ -96,10 +99,11 @@ function scriptEditor(){
   :'<div class="panel">'+seLogHTML()+'</div>');
  bindSE();show('vParent')}
 function bindSE(){
- $('seBack').onclick=()=>{const go=()=>{SE.pending={};SE.acts={};SE.note='';parent()};const n=Object.keys(SE.pending).length;if(!n)return go();
+ $('seBack').onclick=()=>{const go=()=>{seClear();parent()};const n=Object.keys(SE.pending).length;if(!n)return go();
   modal('<h2>Leave without saving?</h2><p>'+n+' change'+(n>1?'s':'')+' will be lost.</p><div class="small"><button class="go" id="seLY">Leave</button><button class="go alt" id="seLN">Keep editing</button></div>');$('seLN').onclick=closeModal;$('seLY').onclick=()=>{closeModal();go()}};
  $('seName').onchange=e=>{try{localStorage.setItem('sm_editor',e.target.value.trim().slice(0,40))}catch(err){}};
  $('seCsv').onclick=seCSV;
+ document.querySelectorAll('.sesug').forEach(b=>b.onclick=()=>seLoadSug(b.dataset.k));
  if($('seCopy'))$('seCopy').onclick=()=>{try{navigator.clipboard.writeText(ACCT.user.uid).then(()=>{SE.msg='Copied.';seMsg()})}catch(e){}};
  document.querySelectorAll('.ptab').forEach(b=>b.onclick=async()=>{SE.tab=b.dataset.t;SE.msg='';if(SE.tab==='log'){SE.log=null;scriptEditor();await seLoadLog()}scriptEditor()});
  document.querySelectorAll('.slundo').forEach(b=>b.onclick=()=>{const l=SE.log[+b.dataset.i];SE.pending[l.id]=l.from;SE.acts[l.id]='undo';SE.note='Undo the change from '+seWhen(l.at);SE.tab='edit';SE.q=l.from;SE.only=false;SE.msg='Undo is ready below. Tap Save to keep it.';scriptEditor()});
@@ -109,14 +113,28 @@ function bindSE(){
  let qt;$('seQ').oninput=e=>{clearTimeout(qt);qt=setTimeout(()=>{SE.q=e.target.value;$('seList').innerHTML=seList();bindFields()},250)};
  $('seOnly').onchange=e=>{SE.only=e.target.checked;scriptEditor()};
  bindFields();bindBar()}
-function bindBar(){if(!$('seSave'))return;$('seSave').onclick=seSave;$('seDrop').onclick=()=>{SE.pending={};SE.acts={};SE.note='';SE.msg='';scriptEditor()};$('seNote').oninput=e=>{SE.note=e.target.value}}
+function bindBar(){if(!$('seSave'))return;$('seSave').onclick=seSave;$('seDrop').onclick=()=>{seClear();SE.msg='';scriptEditor()};$('seNote').oninput=e=>{SE.note=e.target.value}}
 function seRefreshBar(){const old=document.querySelector('.sbar'),html=seBar();if(old)old.remove();if(html){$('seList').insertAdjacentHTML('afterend',html);bindBar()}}
 function bindFields(){document.querySelectorAll('.sfield').forEach(row=>{const id=row.dataset.id,f=SCRIPT_FIELDS[id],inp=row.querySelector('.sin');
- inp.oninput=()=>{const v=inp.value.replace(/\s+/g,' ');if(v.trim()===seCur(id)){delete SE.pending[id];delete SE.acts[id]}else SE.pending[id]=v;
+ inp.oninput=()=>{const v=inp.value.replace(/\s+/g,' ');if(v.trim()===seCur(id))seDropPending(id);else SE.pending[id]=v;
   row.classList.toggle('pend',SE.pending[id]!==undefined);const w=seWarn(f,v);row.querySelector('.swarn').textContent=w;const ok=row.querySelector('.sok');if(ok)ok.hidden=!!w;
   /* a key-word change re-checks that step's lines */
   if(f.kind==='keys')document.querySelectorAll('.sfield').forEach(r2=>{const f2=SCRIPT_FIELDS[r2.dataset.id];if(f2.keysOf===id)r2.querySelector('.swarn').textContent=seWarn(f2,seVal(f2.id))});
   seRefreshBar()};
- const r=row.querySelector('.srst');if(r)r.onclick=()=>{if(seCur(id)===f.def){delete SE.pending[id];delete SE.acts[id]}else SE.pending[id]=f.def;scriptEditor()}})}
+ const r=row.querySelector('.srst');if(r)r.onclick=()=>{if(seCur(id)===f.def)seDropPending(id);else{SE.pending[id]=f.def;delete SE.notes[id]}scriptEditor()}})}
 async function openScriptEditor(){SE.tab='edit';SE.msg='';SE.log=null;SE.admin=seCloud()?null:true;scriptEditor();
  if(seCloud()){const [adm]=await Promise.all([FBX.isAdmin(ACCT.user.uid),scriptsFromCloud()]);SE.admin=adm;scriptEditor()}}
+
+/* ---------- suggested changes (js/parent/script-suggestions.js) ---------- */
+/* where a suggestion stands: 'ready' (the sentence still has the text it replaces), 'done' (already saved), 'skip' (changed to something else since) */
+function seSugState(c){const f=SCRIPT_FIELDS[c.id];if(!f)return 'skip';const cur=seCur(c.id);return cur===c.to?'done':cur===c.from?'ready':'skip'}
+function seSugHTML(){if(typeof SCRIPT_SUGGEST==='undefined'||!SCRIPT_SUGGEST.length||!seCan())return '';scriptCatalog();
+ return SCRIPT_SUGGEST.map(p=>{const st=p.changes.map(seSugState),ready=st.filter(x=>x==='ready').length,done=st.filter(x=>x==='done').length;
+  return '<div class="sesugbox"><p class="note" style="margin:0"><b>Suggested changes: '+esc(p.name)+'</b><br>'+esc(p.about||'')+'</p><p class="note" style="margin:4px 0 0">'+
+   (ready?ready+' change'+(ready>1?'s':'')+' ready to review'+(done?', '+done+' already saved':'')+'. <button class="link sesug" type="button" data-k="'+esc(p.key)+'">Load them to review</button>':
+    'All '+done+' of these are saved.'+(p.changes.length>done?' '+(p.changes.length-done)+' were skipped because those sentences were changed in another way.':''))+'</p></div>'}).join('')}
+function seLoadSug(k){const p=SCRIPT_SUGGEST.find(x=>x.key===k);if(!p||!seCan())return;let n=0,skip=0;
+ p.changes.forEach(c=>{const s=seSugState(c);if(s==='ready'){SE.pending[c.id]=c.to;SE.acts[c.id]='edit';SE.notes[c.id]=((p.prefix||'')+c.why).slice(0,300);n++}else if(s==='skip')skip++});
+ SE.th='*';SE.wid='';SE.q='';SE.only=true;SE.tab='edit';
+ SE.msg='Loaded '+n+' suggested change'+(n===1?'':'s')+' as drafts. Nothing is saved yet: check them below (each shows its original and why), change or undo any, then tap Save.'+(skip?' '+skip+' skipped because those sentences were already changed.':'');
+ scriptEditor()}
