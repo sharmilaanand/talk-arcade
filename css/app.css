@@ -392,6 +392,10 @@ main,header{position:relative;z-index:1}
 /* Sentence editor: suggested changes */
 .sesugbox{margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(80,140,255,.08);border:1px solid rgba(80,140,255,.25)}
 .smeta .swhy{display:block;flex-basis:100%;font-size:13px;opacity:.85;font-style:italic}
+/* Next is locked until he says the sentence (opens after 2 helps or 2 tries) */
+.hb.locked{opacity:.45;position:relative}.hb.locked::after{content:'🔒';position:absolute;right:-4px;bottom:-4px;font-size:15px;line-height:1}
+.hb.nope{animation:nopeShake .4s}@keyframes nopeShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.hb.wait{animation:hbWait .8s ease-in-out infinite}@keyframes hbWait{50%{transform:scale(1.12);box-shadow:0 0 0 6px #ffd54a88}}
 /* feedback (Parent corner > Feedback) */
 .fbtypes{border:0;margin:0 0 12px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}.fbtypes legend{padding:0;margin-bottom:6px;font-weight:800}
 .fbtype{display:grid;gap:2px;border:2px solid var(--line);border-radius:14px;padding:10px 12px 10px 40px;position:relative;cursor:pointer;background:var(--card);min-height:44px}.fbtype input{position:absolute;left:12px;top:12px;width:20px;height:20px;margin:0;accent-color:var(--blue)}.fbtype small{color:var(--soft);font-size:13px}.fbtype.on{border-color:var(--blue);background:var(--panel)}

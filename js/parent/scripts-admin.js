@@ -83,7 +83,7 @@ async function seSave(){const ids=Object.keys(SE.pending);if(!ids.length||!seCan
  if(SE.log!==null)await seLoadLog();scriptEditor()}
 function seMsg(){const m=$('seMsg');if(m)m.textContent=SE.msg||''}
 function scriptEditor(){
- const tabs=[['edit','Edit sentences'],['log','Change log']],ths=seThemes().concat([['*','All themes']]);if(!ths.some(t=>t[0]===SE.th))SE.th=ths[0][0];
+ const tabs=[['edit','Edit sentences'],['log','Change log']],ths=seThemes().concat([['*','All themes at once']]);if(!ths.some(t=>t[0]===SE.th))SE.th=ths[0][0];
  const nChanged=Object.keys(SCRIPT_OV).filter(id=>SCRIPT_FIELDS[id]).length;
  $('vParent').innerHTML='<div class="top2"><button class="back" id="seBack">Back to Parent corner</button><h2 style="font-size:30px">Sentence editor</h2></div>'+
   '<div class="panel sehead">'+seStatus()+'<div class="set" style="margin-top:8px"><label>Your name for the change log<input type="text" id="seName" maxlength="40" value="'+esc(seEditor())+'" placeholder="e.g. Speech therapist"></label></div>'+
