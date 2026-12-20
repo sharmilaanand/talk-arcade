@@ -194,3 +194,52 @@ test('signed in: someone who is not an admin can look but not edit', async ({ pa
   await expect(field(page, 'len:Can I have a tissue, please?#2')).toBeDisabled();
   expect(errors).toEqual([]);
 });
+
+test('a suggested-changes pack loads as drafts with a why for each, and saves one log entry per change', async ({ page }) => {
+  const errors = await openGuest(page, { theme: 'firstaid', words: 4 });
+  // every suggestion points at a real field, replaces its original text, and fits its level
+  const bad = await page.evaluate(() => {
+    scriptCatalog();
+    return SCRIPT_SUGGEST.flatMap(p => p.changes.filter(c => {
+      const f = SCRIPT_FIELDS[c.id];
+      return !f || f.def !== c.from || !c.to.trim() || !c.why || (f.lvl && WC(c.to) !== f.lvl) || seWarn(f, c.to);
+    }).map(c => c.id));
+  });
+  expect(bad).toEqual([]);
+  const total = await page.evaluate(() => SCRIPT_SUGGEST[0].changes.length);
+
+  await page.evaluate(() => { PTAB = 'scripts'; parent(); });
+  await page.locator('#seOpen').click();
+  await expect(page.locator('.sesugbox')).toContainText(total + ' changes ready to review');
+  await page.locator('.sesug').first().click();
+  await expect(page.locator('#seMsg')).toContainText('Loaded ' + total + ' suggested changes');
+  await expect(page.locator('.sbar')).toContainText(total + ' unsaved changes');
+  // drafts show their why, and nothing is used in play until saved
+  const tissue = page.locator('.sfield[data-id="len:Can I have a tissue, please?#2"]');
+  await expect(tissue.locator('.sin')).toHaveValue('I need a tissue.');
+  await expect(tissue.locator('.swhy')).toContainText('Why: SLP review: Grammar');
+  expect(await page.evaluate(() => fitS(FACHATS[3].turns[1].m))).toBe('Can I have tissue?');
+  // one draft is put back before saving
+  await page.locator('.sfield[data-id="step:teddy.ice#2"] .srst').click();
+  await page.locator('#seSave').click();
+  await expect(page.locator('#seMsg')).toContainText('Saved ' + (total - 1) + ' changes');
+
+  const r = await page.evaluate(() => ({
+    tissue: fitS(FACHATS[3].turns[1].m),
+    ice: BUILDLEN.teddy.ice[2],
+    fact: FACTS.tree[2],
+    log: JSON.parse(localStorage.getItem('sm_scriptlog')),
+  }));
+  expect(r.tissue).toBe('I need a tissue.');
+  expect(r.ice).toBe('Put ice on head.');
+  expect(r.fact).toBe('lights up');
+  expect(r.log).toHaveLength(total - 1);
+  expect(r.log.every(l => l.note.startsWith('SLP review: ') && l.act === 'edit')).toBe(true);
+  expect(r.log.find(l => l.id === 'fact:tree#2')).toMatchObject({ from: 'has a gold star', to: 'lights up' });
+
+  // reopening shows they are saved; the one put back can still be loaded
+  await page.evaluate(() => { PTAB = 'scripts'; parent(); });
+  await page.locator('#seOpen').click();
+  await expect(page.locator('.sesugbox')).toContainText('1 change ready to review, ' + (total - 1) + ' already saved');
+  expect(errors).toEqual([]);
+});
