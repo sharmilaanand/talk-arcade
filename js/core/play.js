@@ -33,7 +33,7 @@ async function kid(n,t,o){
  document.querySelectorAll('.kid').forEach(k=>k.classList.toggle('talk',k===el));st.classList.add('speak');
  const per=Math.max(260,400/ST.rate);const iv=o.lit===false?null:setInterval(()=>{sp.forEach((x,j)=>x.classList.toggle('lit',j===i));i++;if(i>sp.length){clearInterval(iv);sp.forEach(x=>x.classList.remove('lit'))}},per);
  const t0=Date.now();
- if(ST.voiceOn)await say(t,{kid:CAST[n].g,pitch:CAST[n].pitch,rate:CAST[n].rate});
+ if(ST.voiceOn)await say(t,{kid:CAST[n].g,pitch:CAST[n].pitch,rate:CAST[n].rate,ask:o.ask});
  const rest=(o.lit===false?600:sp.length*per)-(Date.now()-t0);if(rest>0)await new Promise(r=>setTimeout(r,Math.min(rest,4000)));
  if(iv)clearInterval(iv);sp.forEach(x=>x.classList.remove('lit'));el.classList.remove('talk');st.classList.remove('speak');
 }
@@ -99,13 +99,13 @@ async function play(c){
  const tok=SES.tok=(SES.tok||0)+1;const ok=()=>SES&&SES.tok===tok&&!SES.fb;
  const sc=script(c);SES.sc=sc;
  await new Promise(r=>setTimeout(r,ST.calm?100:650));
- for(const [n,t] of sc.L){if(!ok())return;await kid(n,t)}
+ for(const [n,t] of sc.L){if(!ok())return;await kid(n,t,{ask:t===sc.ask[1]&&n===sc.ask[0]})}
  if(ok())holdCap(sc.ask);
 }
 async function replay(){const c=SES.cards[SES.i];const tok=SES.tok=(SES.tok||0)+1;const sc=SES.sc||script(c);
  const lines=sc.model?modelLines(c.m).concat([sc.ask]):sc.L;
- for(const [n,t] of lines){if(SES.tok!==tok)return;await kid(n,t)}if(SES.tok===tok)holdCap(sc.ask)}
-function showChoices(c){const b=$('choices');if(!b)return;b.hidden=false;b.innerHTML=c.cp.map(k=>'<button class="pc" data-k="'+k+'">'+svg(k)+'<span>'+esc(IT[k].n)+'</span></button>').join('');b.querySelectorAll('.pc').forEach(x=>x.onclick=()=>kid(RIGHT,IT[x.dataset.k].n))}
+ for(const [n,t] of lines){if(SES.tok!==tok)return;await kid(n,t,{ask:t===sc.ask[1]&&n===sc.ask[0]})}if(SES.tok===tok)holdCap(sc.ask)}
+function showChoices(c){const b=$('choices');if(!b)return;b.hidden=false;b.innerHTML=c.cp.map(k=>'<button class="pc" data-k="'+k+'">'+svg(k)+'<span>'+esc(IT[k].n)+'</span></button>').join('');b.querySelectorAll('.pc').forEach(x=>x.onclick=()=>kid(RIGHT,IT[x.dataset.k].n,{ask:1}))}
 function route(t,manual){
  if(!SES)return;const c=SES.cards[SES.i];
  /* a short line he was asked to say (like "What do you eat?") is an answer, not a command */
@@ -128,8 +128,8 @@ function help(){
  if(SES.help===0&&c.cp)showChoices(c);SES.help++;nextUI();
  (async()=>{
   let ask;
-  if(s==='ch'){ask=[RIGHT,c.ch];await kid(RIGHT,c.ch)}
-  else{await kid(RIGHT,c.ask?'Let’s say it together.':'Listen to us.');for(const [n,t] of modelLines(c.m,RIGHT)){if(SES.tok!==tok)return;await kid(n,t)}ask=[LEFT,c.ask?'Can you ask it?':canSay(c)];if(SES.tok===tok)await kid(ask[0],ask[1])}
+  if(s==='ch'){ask=[RIGHT,c.ch];await kid(RIGHT,c.ch,{ask:1})}
+  else{await kid(RIGHT,c.ask?'Let’s say it together.':'Listen to us.');for(const [n,t] of modelLines(c.m,RIGHT)){if(SES.tok!==tok)return;await kid(n,t)}ask=[LEFT,c.ask?'Can you ask it?':canSay(c)];if(SES.tok===tok)await kid(ask[0],ask[1],{ask:1})}
   if(SES.tok===tok)holdCap(ask);
  })();
 }
@@ -204,7 +204,7 @@ function answer(t,manual){
   if(model&&SES.tok===tok){
    for(const [n,tx] of modelLines(model,B)){if(SES.tok!==tok)return;await kid(n,tx)}
    const p=[A,canSay(c).replace('Can you say it too?','Can you say it like us?')];
-   if(SES.tok===tok){await kid(p[0],p[1]);holdCap(p);['helpBtn','hearBtn','altRow'].forEach(x=>{if($(x))$(x).hidden=false})}
+   if(SES.tok===tok){await kid(p[0],p[1],{ask:1});holdCap(p);['helpBtn','hearBtn','altRow'].forEach(x=>{if($(x))$(x).hidden=false})}
    return;
   }
   if(SES.tok!==tok)return;
@@ -253,7 +253,7 @@ function finish(){
  $('vPlay').innerHTML=sceneHTML('<div class="one gift'+(ST.calm?'':' wiggle')+'">'+svg('gift')+'</div>',{title:'Surprise gift',noType:true,bg:SES.th==='shelter'?SCN.shelter:SES.th==='places'?SCN.world:SES.th==='firstaid'?SCN.firstaid:SES.th==='chef'?chefScene('party'):BG,buttons:'<button class="hb" id="hearBtn" aria-label="Hear it again">'+ICON.replay+'</button>'});
  const [A,B]=SES.cast||['Rio','Maya'];castIn(A,B);
  const tok=SES.tok=(SES.tok||0)+1;
- const ask=async()=>{await kid(B,'Can you say: open the surprise gift?');if(SES.tok===tok)holdCap([B,'Can you say: open the surprise gift?'])};
+ const ask=async()=>{await kid(B,'Can you say: open the surprise gift?',{ask:1});if(SES.tok===tok)holdCap([B,'Can you say: open the surprise gift?'])};
  (async()=>{await new Promise(r=>setTimeout(r,ST.calm?100:650));await kid(A,'Mission complete! You won a surprise gift!');if(SES.tok===tok)await ask()})();
  const open=async(t)=>{
   onHeard=null;SES.tok++;
@@ -265,7 +265,7 @@ function finish(){
   if(ST.sfx!==false){cheer(true);talking=true;dropInput();setMicUI();await new Promise(r=>setTimeout(r,1300));talking=false;quietUntil=Date.now()+500}
   await kid(A,'Wow! It’s '+IT[got].a+'!');
   await kid(B,'You earned '+(earned+1)+' stars!'+(justUnlocked?' And you unlocked '+SES.wl[nextI].name+'!':''));
-  await kid(A,'Can you say: play again?');
+  await kid(A,'Can you say: play again?',{ask:1});
   const cap=$('cap');if(!cap)return;
   cap.innerHTML='<b>'+esc(A)+'</b> Can you say “play again”?'+'<span class="cb"><button class="go" id="again">Play again</button><button class="go alt" id="hm">Home</button></span>';
   $('again').onclick=()=>startWorld(wi);$('hm').onclick=home;
@@ -276,10 +276,10 @@ function finish(){
   if(!t)return;
   heardMsg('<b>You</b> “'+esc(t)+'”');
   if(has(t,['open'])&&has(t,['gift','present','surprise'])||tries>=2){open(t);return}
-  (async()=>{await kid(B,has(t,['open'])?'So close!':'Nice try!');await kid(A,'Open the surprise gift!');await kid(B,'Open the surprise gift!');await kid(A,'Can you say: open the surprise gift?');holdCap([A,'Can you say: open the surprise gift?'])})();
+  (async()=>{await kid(B,has(t,['open'])?'So close!':'Nice try!');await kid(A,'Open the surprise gift!');await kid(B,'Open the surprise gift!');await kid(A,'Can you say: open the surprise gift?',{ask:1});holdCap([A,'Can you say: open the surprise gift?'])})();
  };
  $('quit').onclick=()=>{DBG('tap close');home()};$('musBtn').onclick=musTap;musUI();
- $('hearBtn').onclick=async()=>{await kid(A,'Open the surprise gift!');await kid(B,'Open the surprise gift!');holdCap([B,'Can you say: open the surprise gift?'])};
+ $('hearBtn').onclick=async()=>{await kid(A,'Open the surprise gift!');await kid(B,'Open the surprise gift!',{ask:1});holdCap([B,'Can you say: open the surprise gift?'])};
  $('micBtn').onclick=micTap;
  $('saidBtn').onclick=()=>open('');
  setMicUI();

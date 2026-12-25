@@ -23,7 +23,7 @@ window.NATIVE=(()=>{
  const QUIET=1500; /* the phrase is over after this long with no new words */
  class AppleRecognition{
   constructor(){this.lang='en-IN';this.maxAlternatives=1;this._m=[];this._live=false}
-  start(){if(this._live)throw new Error('already started');this._live=true;this._m=[];this._halt=false;this._go()}
+  start(){if(this._live)throw new Error('already started');this._live=true;this._m=[];this._halt=this._drop=false;this._go()}
   async _go(){
    await idle;if(this._halt)return this._finish();
    try{await wire();const p=await AppleSR.requestPermissions();if(p.speechRecognition!=='granted'){this._fail('not-allowed');return this._finish()}
@@ -31,16 +31,18 @@ window.NATIVE=(()=>{
     idle=new Promise(r=>{freed=r});cur=this;
     await AppleSR.start({language:this.lang,maxResults:this.maxAlternatives,partialResults:true,popup:false})}
    catch(e){if(this._live){this._fail('start-failed');this._ended()}}}
-  _started(){if(this._live&&this.onstart)this.onstart({});if(this._halt)AppleSR.stop().catch(()=>{})}
-  _words(e){const m=(e.matches||[]).filter(Boolean);if(!m.length)return;this._m=m;if(!this._halt)this._emit(false);clearTimeout(this._t);if(!this._halt)this._t=setTimeout(()=>this.stop(),QUIET)}
+  _started(){if(this._live&&this.onstart)this.onstart({});if(this._halt)this._off().catch(()=>{})}
+  _words(e){if(this._drop)return;const m=(e.matches||[]).filter(Boolean);if(!m.length)return;this._m=m;if(!this._halt)this._emit(false);clearTimeout(this._t);if(!this._halt)this._t=setTimeout(()=>this.stop(),QUIET)}
   _emit(final){const r=this._m.map(t=>({transcript:t,confidence:1}));r.isFinal=final;if(this.onresult)this.onresult({resultIndex:0,results:[r]})}
   _fail(error){if(this.onerror)this.onerror({error})}
   /* silence also ends as an error from Apple: that's "no-speech" to the app, which simply listens again */
   _error(e){if(/MICROPHONE_PERMISSION/.test(e.code))this._fail('not-allowed');else if(/UNAVAILABLE|UNSUPPORTED/.test(e.code))this._fail('service-not-allowed');else if(/AUDIO_/.test(e.code))this._fail('audio-capture');else this._fail('no-speech')}
   _ended(){if(cur===this){cur=null;freed()}this._finish()}
   _finish(){if(!this._live)return;this._live=false;clearTimeout(this._t);if(this._m.length)this._emit(true);if(this.onend)this.onend({})}
-  stop(){if(!this._live||this._halt)return;this._halt=true;clearTimeout(this._t);if(cur===this)AppleSR.stop().catch(()=>this._ended())}
-  abort(){this._m=[];this.stop()}
+  stop(){if(!this._live||this._halt)return;this._halt=true;clearTimeout(this._t);if(cur===this)this._off().catch(()=>this._ended())}
+  /* stop waits up to 2 seconds for Apple's last words; after abort they aren't wanted, so forceStop frees the mic at once */
+  _off(){return this._drop?AppleSR.forceStop():AppleSR.stop()}
+  abort(){if(!this._live)return;this._drop=true;this._m=[];clearTimeout(this._t);if(!this._halt)this.stop();else if(cur===this)this._off().catch(()=>this._ended())}
  }
  function Listener(){
   if(engine()==='apple')return new AppleRecognition();
