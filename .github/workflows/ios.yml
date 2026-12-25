@@ -41,12 +41,13 @@ jobs:
           echo "ID=$ID" >> "$GITHUB_ENV"
           xcrun simctl boot "$ID"
           xcrun simctl bootstatus "$ID"
+      # GitHub's Macs can be very slow when busy: installing and opening the app alone has taken over 3 minutes
       - name: Open the app on it
-        timeout-minutes: 6
+        timeout-minutes: 14
         run: |
           xcrun simctl install "$ID" build/Build/Products/Debug-iphonesimulator/App.app
           xcrun simctl launch --console-pty "$ID" in.speechmantra.app > app.log 2>&1 &
-          for i in $(seq 90); do grep -q SMEND app.log && break; sleep 2; done
+          for i in $(seq 180); do grep -q SMEND app.log && break; sleep 2; done
           xcrun simctl io "$ID" screenshot screen.png || true
           node scripts/ci-check.js --read app.log
       - uses: actions/upload-artifact@v4
