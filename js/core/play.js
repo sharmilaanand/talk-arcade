@@ -248,7 +248,7 @@ function finish(){
  if(left.length)ST.stickers.push(got);
  ST.stars+=3;bumpDay();const dd=ST.days[today()]||(ST.days[today()]={tries:0,words:0,heard:0,stars:0});dd.stars+=3;dd.sessions=(dd.sessions||0)+1;
  save(true);header();
- const nextI=SES.wi+1;const justUnlocked=nextI<SES.wl.length&&!ST.unlockAll&&ST.sessions[w]===2;
+ const nextI=SES.wi+1;const justUnlocked=nextI<SES.wl.length&&!ST.unlockAll&&ST.sessions[w]===UNLOCK_AT;
  const earned=SES.stars+3,wi=SES.wi;let tries=0;
  $('vPlay').innerHTML=sceneHTML('<div class="one gift'+(ST.calm?'':' wiggle')+'">'+svg('gift')+'</div>',{title:'Surprise gift',noType:true,bg:SES.th==='shelter'?SCN.shelter:SES.th==='places'?SCN.world:SES.th==='firstaid'?SCN.firstaid:SES.th==='chef'?chefScene('party'):BG,buttons:'<button class="hb" id="hearBtn" aria-label="Hear it again">'+ICON.replay+'</button>'});
  const [A,B]=SES.cast||['Rio','Maya'];castIn(A,B);
