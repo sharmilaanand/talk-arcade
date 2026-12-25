@@ -57,6 +57,7 @@ Parent corner › **Sentences** › **Open the sentence editor**. A speech thera
 Once Speech Mantra is installed on a phone, a signed-in parent can turn on one reminder a day in Parent corner › **Settings** › **Daily reminder**, and pick the time. The installed app also shows a "want a daily reminder?" invite on the home screen until the parent sets it up or taps Not now (it asks again after a week). If the app was already opened that day, the reminder is skipped.
 
 - **Installing:** iPhone and iPad: Safari › Share › Add to Home Screen (needs iOS 16.4 or later; iPhone only allows web notifications for Home Screen apps). Android and computers: the browser's Install app option, or the button in the reminder panel. `manifest.webmanifest`, `icons/` and `sw.js` make the site installable. `sw.js` only shows notifications; it caches nothing.
+- **In the iPhone app:** no server and no account needed. `js/native.js` books the next 30 days of reminders on the phone with `@capacitor/local-notifications`, and every visit books them again, skipping today. The setup below is only for the website.
 - **How it's sent:** each phone saves a push token in `users/{uid}/devices/{id}`. `.github/workflows/reminders.yml` runs every 30 minutes and `scripts/reminders/send.mjs` sends through Firebase Cloud Messaging to each phone whose time has come (at most 3 hours late, once a day). All free: FCM and the Firestore reads fit the Spark plan, and Actions are free for a public repository.
 
 **One-time setup** (until then the panel says "Reminders are coming soon"):

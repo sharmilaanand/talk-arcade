@@ -114,3 +114,38 @@ test('in the browser (not installed) there is no invite on the home screen', asy
   await expect(page.locator('#rmAsk')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+// iPhone app: js/native.js books the reminders on the phone, so no account or server is needed
+function fakeNative() {
+  const log = JSON.parse(sessionStorage.getItem('__ln') || '[]');
+  const keep = e => { log.push(e); sessionStorage.setItem('__ln', JSON.stringify(log)); };
+  window.NATIVE = {
+    hasGoogle: false, hasBoth: false, engine: () => 'web', setEngine: () => {}, takeToken: () => null,
+    remind: {
+      state: async () => 'prompt',
+      ask: async () => true,
+      cancel: async () => keep({ cancel: true }),
+      schedule: async (time, msg, openedToday) => keep({ time, title: msg.title, openedToday }),
+      now: async (title) => keep({ now: title }),
+    },
+  };
+}
+
+test('in the iPhone app, a parent without an account books reminders on the phone', async ({ page }) => {
+  await page.addInitScript(fakeNative);
+  const errors = await open(page, { mode: 'guest' });
+  await expect(page.locator('#rmAsk')).toBeVisible();
+  await settings(page);
+  await page.locator('#rmTime').selectOption('17:30');
+  await page.locator('#rmOn').check();
+  await expect(page.locator('#rmBox')).toContainText('around 5:30 PM');
+  let log = await page.evaluate(() => JSON.parse(sessionStorage.getItem('__ln')));
+  expect(log).toContainEqual({ time: '17:30', title: 'Time to talk with Veer! 🗣️', openedToday: true });
+  expect(log).toContainEqual({ now: 'Reminders are on' });
+  await page.locator('#rmTime').selectOption('19:00');
+  await expect(page.locator('#rmMsg')).toContainText('7:00 PM');
+  await page.locator('#rmOn').uncheck();
+  log = await page.evaluate(() => JSON.parse(sessionStorage.getItem('__ln')));
+  expect(log.slice(-2)).toEqual([{ time: '19:00', title: 'Time to talk with Veer! 🗣️', openedToday: true }, { cancel: true }]);
+  expect(errors).toEqual([]);
+});
