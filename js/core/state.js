@@ -30,7 +30,12 @@ migrate();try{localStorage.setItem(LSKEY,JSON.stringify(ST))}catch(e){}
 function applyLook(){document.documentElement.classList.toggle('calm',!!ST.calm);document.documentElement.classList.toggle('big',!!ST.big)}
 function bumpDay(){const t=today();if(ST.lastDay===t)return;ST.streak=(ST.lastDay===dayKey(1))?ST.streak+1:1;ST.lastDay=t}
 function tier(w){return Math.min(3,1+Math.floor((ST.sessions[w]||0)/3))}
-function unlocked(i){const wl=WL();if(ST.unlockAll||wl[i].free)return true;let j=i-1;while(j>=0&&wl[j].free)j--;if(j<0)return true;return (ST.sessions[wl[j].id]||0)>=2}
+/* a world opens once the world before it has been played to the end UNLOCK_AT times; replaying the same world counts */
+const UNLOCK_AT=2;
+function unlocked(i){const wl=WL();if(ST.unlockAll||wl[i].free)return true;let j=i-1;while(j>=0&&wl[j].free)j--;if(j<0)return true;return (ST.sessions[wl[j].id]||0)>=UNLOCK_AT}
+/* the small line on a world card: how often he has played it, or what is left to do to open it */
+function worldNote(i){const wl=WL(),s=ST.sessions[wl[i].id]||0;if(unlocked(i))return 'Level '+tier(wl[i].id)+' · '+(s?'played '+s+' time'+(s===1?'':'s'):'not played yet');
+ const done=ST.sessions[wl[i-1].id]||0,left=UNLOCK_AT-done;return 'Locked: play '+wl[i-1].name+' '+left+(done?' more':'')+' time'+(left===1?'':'s')}
 function rank(){let r=RANKS[0],n=null;for(let i=0;i<RANKS.length;i++)if(ST.stars>=RANKS[i][0]){r=RANKS[i];n=RANKS[i+1]||null}return{r,n}}
 function header(){$('hStars').textContent=ST.stars;$('hStreak').textContent=ST.lastDay===today()||ST.lastDay===dayKey(1)?ST.streak:0}
 
