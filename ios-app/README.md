@@ -37,7 +37,6 @@ needs that same Firebase app, and Apple turned on under Authentication › Sign-
 ## Before the App Store (not needed for TestFlight)
 
 - Deleting an account must also revoke its Sign in with Apple token.
-- A contact address in `privacy.html`.
 
 ## On this computer
 
