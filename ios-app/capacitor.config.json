@@ -1,0 +1,7 @@
+{
+  "appId": "in.speechmantra.app",
+  "appName": "Speech Mantra",
+  "webDir": "www",
+  "loggingBehavior": "debug",
+  "ios": { "contentInset": "always" }
+}

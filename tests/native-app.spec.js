@@ -1,0 +1,122 @@
+// The iPhone app's extra layer (js/native.js), run in Chromium with an iPhone user agent and fake iPhone plugins.
+// The real plugins are checked on a simulated iPhone in .github/workflows/ios.yml.
+const { test, expect, devices } = require('@playwright/test');
+const path = require('path');
+const installFakes = require('./fakes');
+const { defaultBrowserType, ...iphone } = devices['iPhone 13'];
+test.use(iphone);
+
+async function open(page, { engine, seed } = {}) {
+  const errors = [];
+  page.on('pageerror', e => errors.push(String(e)));
+  await page.route(/^https?:\/\/(?!localhost)/, r => r.abort());
+  await page.addInitScript(installFakes, { speed: 1 });
+  await page.addInitScript(() => {
+    // Safari's engine in the app: a real event target, like the browser's
+    const Base = window.webkitSpeechRecognition;
+    window.webkitSpeechRecognition = class extends Base {
+      addEventListener(n, f) { (this._l = this._l || {})[n] = f; }
+      start() { window.__webStarts = (window.__webStarts || 0) + 1; if (window.__webBlocked) { const e = { error: 'service-not-allowed' }; setTimeout(() => { this._l && this._l.error && this._l.error(e); this.onerror && this.onerror(e); this.onend && this.onend({}); }, 1); } else super.start(); }
+    };
+    delete window.SpeechRecognition;
+    // Apple's recognizer: one session at a time, and it takes a moment to let go of the mic
+    const L = {}, emit = (n, e) => (L[n] || []).forEach(f => f(e));
+    const S = window.__sr = { live: false, starts: 0, clash: 0, perm: 'granted', emit, say(t) { emit('partialResults', { matches: [t] }); } };
+    window.Capacitor = { Plugins: {
+      SpeechRecognition: {
+        addListener: async (n, f) => { (L[n] = L[n] || []).push(f); return { remove() {} }; },
+        requestPermissions: async () => ({ speechRecognition: S.perm }),
+        start: async o => { if (S.live) { S.clash++; throw new Error('already running'); } S.live = true; S.starts++; S.opts = o; setTimeout(() => emit('listeningState', { status: 'started' }), 5); },
+        stop: async () => { await new Promise(r => setTimeout(r, 60)); if (S.live) { S.live = false; emit('listeningState', { status: 'stopped' }); } },
+      },
+      ParentSignIn: {
+        apple: async () => { if (window.__cancel) throw Object.assign(new Error('x'), { code: 'cancelled' }); return { idToken: 'apple-token', nonce: 'raw-nonce' }; },
+        google: async () => ({ idToken: 'google-token' }),
+      },
+    } };
+  });
+  await page.addInitScript({ path: path.join(__dirname, '..', 'js', 'native.js') });
+  await page.addInitScript(({ engine, seed }) => {
+    if (sessionStorage.getItem('__seeded')) return;
+    sessionStorage.setItem('__seeded', '1');
+    localStorage.clear();
+    if (engine) localStorage.setItem('sm_engine', engine);
+    if (seed) { localStorage.setItem('sm_mode', 'guest'); localStorage.setItem('sm_setup', '1'); localStorage.setItem('talkarcade', JSON.stringify({ name: 'Test', unlockAll: true, music: false })); }
+  }, { engine, seed });
+  await page.goto('/');
+  if (seed) { const s = page.locator('#splash'); if (await s.isVisible().catch(() => false)) await s.tap(); await expect(page.locator('#vHome')).toBeVisible(); }
+  return errors;
+}
+
+test('Apple recognizer: hears a phrase, ends it after a pause, and listens again without a clash', async ({ page }) => {
+  const errors = await open(page, { engine: 'apple', seed: true });
+  await page.evaluate(() => { window.__heard = []; onHeard = t => window.__heard.push(t); startMic(); });
+  await expect.poll(() => page.evaluate(() => listening)).toBe(true);
+  expect(await page.evaluate(() => __sr.opts.language)).toBe('en-IN');
+  await page.evaluate(() => { __sr.say('add the'); __sr.say('add the lights'); });
+  await expect.poll(() => page.evaluate(() => window.__heard), { timeout: 8000 }).toEqual(['add the lights']);
+  await expect.poll(() => page.evaluate(() => __sr.live && listening && __sr.starts)).toBeGreaterThan(1);
+  await page.evaluate(() => __sr.say('red ball'));
+  await expect.poll(() => page.evaluate(() => window.__heard), { timeout: 8000 }).toEqual(['add the lights', 'red ball']);
+  // off and straight back on: the new session waits for the old one
+  await page.evaluate(() => { stopMic(); startMic(); });
+  await expect.poll(() => page.evaluate(() => __sr.live && listening)).toBe(true);
+  expect(await page.evaluate(() => __sr.clash)).toBe(0);
+  await page.evaluate(() => stopMic());
+  await expect.poll(() => page.evaluate(() => __sr.live)).toBe(false);
+  expect(errors).toEqual([]);
+});
+
+test('Apple recognizer: silence is not shown as a fault, and no permission says where to turn it on', async ({ page }) => {
+  await open(page, { engine: 'apple', seed: true });
+  await page.evaluate(() => startMic());
+  await expect.poll(() => page.evaluate(() => listening)).toBe(true);
+  await page.evaluate(() => { __sr.live = false; __sr.emit('error', { code: 'KAFASSISTANTERRORDOMAIN_1110' }); __sr.emit('listeningState', { status: 'stopped' }); });
+  await expect.poll(() => page.evaluate(() => __sr.starts)).toBe(2);
+  expect(await page.evaluate(() => micOn)).toBe(true);
+  await page.evaluate(() => { stopMic(); __sr.perm = 'denied'; });
+  await expect.poll(() => page.evaluate(() => __sr.live)).toBe(false);
+  await page.evaluate(() => { let m = ''; heardMsg = h => { window.__msg = h; }; lastTap = Date.now(); startMic(); });
+  await expect.poll(() => page.evaluate(() => window.__msg || '')).toContain('Speech Mantra');
+});
+
+test('Safari engine is used first; if the iPhone blocks it in the app, the next tap uses Apple’s', async ({ page }) => {
+  await open(page, { seed: true });
+  expect(await page.evaluate(() => NATIVE.engine())).toBe('web');
+  await page.evaluate(() => { window.__webBlocked = true; startMic(); });
+  await expect.poll(() => page.evaluate(() => NATIVE.engine())).toBe('apple');
+  await page.evaluate(() => startMic());
+  await expect.poll(() => page.evaluate(() => __sr.live)).toBe(true);
+  expect(await page.evaluate(() => window.__webStarts)).toBe(1);
+});
+
+test('Sign in with Apple passes its token and nonce to Firebase, also from guest mode', async ({ page }) => {
+  const errors = await open(page, { seed: true });
+  await page.addInitScript(() => {
+    window.FBX = { onUser: cb => { window.__user = cb; setTimeout(() => cb(null), 5); }, signInWithToken: async (t, n) => { window.__cred = [t, n]; __user({ uid: 'u1', email: 'a@b.c' }); }, listKids: async () => [], getMeta: async () => null, getScripts: async () => null, isAdmin: async () => false };
+  });
+  await page.evaluate(() => { localStorage.removeItem('sm_mode'); ACCT.mode = ''; authView(); });
+  await expect(page.locator('#gIn')).toHaveCount(0); // no Google button until its iPhone client ID is filled in
+  await page.evaluate(() => { window.__cancel = true; });
+  await page.locator('#aplIn').tap();
+  await expect(page.locator('#authMsg')).toContainText('cancelled');
+  await page.evaluate(() => { window.__cancel = false; localStorage.setItem('sm_mode', 'guest'); });
+  await page.locator('#aplIn').tap();
+  await expect(page.locator('#vAuth')).toContainText('Create a parent PIN');
+  expect(await page.evaluate(() => window.__cred)).toEqual(['apple-token', 'raw-nonce']);
+  expect(await page.evaluate(() => sessionStorage.getItem('sm_ntok'))).toBe(null);
+  expect(errors).toEqual([]);
+});
+
+test('Parent corner: choose how the phone listens, and open the privacy policy and come back', async ({ page }) => {
+  await open(page, { seed: true });
+  await page.evaluate(() => { PTAB = 'set'; parent(); });
+  await page.locator('#sEng').selectOption('apple');
+  expect(await page.evaluate(() => NATIVE.engine())).toBe('apple');
+  await expect(page.locator('#micTestOut')).toContainText('Apple speech recognizer');
+  await page.locator('.ptab[data-t="help"]').tap();
+  await page.locator('#vParent a[href="privacy.html"]').tap();
+  await expect(page.locator('h1')).toHaveText('Speech Mantra privacy policy');
+  await page.locator('.back').tap();
+  await expect(page.locator('#vHome')).toBeVisible();
+});

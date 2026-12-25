@@ -16,6 +16,7 @@ There is no build step. `index.html` loads one style file and a list of plain sc
 | `js/parent/` | Parent corner, PIN and photo cropper, the Sentence editor (`scripts-admin.js`) and Feedback (`feedback.js`) |
 | `js/core/scripts.js` | The list of every editable sentence and how a therapist's changes are applied |
 | `js/firebase.js` | Firebase sign-in and cloud save (an ES module) |
+| `ios-app/` | The iPhone app: this site packed with Capacitor, and how to send it to TestFlight ([README](ios-app/README.md)). Its app-only code is `js/native.js` |
 | `tests/` | Playwright smoke tests with a fake microphone and voice |
 
 ### Adding a theme

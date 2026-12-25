@@ -8,11 +8,15 @@ try{
  const app=initializeApp(cfg),auth=A.initializeAuth(app,{persistence:A.browserLocalPersistence});
  let db;try{db=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(e){db=F.getFirestore(app)}
  const prov=new A.GoogleAuthProvider();prov.setCustomParameters({prompt:'select_account'});
+ /* a Google token, or with a nonce, an Apple one (iPhone app) */
+ const cred=(t,nonce)=>nonce===undefined?A.GoogleAuthProvider.credential(t):new A.OAuthProvider('apple.com').credential({idToken:t,rawNonce:nonce});
+ const reauth=async u=>{if(!window.NATIVE)return A.reauthenticateWithPopup(u,prov,A.browserPopupRedirectResolver);
+  const p=u.providerData.some(d=>d.providerId==='apple.com')?'apple':'google',t=await NATIVE.token(p);return A.reauthenticateWithCredential(u,cred(t.idToken,p==='apple'?t.nonce:undefined))};
  const kidsCol=uid=>F.collection(db,'users',uid,'children');
  window.FBX={
   onUser:cb=>A.onAuthStateChanged(auth,cb),
   signIn:async()=>{try{return await A.signInWithPopup(auth,prov,A.browserPopupRedirectResolver)}catch(e){if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'))return A.signInWithRedirect(auth,prov,A.browserPopupRedirectResolver);throw e}},
-  signInWithToken:t=>A.signInWithCredential(auth,A.GoogleAuthProvider.credential(t)),
+  signInWithToken:(t,nonce)=>A.signInWithCredential(auth,cred(t,nonce)),
   signOut:()=>A.signOut(auth),
   listKids:async uid=>{const q=await F.getDocs(kidsCol(uid));return q.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(a.created||0)-(b.created||0))},
   addKid:async(uid,data)=>{const ref=F.doc(kidsCol(uid));const v=Object.assign({},data,{created:Date.now(),updated:Date.now()});await F.setDoc(ref,v);return Object.assign({id:ref.id},v)},
@@ -31,7 +35,7 @@ try{
   feedbackList:async n=>{const q=await F.getDocs(F.query(F.collection(db,'feedback'),F.orderBy('at','desc'),F.limit(n||300)));return q.docs.map(d=>Object.assign({key:d.id},d.data()))},
   setFeedbackStatus:(id,status)=>F.updateDoc(F.doc(db,'feedback',id),{status}),
   deleteAll:async uid=>{const q=await F.getDocs(kidsCol(uid));for(const d of q.docs)await F.deleteDoc(d.ref);await F.deleteDoc(F.doc(db,'users',uid));
-   try{await A.deleteUser(auth.currentUser)}catch(e){if(e&&e.code==='auth/requires-recent-login'){await A.reauthenticateWithPopup(auth.currentUser,prov,A.browserPopupRedirectResolver);await A.deleteUser(auth.currentUser)}else throw e}}
+   try{await A.deleteUser(auth.currentUser)}catch(e){if(e&&e.code==='auth/requires-recent-login'){await reauth(auth.currentUser);await A.deleteUser(auth.currentUser)}else throw e}}
  };
   dispatchEvent(new Event('fbx-ready'));
 }catch(e){console.warn('Firebase failed to load',e)}
