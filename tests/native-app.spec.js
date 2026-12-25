@@ -27,6 +27,8 @@ async function open(page, { engine, seed } = {}) {
         addListener: async (n, f) => { (L[n] = L[n] || []).push(f); return { remove() {} }; },
         requestPermissions: async () => ({ speechRecognition: S.perm }),
         start: async o => { if (S.live) { S.clash++; throw new Error('already running'); } S.live = true; S.starts++; S.opts = o; setTimeout(() => emit('listeningState', { status: 'started' }), 5); },
+        // like the real plugin: hands over its words at once and lets go of the mic
+        forceStop: async () => { if (!S.live) return; if (S.txt) S.say(S.txt); S.live = false; S.forced = (S.forced || 0) + 1; emit('listeningState', { status: 'stopped' }); },
         stop: async () => { await new Promise(r => setTimeout(r, 60)); if (S.live) { S.live = false; emit('listeningState', { status: 'stopped' }); } },
       },
       ParentSignIn: {
@@ -64,6 +66,32 @@ test('Apple recognizer: hears a phrase, ends it after a pause, and listens again
   expect(await page.evaluate(() => __sr.clash)).toBe(0);
   await page.evaluate(() => stopMic());
   await expect.poll(() => page.evaluate(() => __sr.live)).toBe(false);
+  expect(errors).toEqual([]);
+});
+
+test('Apple recognizer: it hears the kids on screen, but only the child’s own words count', async ({ page }) => {
+  const errors = await open(page, { engine: 'apple', seed: true });
+  await page.evaluate(() => {
+    // a voice that takes 1 s a line, and Apple's recognizer writing down all it hears in one session, 600 ms late
+    const ss = window.speechSynthesis, S = __sr, start = window.Capacitor.Plugins.SpeechRecognition.start;
+    window.Capacitor.Plugins.SpeechRecognition.start = o => { S.txt = ''; return start(o); };
+    S.hear = t => { if (!S.live) return false; const n = S.starts; S.txt = (S.txt + ' ' + t).trim(); setTimeout(() => { if (S.live && S.starts === n) S.say(S.txt); }, 600); return true; };
+    window.__said = []; window.__shown = []; window.__quietLines = 0;
+    ss.speak = u => { const go = () => { if (ss.speaking) return setTimeout(go, 20); ss.speaking = true; window.__said.push(u.text); if (S.live) window.__quietLines++; setTimeout(() => { S.hear(u.text); ss.speaking = false; u.onend && u.onend({}); }, 1000); }; setTimeout(go, 1); };
+    const show = showHeard; showHeard = () => { window.__shown.push((heardText + ' ' + partial).trim()); show(); };
+    startWorld(0);
+    const c = { kind: 'pic', pic: 'gift', m: 'My favourite is the present.', keys: ['present'], goalWords: 4, q: 'What is your favourite?' };
+    SES.cards = [c, c]; card();
+  });
+  await expect.poll(() => page.evaluate(() => window.__said.includes('Can you say: My favourite is the present?')), { timeout: 20000 }).toBe(true);
+  await page.waitForTimeout(5000);
+  expect(await page.evaluate(() => ({ shown: window.__shown, tries: SES.tries }))).toEqual({ shown: [], tries: 0 });
+  // the mic is off whenever a kid on screen talks (with it on, the iPhone plays them very quietly)
+  expect(await page.evaluate(() => window.__quietLines)).toBe(0);
+  await expect(page.locator('#micBtn')).toContainText('Listening');
+  expect(await page.evaluate(() => __sr.hear('my favourite is the present'))).toBe(true);
+  await expect.poll(() => page.evaluate(() => SES.tries), { timeout: 8000 }).toBe(1);
+  expect(await page.evaluate(() => ({ heard: ST.log[0].a, ok: ST.log[0].ok, clash: __sr.clash }))).toEqual({ heard: 'my favourite is the present', ok: 1, clash: 0 });
   expect(errors).toEqual([]);
 });
 
