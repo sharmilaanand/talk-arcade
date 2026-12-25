@@ -20,7 +20,7 @@ function sceneHTML(inner,opts){
   '<div class="fx" id="fx"></div>'+
   '<div class="hud bot"><button class="mic" id="micBtn">'+ICON.mic+'<span>Talk</span></button><button class="hb mus" id="musBtn" aria-label="Music">'+ICON.music+'</button><span class="sp"></span>'+(opts.buttons||'')+'</div>'+
  '</div>'+(below?'<div class="you below" id="heardBox"></div>':'')+
- '<div class="small under" id="altRow"><button class="link" id="saidBtn">I said it</button>'+(opts.noType?'':'<button class="link" id="typeBtn">Type what he said</button>')+'<span class="note" id="micNote"'+(micAvailable()?' hidden':'')+'>Microphone not available here, so use “I said it”.</span></div>'+
+ '<div class="small under" id="altRow"><button class="link" id="saidBtn"'+(saidOff()?' hidden':'')+'>I said it</button>'+(opts.noType?'':'<button class="link" id="typeBtn">Type what he said</button>')+'<span class="note" id="micNote"'+(micAvailable()?' hidden':'')+'>Microphone not available here, so use “I said it”.</span></div>'+
  (opts.noType?'':'<form class="typed" id="typeForm" hidden><input id="typeIn" type="text" autocomplete="off" placeholder="What did he say?"><button class="go">Add</button></form>');
 }
 function castIn(l,r){LEFT=l;RIGHT=r;const L=$('kidL'),R=$('kidR');L.innerHTML=CAST[l].svg+'<b class="tag">'+l+'</b>';R.innerHTML=CAST[r].svg+'<b class="tag">'+r+'</b>';L.dataset.n=l;R.dataset.n=r;L.classList.toggle('photo',!!CAST[l].photo);R.classList.toggle('photo',!!CAST[r].photo);requestAnimationFrame(()=>requestAnimationFrame(()=>{L.classList.add('in');R.classList.add('in')}))}
