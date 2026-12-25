@@ -64,6 +64,7 @@ async function seLoadLog(){SE.log=null;
 function seCSV(){const rows=[['Theme','World','Item','Field','Target words','Original','Now','Changed']],q=s=>'"'+String(s==null?'':s).replace(/"/g,'""')+'"';
  for(const g of seGroups())for(const it of g.items)for(const f of it.fields)rows.push([THEMES[g.th]?THEMES[g.th].name:'All',g.w.name,it.label,f.label,f.lvl||'',f.def,seCur(f.id),seCur(f.id)!==f.def?'yes':'']);
  const blob=new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}),a=document.createElement('a');
+ if(window.NATIVE){NATIVE.shareFile(blob,'speech-mantra-sentences-'+today()+'.csv');return}
  a.href=URL.createObjectURL(blob);a.download='speech-mantra-sentences-'+today()+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 async function seSave(){const ids=Object.keys(SE.pending);if(!ids.length||!seCan())return;
  const note=($('seNote')&&$('seNote').value.trim().slice(0,300))||'',by=seBy(),at=Date.now(),ov=Object.assign({},SCRIPT_OV),logs=[];

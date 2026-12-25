@@ -78,6 +78,7 @@ function parent(){
   '<ol class="msteps"><li>Type a new name in the <b>Name</b> box.</li><li>Tap <b>Upload photo</b> and pick a clear, front-facing photo.</li><li>Drag and zoom so only the head fits in the circle, then save.</li><li>Tap <b>Use the drawing</b> any time to go back to the cartoon face.</li></ol>'+facesHTML()+'</div></section>'+
  '<section class="pt" data-t="set">'+remindHTML()+('<div class="panel"><h3 class="ph">Speech and listening</h3><div class="set">'+
   '<label>Language and accent<select id="sLang">'+LANGS.map(([v,l])=>'<option value="'+v+'"'+((ST.lang||'en-IN')===v?' selected':'')+'>'+l+'</option>').join('')+'</select></label><p class="note" style="margin:-4px 0 0">Used for the mic and the kids’ voices. Indian English is the default.</p>'+
+  (window.NATIVE&&NATIVE.hasBoth?'<label>How the phone listens<select id="sEng">'+[['web','Safari speech (like the website)'],['apple','Apple speech recognizer']].map(([v,l])=>'<option value="'+v+'"'+(NATIVE.engine()===v?' selected':'')+'>'+l+'</option>').join('')+'</select></label><p class="note" style="margin:-4px 0 0">If it misses his words, try the other one, then test the microphone below.</p>':'')+
   '<label>How close his words must be<select id="sStrict">'+[['gentle','Gentle (best for Indian English)'],['normal','Normal'],['strict','Strict']].map(([v,l])=>'<option value="'+v+'"'+((ST.strict||'gentle')===v?' selected':'')+'>'+l+'</option>').join('')+'</select></label>'+
   '<label>Extra tries per sentence<select id="sRet">'+[0,1,2,3,99].map(v=>'<option value="'+v+'"'+(ST.retries===v?' selected':'')+'>'+(v===99?'Until he says it':v)+'</option>').join('')+'</select></label>'+
   '<label>Times to say each sentence<select id="sReps">'+[1,2,3,4,5].map(v=>'<option'+(ST.reps===v?' selected':'')+'>'+v+'</option>').join('')+'</select></label>'+
@@ -108,7 +109,7 @@ function parent(){
   '<li>Sentence length follows <b>Target words per sentence</b> in the Profile tab (2 to 5 words, 3 to start). Every world adapts to it. The next world opens after 2 missions.</li><li>At the end of each mission he says “open the surprise gift” to unwrap a sticker. After 2 tries it opens anyway.</li>'+
   '<li>Hands-free: tapping a world turns the mic on, and it stays on for the whole mission. The app listens after he finishes talking. He can say “help”, “again” or “next” instead of tapping. Tap the mic button to pause listening.</li><li>If the mic can’t hear him, tap “I said it” or type what he said, so his practice still counts.</li>'+
   (ACCT.mode==='cloud'?'<li>Progress saves to your account, so it follows him to any device you sign in on.</li>':'<li>Progress is saved only on this device and browser. Sign in to keep it safe in the cloud.</li>')+
- '</ul><p class="note">This is a practice tool, not therapy. Share the “words per answer” trend with his speech therapist.</p></div>')+'</section>';
+ '</ul><p class="note">This is a practice tool, not therapy. Share the “words per answer” trend with his speech therapist.</p><p class="note"><a href="privacy.html">Privacy policy</a></p></div>')+'</section>';
  const tabGo=k=>{PTAB=k;document.querySelectorAll('.ptab').forEach(b=>{b.classList.toggle('on',b.dataset.t===k);if(b.dataset.t===k){const st=b.parentNode;st.scrollLeft=b.offsetLeft-(st.clientWidth-b.offsetWidth)/2}});document.querySelectorAll('.pt').forEach(x=>x.hidden=x.dataset.t!==k)};
  document.querySelectorAll('.ptab').forEach(b=>b.onclick=()=>{tabGo(b.dataset.t);scrollTo(0,0)});tabGo(PTAB);
  $('pBack').onclick=home;
@@ -119,6 +120,7 @@ function parent(){
  bindRemind();
  $('sName').oninput=e=>{ST.name=e.target.value.trim().slice(0,20);save();document.querySelectorAll('.pName').forEach(n=>n.textContent=ST.name||'Add your child’s name')};
  bind('sLang',e=>{ST.lang=e.target.value;SRLANG=ST.lang;save()});
+ if($('sEng'))bind('sEng',e=>{stopMic();NATIVE.setEngine(e.target.value);$('micTestOut').textContent='Mic: '+micEngine()+'. Tap the button and say “hello”.'});
  bind('sStrict',e=>{ST.strict=e.target.value;save()});
  bind('sRet',e=>{ST.retries=+e.target.value;save()});
  bind('sReps',e=>{ST.reps=+e.target.value;save()});

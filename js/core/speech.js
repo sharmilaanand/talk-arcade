@@ -30,7 +30,7 @@ let DBGON=/debug/.test(location.search+location.hash);let DBGL=[];function DBG(m
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);if(IOS)document.documentElement.classList.add('ios');
 let lastTap=0,micErr='';document.addEventListener('pointerdown',()=>{lastTap=Date.now()},true);document.addEventListener('touchend',()=>{lastTap=Date.now()},true);
-const micEngine=()=>DICT?'Claude dictation':SR?(IOS?'Safari speech (iPhone mode)':'Browser speech'):'none';
+const micEngine=()=>window.NATIVE?(NATIVE.engine()==='apple'?'Apple speech recognizer':'Safari speech'):DICT?'Claude dictation':SR?(IOS?'Safari speech (iPhone mode)':'Browser speech'):'none';
 let SRLANG='en-IN',NORES=0,micDenied=false,micOn=false,listening=false,heardText='',partial='',rec=null,silence=null,onHeard=null,restartT=null;
 function micAvailable(){return !!(DICT||SR)}
 function dropInput(){heardText='';partial='';clearTimeout(silence)}
@@ -64,7 +64,7 @@ function startMic(){
 }
 function stopMic(){micOn=false;clearTimeout(silence);clearTimeout(restartT);const r0=rec;whenQuiet(()=>{if(micOn)return;if(DICT){DICT.stop().catch(()=>{})}else if(r0){try{r0.stop()}catch(e){}}});listening=false;setMicUI()}
 function micTap(){DBG('tap mic');if(micOn&&listening)stopMic();else{micDenied=false;whenQuiet(startMic)}}
-function micFail(code){const tip=code==='not_granted'||code==='not-allowed'?'Microphone permission is off. On iPhone: Settings › Apps › Safari › Microphone › Allow, then reload. ':code==='service-not-allowed'?'Speech recognition is off. On iPhone: Settings › General › Keyboard › turn on Enable Dictation (and allow Siri & Dictation in Screen Time). ':code==='audio-capture'?'Another app may be using the microphone. Close it and tap Talk. ':'';
+function micFail(code){const tip=code==='not_granted'||code==='not-allowed'?(window.NATIVE?'Microphone permission is off. On iPhone: Settings › Apps › Speech Mantra › turn on Microphone and Speech Recognition. ':'Microphone permission is off. On iPhone: Settings › Apps › Safari › Microphone › Allow, then reload. '):code==='service-not-allowed'?'Speech recognition is off. On iPhone: Settings › General › Keyboard › turn on Enable Dictation (and allow Siri & Dictation in Screen Time). ':code==='audio-capture'?'Another app may be using the microphone. Close it and tap Talk. ':'';
  heardMsg('<span class="t">The microphone isn’t working here.</span><div class="note">'+tip+'Say it out loud anyway, then tap “I said it”.<br><small>Mic: '+esc(micEngine())+(code?' · '+esc(String(code)):'')+'</small></div>')}
 function refreshMicNote(){const n=$('micNote');if(n)n.hidden=micAvailable()}
 const CMD=(t,re)=>W(t).length<=4&&re.test(' '+W(t).join(' ')+' ');
