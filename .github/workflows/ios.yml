@@ -13,6 +13,9 @@ jobs:
   check:
     if: github.event_name == 'pull_request'
     runs-on: macos-26
+    concurrency:
+      group: iphone-check-${{ github.ref }}
+      cancel-in-progress: true
     timeout-minutes: 40
     defaults:
       run:
@@ -42,10 +45,9 @@ jobs:
         timeout-minutes: 6
         run: |
           xcrun simctl install "$ID" build/Build/Products/Debug-iphonesimulator/App.app
-          nohup xcrun simctl launch --console "$ID" in.speechmantra.app > app.log 2>&1 < /dev/null &
+          xcrun simctl launch --console-pty "$ID" in.speechmantra.app > app.log 2>&1 &
           for i in $(seq 90); do grep -q SMEND app.log && break; sleep 2; done
           xcrun simctl io "$ID" screenshot screen.png || true
-          xcrun simctl terminate "$ID" in.speechmantra.app || true
           node scripts/ci-check.js --read app.log
       - uses: actions/upload-artifact@v4
         if: always()
