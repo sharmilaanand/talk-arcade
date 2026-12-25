@@ -13,6 +13,7 @@ async function say(t,o){o=o||{};if(!ST.voiceOn||!t||$('vPlay').hidden)return;con
  try{let done=false;if(TTS&&!listening&&(!o.kid||!('speechSynthesis' in window))){try{await TTS.speak(t,Object.assign({rate:Math.max(.7,Math.min(1.5,ST.rate)),language:'en'},o.voice?{voice:o.voice}:{}));done=true}catch(e){if(id!==speakId||(e&&e.code==='viewer_stopped'))done=true}}
   /* iPhone: the last line is left to finish (see ttsStop), so wait for it; a line that went stale meanwhile is not said */
   if(!done&&IOS){const t1=Date.now();while(ttsBusy()&&id===speakId&&Date.now()-t1<6000)await new Promise(r=>setTimeout(r,100));if(id!==speakId)done=true}
+  if(!done){await micOffToTalk();if(id!==speakId)done=true}
   if(!done)await sysSay(t,o.pitch,o.kid,o.rate)}
  finally{DBG('say done '+(id===speakId));if(id===speakId){talking=false;dropInput();yourTurn(o.ask?300:1700)}}}
 /* Whose turn it is. The mic hears the phone's own speaker, and a listening session keeps (and sends late) everything
@@ -21,9 +22,13 @@ async function say(t,o){o=o||{};if(!ST.voiceOn||!t||$('vPlay').hidden)return;con
    for a new session, which can only hear the child. */
 let turnT=null;
 function staleMic(){if(rec)rec._stale=true}
+/* end a session and drop its words; its onend starts the next one once the kids are quiet */
+function endSession(r){r._bye=true;try{r.abort()}catch(e){}}
+/* the iPhone app's Apple recognizer: wait (1.5 seconds at most) until it has let go of the mic, so the voice plays at full volume */
+async function micOffToTalk(){const r=rec;if(!r||!r.offToTalk||r._over)return;if(!r._bye)endSession(r);const t1=Date.now();while(!r._over&&Date.now()-t1<1500)await new Promise(q=>setTimeout(q,30))}
 function yourTurn(ms){quietUntil=Date.now()+ms;clearTimeout(turnT);turnT=setTimeout(freshMic,ms);setMicUI()}
 function freshMic(){if(talking||ttsBusy()){clearTimeout(turnT);turnT=setTimeout(freshMic,100);return}
- const r=rec;if(micOn&&!DICT&&r&&r._stale&&!r._over&&!r._bye){r._bye=true;DBG('new mic session');try{r.abort()}catch(e){}
+ const r=rec;if(micOn&&!DICT&&r&&r._stale&&!r._over&&!r._bye){DBG('new mic session');endSession(r);
   /* normally onend starts the new session; if the old one never says it ended, start anyway */
   setTimeout(()=>{if(rec===r&&!r._over&&micOn){r._over=true;listening=false;startSR()}},2500)}
  setMicUI()}

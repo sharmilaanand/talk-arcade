@@ -22,7 +22,8 @@ window.NATIVE=(()=>{
   AppleSR.addListener('listeningState',e=>{if(!cur)return;if(e.status==='started')cur._started();else if(e.status==='stopped')cur._ended()})]))}
  const QUIET=1500; /* the phrase is over after this long with no new words */
  class AppleRecognition{
-  constructor(){this.lang='en-IN';this.maxAlternatives=1;this._m=[];this._live=false}
+  /* while Apple's recognizer has the mic, the iPhone plays the kids' voices quietly, so speech.js turns it off before they talk */
+  constructor(){this.offToTalk=true;this.lang='en-IN';this.maxAlternatives=1;this._m=[];this._live=false}
   start(){if(this._live)throw new Error('already started');this._live=true;this._m=[];this._halt=this._drop=false;this._go()}
   async _go(){
    await idle;if(this._halt)return this._finish();

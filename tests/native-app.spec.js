@@ -76,8 +76,8 @@ test('Apple recognizer: it hears the kids on screen, but only the child’s own 
     const ss = window.speechSynthesis, S = __sr, start = window.Capacitor.Plugins.SpeechRecognition.start;
     window.Capacitor.Plugins.SpeechRecognition.start = o => { S.txt = ''; return start(o); };
     S.hear = t => { if (!S.live) return false; const n = S.starts; S.txt = (S.txt + ' ' + t).trim(); setTimeout(() => { if (S.live && S.starts === n) S.say(S.txt); }, 600); return true; };
-    window.__said = []; window.__shown = [];
-    ss.speak = u => { const go = () => { if (ss.speaking) return setTimeout(go, 20); ss.speaking = true; window.__said.push(u.text); setTimeout(() => { S.hear(u.text); ss.speaking = false; u.onend && u.onend({}); }, 1000); }; setTimeout(go, 1); };
+    window.__said = []; window.__shown = []; window.__quietLines = 0;
+    ss.speak = u => { const go = () => { if (ss.speaking) return setTimeout(go, 20); ss.speaking = true; window.__said.push(u.text); if (S.live) window.__quietLines++; setTimeout(() => { S.hear(u.text); ss.speaking = false; u.onend && u.onend({}); }, 1000); }; setTimeout(go, 1); };
     const show = showHeard; showHeard = () => { window.__shown.push((heardText + ' ' + partial).trim()); show(); };
     startWorld(0);
     const c = { kind: 'pic', pic: 'gift', m: 'My favourite is the present.', keys: ['present'], goalWords: 4, q: 'What is your favourite?' };
@@ -86,6 +86,8 @@ test('Apple recognizer: it hears the kids on screen, but only the child’s own 
   await expect.poll(() => page.evaluate(() => window.__said.includes('Can you say: My favourite is the present?')), { timeout: 20000 }).toBe(true);
   await page.waitForTimeout(5000);
   expect(await page.evaluate(() => ({ shown: window.__shown, tries: SES.tries }))).toEqual({ shown: [], tries: 0 });
+  // the mic is off whenever a kid on screen talks (with it on, the iPhone plays them very quietly)
+  expect(await page.evaluate(() => window.__quietLines)).toBe(0);
   await expect(page.locator('#micBtn')).toContainText('Listening');
   expect(await page.evaluate(() => __sr.hear('my favourite is the present'))).toBe(true);
   await expect.poll(() => page.evaluate(() => SES.tries), { timeout: 8000 }).toBe(1);
