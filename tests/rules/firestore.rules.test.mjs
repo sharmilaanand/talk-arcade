@@ -182,3 +182,53 @@ test('an admin can read feedback and mark it done, but not change what was said 
   await assertFails(updateDoc(doc(db, 'feedback/f1'), { text: 'changed' }));
   await assertFails(deleteDoc(doc(db, 'feedback/f1')));
 });
+
+// Pro access: admins give Pro free by email; a parent reads only their own entry
+const withEmail = (uid, email, verified = true) => env.authenticatedContext(uid, { email, email_verified: verified }).firestore();
+const grant = { email: 'friend@example.com', note: 'Therapist', until: null, by: 'admin@example.com', at: 1 };
+const plog = { at: 1, by: 'admin@example.com', uid: 'boss', email: 'friend@example.com', act: 'add', note: 'Therapist' };
+
+test('an admin can add, list and remove Pro access, and each change is logged', async () => {
+  await makeAdmin('boss');
+  const db = withEmail('boss', 'admin@example.com');
+  const b = writeBatch(db);
+  b.set(doc(db, 'proGrants/friend@example.com'), grant);
+  b.set(doc(collection(db, 'proLog')), plog);
+  await assertSucceeds(b.commit());
+  await assertSucceeds(getDocs(collection(db, 'proGrants')));
+  await assertSucceeds(getDocs(collection(db, 'proLog')));
+  await assertSucceeds(setDoc(doc(db, 'proGrants/friend@example.com'), { ...grant, until: 1999999999999 }));
+  await assertSucceeds(deleteDoc(doc(db, 'proGrants/friend@example.com')));
+});
+
+test('Pro access entries must be well formed', async () => {
+  await makeAdmin('boss');
+  const db = withEmail('boss', 'admin@example.com');
+  await assertFails(setDoc(doc(db, 'proGrants/Friend@Example.com'), { ...grant, email: 'Friend@Example.com' }));
+  await assertFails(setDoc(doc(db, 'proGrants/friend@example.com'), { ...grant, email: 'other@example.com' }));
+  await assertFails(setDoc(doc(db, 'proGrants/not-an-email'), { ...grant, email: 'not-an-email' }));
+  await assertFails(setDoc(doc(db, 'proGrants/friend@example.com'), { ...grant, extra: 1 }));
+  await assertFails(setDoc(doc(db, 'proGrants/friend@example.com'), { ...grant, note: 'x'.repeat(121) }));
+  await assertFails(setDoc(doc(collection(db, 'proLog')), { ...plog, uid: 'someone' }));
+  await assertFails(setDoc(doc(collection(db, 'proLog')), { ...plog, act: 'edit' }));
+});
+
+test('a parent can read only their own Pro access entry, and cannot add one', async () => {
+  await env.withSecurityRulesDisabled(c => Promise.all([
+    setDoc(doc(c.firestore(), 'proGrants/friend@example.com'), grant),
+    setDoc(doc(c.firestore(), 'proGrants/other@example.com'), { ...grant, email: 'other@example.com' })]));
+  const me = withEmail('fr', 'Friend@Example.com');
+  await assertSucceeds(getDoc(doc(me, 'proGrants/friend@example.com')));
+  // a parent with no entry can still look for their own (the app does this on every sign-in)
+  await assertSucceeds(getDoc(doc(withEmail('nb', 'nobody@example.com'), 'proGrants/nobody@example.com')));
+  await assertFails(getDoc(doc(me, 'proGrants/nobody@example.com')));
+  await assertFails(getDoc(doc(me, 'proGrants/other@example.com')));
+  await assertFails(getDocs(collection(me, 'proGrants')));
+  await assertFails(getDocs(collection(me, 'proLog')));
+  await assertFails(setDoc(doc(me, 'proGrants/me2@example.com'), { ...grant, email: 'me2@example.com' }));
+  await assertFails(deleteDoc(doc(me, 'proGrants/friend@example.com')));
+  // an email the sign-in provider hasn't verified doesn't count
+  const unverified = withEmail('x', 'friend@example.com', false);
+  await assertFails(getDoc(doc(unverified, 'proGrants/friend@example.com')));
+  await assertFails(getDoc(doc(nobody(), 'proGrants/friend@example.com')));
+});

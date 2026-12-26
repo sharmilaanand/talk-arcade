@@ -66,6 +66,17 @@ main{max-width:1100px;margin:0 auto;padding:18px max(4vw,14px) 40px}
 .world .lv{font-weight:800;font-size:14px;background:rgba(255,255,255,.2);border-radius:999px;padding:2px 10px;display:inline-block}
 .world svg{width:92px;height:92px;background:rgba(255,255,255,.9);border-radius:18px;padding:4px}
 .world.locked{filter:grayscale(.85);opacity:.6;cursor:not-allowed}
+.world.locked.pro{filter:grayscale(.45);opacity:.8;cursor:pointer}
+.world .tag.protag{background:#1b1f33;color:#ffd54a;right:auto;left:12px}
+.proask{text-align:center}.proask .proico{font-size:44px;line-height:1}
+.prohero{display:flex;gap:12px;align-items:center}.prohero .proico{font-size:40px;line-height:1;flex:0 0 auto}
+.prolist{margin:8px 0 12px;padding-left:20px}.prolist li{margin:4px 0}
+.proprice{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:26px;margin:4px 0 10px}
+.grantform{display:grid;gap:8px;margin:0 0 12px}.grantform .small{flex-wrap:wrap}
+.grantform label{flex-direction:column;align-items:stretch;gap:4px}
+.grantform input{border:2px solid var(--line);border-radius:10px;background:var(--card);color:inherit;padding:6px 10px;min-height:44px;font-size:16px;font-family:inherit;max-width:none!important;width:100%;box-sizing:border-box}
+.grant{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid rgba(0,0,0,.08);padding:8px 0}
+.grant b{word-break:break-all}.grant small{display:block;opacity:.75}
 .world .tag{position:absolute;top:-8px;right:12px;background:var(--sun);color:#1b1f33;font-weight:800;font-size:13px;border-radius:999px;padding:2px 10px}
 .sec h2{font-size:24px;margin-bottom:8px}
 .tabs{display:flex;gap:8px;flex-wrap:wrap}

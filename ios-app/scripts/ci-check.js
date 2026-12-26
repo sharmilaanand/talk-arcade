@@ -14,6 +14,7 @@ if (mode === '--inject') {
     out.native = Capacitor.isNativePlatform();
     out.signIn = !!(P.ParentSignIn && P.ParentSignIn.apple && P.ParentSignIn.google);
     out.appleSpeech = !!P.SpeechRecognition;
+    out.purchases = !!(P.Purchases && window.NATIVE && NATIVE.pro);
     out.webSpeech = !!window.webkitSpeechRecognition;
     out.engine = window.NATIVE && NATIVE.engine();
     out.firebase = !!window.FBX;
@@ -35,7 +36,7 @@ if (mode === '--inject') {
   if (!m) { console.error('The app never reported back. Its log:\n' + fs.readFileSync(log, 'utf8').slice(-6000)); process.exit(1); }
   const r = JSON.parse(m[1]);
   console.log(JSON.stringify(r, null, 2));
-  const bad = ['native', 'signIn', 'appleSpeech', 'firebase', 'welcome', 'fonts', 'fits'].filter(k => !r[k]);
+  const bad = ['native', 'signIn', 'appleSpeech', 'purchases', 'firebase', 'welcome', 'fonts', 'fits'].filter(k => !r[k]);
   if (r.googleGuard !== 'not-configured') bad.push('googleGuard');
   if (r.errors.length) bad.push('errors');
   if (bad.length) { console.error('Failed: ' + bad.join(', ')); process.exit(1); }

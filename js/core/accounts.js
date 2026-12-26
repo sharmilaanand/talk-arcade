@@ -36,7 +36,7 @@ const GBACK=(()=>{if(window.NATIVE)return NATIVE.takeToken();if(!/id_token=|erro
  history.replaceState(null,'',location.pathname+location.search);let ok=false;try{ok=h.get('state')&&h.get('state')===sessionStorage.getItem('sm_gstate');sessionStorage.removeItem('sm_gstate')}catch(e){}
  if(h.get('error'))return {err:h.get('error')==='access_denied'?'Sign-in was cancelled. Tap the button to try again.':'Google said: '+h.get('error')};
  return ok?{tok:h.get('id_token')}:{err:'Sign-in expired. Please tap the button again.'}})();
-function useGuest(){LSKEY='talkarcade';scriptsBoot();ST=Object.assign({},DEF);try{Object.assign(ST,JSON.parse(localStorage.getItem(LSKEY)||'{}'))}catch(e){}migrate();buildCast();applyLook();header();home();introOnce()}
+function useGuest(){proClear();LSKEY='talkarcade';scriptsBoot();ST=Object.assign({},DEF);try{Object.assign(ST,JSON.parse(localStorage.getItem(LSKEY)||'{}'))}catch(e){}migrate();buildCast();applyLook();header();home();introOnce()}
 function useKid(k){ACCT.cid=k.id;scriptsBoot();scriptsFromCloud();LSKEY='sm_'+ACCT.user.uid+'_'+k.id;ST=Object.assign({},DEF);
  let st=null;try{st=JSON.parse(k.st||'{}')}catch(e){}
  let loc=null;try{loc=JSON.parse(localStorage.getItem(LSKEY)||'null')}catch(e){}
@@ -80,12 +80,15 @@ function wizard(step,ctx){ctx=ctx||{};show('vAuth');hush();try{stopMic()}catch(e
  bindFaces();scrollTo(0,0);
  const done=()=>{FIRSTSET=false;try{localStorage.setItem('sm_setup','1')}catch(e){}home();NOINTRO=false;SPLASHED=false;introOnce()};
  $('wzGo').onclick=done;$('wzLater').onclick=done}
+/* free accounts keep 1 child and Pro up to 4; a family already over the limit keeps every child it has */
+const kidRoom=()=>ACCT.kids.length<kidLimit();
+function kidLimitMsg(){return isPro()?'You have '+KIDS_PRO+' children, the most an account can have.':'The free version has 1 child. With Pro you can add up to '+KIDS_PRO+'. A grown-up can get Pro in the Parent corner.'}
 function pickKid(){show('vAuth');hush();stopMic();
- $('vAuth').innerHTML='<div class="panel authbox"><h2>Who’s playing?</h2><div class="kidgrid">'+ACCT.kids.map(kidCard).join('')+'</div><button class="go alt" id="addKid">+ Add a child</button><p class="note">Signed in as '+esc(ACCT.user.email||ACCT.user.displayName||'')+'</p></div>';
+ $('vAuth').innerHTML='<div class="panel authbox"><h2>Who’s playing?</h2><div class="kidgrid">'+ACCT.kids.map(kidCard).join('')+'</div><button class="go alt" id="addKid">+ Add a child'+(kidRoom()||isPro()?'':' 👑')+'</button><div class="msg" id="kidMsg"></div><p class="note">Signed in as '+esc(ACCT.user.email||ACCT.user.displayName||'')+'</p></div>';
  document.querySelectorAll('.kidpick').forEach(b=>b.onclick=()=>useKid(ACCT.kids.find(k=>k.id===b.dataset.k)));
- $('addKid').onclick=()=>newKid(false);
+ $('addKid').onclick=()=>{if(kidRoom())newKid(false);else $('kidMsg').textContent=kidLimitMsg()};
 }
-function newKid(first){show('vAuth');
+function newKid(first){if(!first&&!kidRoom()){pickKid();$('kidMsg').textContent=kidLimitMsg();return}show('vAuth');
  let local=null;try{local=JSON.parse(localStorage.getItem('talkarcade')||'null')}catch(e){}
  const has=first&&local&&((local.stars||0)>0||(local.log||[]).length);
  $('vAuth').innerHTML='<div class="panel authbox"><h2>'+(first?'Add your child':'Add another child')+'</h2><label class="set">Child’s first name or nickname<input type="text" id="kName" maxlength="20" value="'+esc(first&&local&&local.name||'')+'" autocomplete="off"></label><div class="set" style="width:100%;text-align:left">'+wordsSel('kWords',first&&local&&local.words||3)+'</div>'+
@@ -97,6 +100,7 @@ function newKid(first){show('vAuth');
   $('kMsg').textContent='Saving…';try{const k=await FBX.addKid(ACCT.user.uid,{name,st:cloudST(st)});try{localStorage.setItem('sm_'+ACCT.user.uid+'_'+k.id,JSON.stringify(st))}catch(e){}ACCT.kids.push(k);NOINTRO=true;useKid(k);wizard(3)}catch(e){$('kMsg').textContent='Couldn’t save: '+((e&&(e.code||e.message))||'error')}};
 }
 async function signedIn(u){ACCT.user=u;ACCT.mode='cloud';localStorage.setItem('sm_mode','cloud');
+ proLoad(u.uid);proRefresh();
  loadingView(1);
  try{ACCT.kids=await FBX.listKids(u.uid);const meta=await FBX.getMeta(u.uid);if(meta&&meta.pinH)localStorage.setItem('sm_pinH',meta.pinH);else localStorage.removeItem('sm_pinH');
   if(!ACCT.kids.length){let local=null;try{local=JSON.parse(localStorage.getItem('talkarcade')||'null')}catch(e){}return wizard(1,{cloudNew:true,local,name:local&&local.name||'',bringOK:!!(local&&((local.stars||0)>0||(local.log||[]).length))})}

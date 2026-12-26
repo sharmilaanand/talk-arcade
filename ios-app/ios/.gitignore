@@ -11,3 +11,7 @@ capacitor-cordova-ios-plugins
 # Generated Config files
 App/App/capacitor.config.json
 App/App/config.xml
+
+# Link into node_modules, made again by every `npm run sync`. Not committed: it points at nothing in a fresh
+# checkout, and that makes GitHub Pages fail to publish the website.
+App/CapApp-SPM/symlinks
