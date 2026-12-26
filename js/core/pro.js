@@ -1,5 +1,5 @@
 /* Speech Mantra Pro: which worlds are free, who has Pro, and how many children a family can keep.
-   Free: the first two worlds of every theme except Ocean Explorer (all Pro), plus Christmas Sentence Builder and First Aid Help Chat (safety words),
+   Free: the first two worlds of every theme except Ocean Explorer and Train Explorer (all Pro), plus Christmas Sentence Builder and First Aid Help Chat (safety words),
    and 1 child. Pro (₹799 a year): every other world, every new theme, and up to 4 children.
    A family has Pro when any of these is true:
    - the App Store or Google Play subscription is active (js/native.js, through RevenueCat, inside the phone apps)

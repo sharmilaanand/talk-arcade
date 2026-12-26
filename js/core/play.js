@@ -49,7 +49,7 @@ const ENTER=['enPop','enDrop','enSlide','enSpin','enGrow'];
 function propHTML(c,look){
  look=look||{st:0,en:0,tilt:0,sc:1};
  if(c.kind==='tree'){const Bd=BUILDS[c.b],id=Bd.steps[c.step].id,done=(SES.deco||0)>c.step;return '<div class="treewrap">'+Bd.svg(SES.deco||0,done?'':id)+'<div class="nextdeco'+(done?' used':'')+'" id="nextDeco">'+Bd.icon(id)+'</div></div>'}
- if(c.kind==='pic'||c.kind==='chat')return '<div class="one look '+ENTER[look.en]+'" style="--tilt:'+look.tilt+'deg;--sc:'+look.sc+'"><div class="obj">'+svg(c.pic)+'</div>'+(SES&&SES.th==='ocean'?OCEANSTAND:STANDS[look.st])+'<i class="glow"></i></div>';
+ if(c.kind==='pic'||c.kind==='chat')return '<div class="one look '+ENTER[look.en]+'" style="--tilt:'+look.tilt+'deg;--sc:'+look.sc+'"><div class="obj">'+svg(c.pic)+'</div>'+(SES&&SES.th==='ocean'?OCEANSTAND:SES&&SES.th==='train'?TRAINSTAND:STANDS[look.st])+'<i class="glow"></i></div>';
  if(c.kind==='multi')return '<div class="two look">'+c.pics.map(k=>'<div>'+svg(k)+'</div>').join('')+'</div>';
  if(c.kind==='story')return '<div class="board">'+c.sto.s.map((p,i)=>'<div class="pan'+(c.hl===i?' hl':c.hl>=0&&i>c.hl?' dim':'')+'"><b>'+(i+1)+'</b><div class="row">'+p[0].map(svg).join('')+msvg(p[1])+'</div></div>').join('')+'</div>';
  return '';
@@ -141,7 +141,9 @@ function pkey(w){w=w.toLowerCase().replace(/[^a-z]/g,'');
   .replace(/sh|ch/g,'s').replace(/z/g,'j').replace(/w/g,'v').replace(/g(?=[eiy])/g,'j').replace(/d/g,'t').replace(/b/g,'p').replace(/gh/g,'').replace(/([a-z])h/g,'$1')
   .replace(/[aeiouy]+/g,'a').replace(/(.)\1+/g,'$1');
  return w.replace(/a$/,'')||w}
-function closeW(x,w){if(x===w)return true;if((w.length>=3&&x.startsWith(w))||(x.length>=4&&w.startsWith(x)))return true;if(x.replace(/s$/,'')===w.replace(/s$/,''))return true;
+/* the microphone may write a number he says as a digit: "platform 2" is "platform two" */
+const DIGITW=['zero','one','two','three','four','five','six','seven','eight','nine','ten'],numW=w=>/^\d+$/.test(w)&&DIGITW[w]||w;
+function closeW(x,w){x=numW(x);w=numW(w);if(x===w)return true;if((w.length>=3&&x.startsWith(w))||(x.length>=4&&w.startsWith(x)))return true;if(x.replace(/s$/,'')===w.replace(/s$/,''))return true;
  const a=pkey(x),b=pkey(w);if(a===b)return true;if(a.replace(/s$/,'')===b.replace(/s$/,''))return true;
  if(b.length<3||a.length<2)return false;return lev(a,b)<=(b.length>5?2:1)||(w.length>=4&&lev(x,w)<=(w.length>6?2:1))}
 function matchScore(said,target){const tw=W(target).filter(w=>!STOPW.has(w)),sw=W(said);if(!tw.length)return sw.length?1:0;
@@ -250,7 +252,7 @@ function finish(){
  save(true);header();
  const nextI=nextPlayable(SES.wi);const justUnlocked=nextI<SES.wl.length&&!ST.unlockAll&&ST.sessions[w]===UNLOCK_AT;
  const earned=SES.stars+3,wi=SES.wi;let tries=0;
- $('vPlay').innerHTML=sceneHTML('<div class="one gift'+(ST.calm?'':' wiggle')+'">'+svg('gift')+'</div>',{title:'Surprise gift',noType:true,bg:SES.th==='shelter'?SCN.shelter:SES.th==='places'?SCN.world:SES.th==='firstaid'?SCN.firstaid:SES.th==='chef'?chefScene('party'):SES.th==='ocean'?oceanScene('reef'):BG,buttons:'<button class="hb" id="hearBtn" aria-label="Hear it again">'+ICON.replay+'</button>'});
+ $('vPlay').innerHTML=sceneHTML('<div class="one gift'+(ST.calm?'':' wiggle')+'">'+svg('gift')+'</div>',{title:'Surprise gift',noType:true,bg:SES.th==='shelter'?SCN.shelter:SES.th==='places'?SCN.world:SES.th==='firstaid'?SCN.firstaid:SES.th==='chef'?chefScene('party'):SES.th==='ocean'?oceanScene('reef'):SES.th==='train'?trainScene('platform'):BG,buttons:'<button class="hb" id="hearBtn" aria-label="Hear it again">'+ICON.replay+'</button>'});
  const [A,B]=SES.cast||['Rio','Maya'];castIn(A,B);
  const tok=SES.tok=(SES.tok||0)+1;
  const ask=async()=>{await kid(B,'Can you say: open the surprise gift?',{ask:1});if(SES.tok===tok)holdCap([B,'Can you say: open the surprise gift?'])};

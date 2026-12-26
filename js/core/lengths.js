@@ -25,7 +25,7 @@ const BUILDLEN={
 };
 const buildLine=(b,d)=>{const r=BUILDLEN[b]&&BUILDLEN[b][d.id];return r?byLen(r):d.m[Math.min(2,modelN()-LMIN)]};
 /* stories, predictions and chats: the original sentence -> [2,3,4,5 words] */
-Object.assign(BUILDLEN,CHEFLEN,OCEANLEN);
+Object.assign(BUILDLEN,CHEFLEN,OCEANLEN,TRAINLEN);
 const LEN={
 'First, I was running in the park.':['Running fast.','First, I ran.','I was running fast.','First, I was running outside.'],
 'Then, I fell and hurt my knee.':['Hurt knee.','Then, I fell.','I hurt my knee.','Then, I hurt my knee.'],
@@ -202,7 +202,7 @@ const LEN={
 'What is the biggest country?':['Biggest country?','Which country’s biggest?','Which country is biggest?','What is the biggest country?'],
 'Which place do you like?':['Which place?','Your favourite place?','Which place is best?','Which place do you like?']
 };
-Object.assign(LEN,CHEFTALKLEN,OCEANTALKLEN);
+Object.assign(LEN,CHEFTALKLEN,OCEANTALKLEN,TRAINTALKLEN);
 const fitS=m=>LEN[m]?byLen(LEN[m]):m;
 /* Sentence Builder: sentence starters for a picture, picked to fit the length */
 function frameFit(k){const it=IT[k],a=it.a,n=it.n,C=CapA,c=[];
