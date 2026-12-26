@@ -63,7 +63,7 @@ for (const phone of [true, false]) {
   test.describe(phone ? 'iPhone' : 'other browsers', () => {
     if (phone) test.use(iphone);
 
-    for (const theme of ['xmas', 'chef', 'firstaid', 'places', 'shelter']) {
+    for (const theme of ['xmas', 'chef', 'firstaid', 'places', 'shelter', 'ocean']) {
       test(theme + ': the kids’ own voices are never taken as his answer, and his answer is', async ({ page }) => {
         const errors = [];
         page.on('pageerror', e => errors.push(String(e)));

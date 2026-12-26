@@ -7,5 +7,5 @@ const BUILDS={
  tree:{steps:DECO,svg:(n,g)=>treeSVG(n,g==='star'?'star':''),icon:id=>DECOICON[id],bg:()=>BG,done:[['Wow! We built a Christmas tree!','Look! Our tree is finished!'],'It looks so beautiful!']},
  snowman:{steps:SNOWSTEPS,svg:snowSVG,icon:id=>'<svg viewBox="'+SNOWVB[id]+'">'+SNOWSVG[id]+'</svg>',bg:()=>SCN.snow,done:[['Yay! We built a snowman!','Look! Our snowman is finished!'],'He looks so happy and cold!']}
 };
-Object.assign(BUILDS,CHEFBUILDS);
+Object.assign(BUILDS,CHEFBUILDS,OCEANBUILDS);
 

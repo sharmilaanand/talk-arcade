@@ -24,7 +24,8 @@ There is no build step. `index.html` loads one style file and a list of plain sc
 1. Add `js/themes/<name>/content.js` with its worlds list (and `builds.js` if it has a build-it world).
 2. Add a `<script defer src=...>` line for each new file in `index.html`, before `js/core/themes.js`.
 3. Register the theme in `THEMES` and `ALLW` in `js/core/themes.js`, and its build scene in `js/core/builds.js`. New picture words go in `IT` in `js/core/words.js`, and 2-to-5-word versions of new lines in `js/core/lengths.js` (the 1-word level models the 2-word line).
-4. Add the theme's key to `THEMES` in `tests/smoke.spec.js`, then run the tests.
+4. New worlds are Pro (👑) unless you add their ids to `FREE_WORLDS` in `js/core/pro.js`. Ocean Explorer has no free worlds.
+5. Add the theme's key to `THEMES` in `tests/smoke.spec.js` and `tests/oneword.spec.js`, then run the tests.
 
 ## Running and testing
 

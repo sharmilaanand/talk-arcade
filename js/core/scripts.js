@@ -9,7 +9,8 @@
 
 /* the content lists, by a stable name used in field ids */
 const SCRIPT_SRC={STORIES,PREDICT,CHATS,SHSTORIES,SHPREDICT,SHCHATS,PLSTORIES,PLPREDICT,PLCHATS,FASTORIES,FAPREDICT,FACHATS,
- FDSTORIES,FDPREDICT,CHEFSHOW,CHEFNEXT,FDCHATS,FEELCHATS,CUSTCHATS,WAITCHATS,MARKETCHATS,STREETCHATS,FIXES};
+ FDSTORIES,FDPREDICT,CHEFSHOW,CHEFNEXT,FDCHATS,FEELCHATS,CUSTCHATS,WAITCHATS,MARKETCHATS,STREETCHATS,FIXES,
+ SEASTORIES,SEAPREDICT,SEACHATS,VETCHATS,SEAWHO,SEACLUE,SEACOMPARE,SEADIVE};
 const srcName=a=>Object.keys(SCRIPT_SRC).find(k=>SCRIPT_SRC[k]===a)||'';
 /* the 4 sentence-length levels kept for each line: 2, 3, 4 and 5 words (the 1-word level uses the 2-word line) */
 const LVLS=[2,3,4,5];
@@ -55,6 +56,8 @@ function scriptCatalog(){
   }
   if(w.mk===TASTEMK)add('Star rating',lens('I give it five stars!','taste'));
   if(w.mk===FIXMK)FIXES.forEach((x,i)=>{const id='pre:FIXES.'+i+'.';add('Mistake '+(i+1),[prop(x,'q',id+'q'),prop(x,'ch',id+'ch'),...sent(x,'m',id+'m')])});
+  /* worlds made from question lists (w.qs): each question, its hint, the sentence in every length, and the kids' reply */
+  (w.qs||[]).forEach(list=>{const qn=srcName(list);list.forEach((x,i)=>{const id='qs:'+qn+'.'+i+'.';add((list===SEACLUE?'His clue: ':'Question '+(i+1)+': ')+IT[x.a].n,[prop(x,'q',id+'q'),prop(x,'ch',id+'ch'),...sent(x,'m',id+'m'),reply(x,id+'r')])})});
   groups.push({th,w,items,auto:!items.length})}
  /* the warm-up line that opens every chat */
  const warm={m:'Hello! I am ready.'};
