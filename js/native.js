@@ -7,7 +7,7 @@ window.NATIVE=(()=>{
  const P=(window.Capacitor&&window.Capacitor.Plugins)||{},AppleSR=P.SpeechRecognition,WebSR=window.SpeechRecognition||window.webkitSpeechRecognition;
  /* Firebase console > Project settings > the iOS app > GoogleService-Info.plist > CLIENT_ID. Not a secret.
     While it is empty, the app shows only Sign in with Apple. */
- const GOOGLE_IOS_CLIENT_ID='';
+ const GOOGLE_IOS_CLIENT_ID='25953478202-doq7sr50kaep5mko3r92hoifb3f2aqvd.apps.googleusercontent.com';
 
  /* ---------- listening: Safari's engine (what the website uses) or Apple's own recognizer ---------- */
  const EKEY='sm_engine';

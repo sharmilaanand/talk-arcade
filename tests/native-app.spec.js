@@ -124,7 +124,7 @@ test('Sign in with Apple passes its token and nonce to Firebase, also from guest
     window.FBX = { onUser: cb => { window.__user = cb; setTimeout(() => cb(null), 5); }, signInWithToken: async (t, n) => { window.__cred = [t, n]; __user({ uid: 'u1', email: 'a@b.c' }); }, listKids: async () => [], getMeta: async () => null, getScripts: async () => null, isAdmin: async () => false };
   });
   await page.evaluate(() => { localStorage.removeItem('sm_mode'); ACCT.mode = ''; authView(); });
-  await expect(page.locator('#gIn')).toHaveCount(0); // no Google button until its iPhone client ID is filled in
+  await expect(page.locator('#gIn')).toBeVisible(); // the iPhone Google client ID is filled in, so both buttons show
   await page.evaluate(() => { window.__cancel = true; });
   await page.locator('#aplIn').tap();
   await expect(page.locator('#authMsg')).toContainText('cancelled');
@@ -133,6 +133,18 @@ test('Sign in with Apple passes its token and nonce to Firebase, also from guest
   await expect(page.locator('#vAuth')).toContainText('Create a parent PIN');
   expect(await page.evaluate(() => window.__cred)).toEqual(['apple-token', 'raw-nonce']);
   expect(await page.evaluate(() => sessionStorage.getItem('sm_ntok'))).toBe(null);
+  expect(errors).toEqual([]);
+});
+
+test('Google sign-in in the iPhone app passes its token to Firebase', async ({ page }) => {
+  const errors = await open(page, { seed: true });
+  await page.addInitScript(() => {
+    window.FBX = { onUser: cb => { window.__user = cb; setTimeout(() => cb(null), 5); }, signInWithToken: async (t, n) => { window.__cred = [t, n]; __user({ uid: 'u1', email: 'a@b.c' }); }, listKids: async () => [], getMeta: async () => null, getScripts: async () => null, isAdmin: async () => false };
+  });
+  await page.evaluate(() => { localStorage.removeItem('sm_mode'); ACCT.mode = ''; authView(); });
+  await page.locator('#gIn').tap();
+  await expect(page.locator('#vAuth')).toContainText('Create a parent PIN');
+  expect(await page.evaluate(() => window.__cred)).toEqual(['google-token', undefined]);
   expect(errors).toEqual([]);
 });
 
