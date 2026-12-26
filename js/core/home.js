@@ -99,6 +99,7 @@ function home(){
   $('vHome').querySelectorAll('.thm').forEach(b=>b.onclick=()=>{openTh=ST.theme=b.dataset.th;save();home();$('wHead').focus({preventScroll:true})});
  }
  header();show('vHome');
+ if(typeof remindSeen==='function')remindSeen();
 }
 
 let SES=null;

@@ -6,7 +6,8 @@
     "serve": "node tests/serve.js",
     "test": "playwright test --trace off",
     "bump": "node scripts/bump-version.js",
-    "test:rules": "firebase emulators:exec --only firestore --project speech-mantra-test \"node --test tests/rules/firestore.rules.test.mjs\""
+    "test:rules": "firebase emulators:exec --only firestore --project speech-mantra-test \"node --test tests/rules/firestore.rules.test.mjs\"",
+    "test:reminders": "node --test scripts/reminders/due.test.mjs"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^4.0.1",

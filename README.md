@@ -53,6 +53,21 @@ Parent corner › **Sentences** › **Open the sentence editor**. A speech thera
 
 **Make someone an admin:** they open the editor once while signed in, which shows their editor ID. In Firebase console › Firestore, add a collection `admins` with a document whose ID is that editor ID (any field, for example `name: "Ms Rao"`). Remove the document to take access away.
 
+## Daily practice reminders (push notifications)
+
+Once Speech Mantra is installed on a phone, a signed-in parent can turn on one reminder a day in Parent corner › **Settings** › **Daily reminder**, and pick the time. The installed app also shows a "want a daily reminder?" invite on the home screen until the parent sets it up or taps Not now (it asks again after a week). If the app was already opened that day, the reminder is skipped.
+
+- **Installing:** iPhone and iPad: Safari › Share › Add to Home Screen (needs iOS 16.4 or later; iPhone only allows web notifications for Home Screen apps). Android and computers: the browser's Install app option, or the button in the reminder panel. `manifest.webmanifest`, `icons/` and `sw.js` make the site installable. `sw.js` only shows notifications; it caches nothing.
+- **In the iPhone app:** no server and no account needed. `js/native.js` books the next 30 days of reminders on the phone with `@capacitor/local-notifications`, and every visit books them again, skipping today. The setup below is only for the website.
+- **How it's sent:** each phone saves a push token in `users/{uid}/devices/{id}`. `.github/workflows/reminders.yml` runs every 30 minutes and `scripts/reminders/send.mjs` sends through Firebase Cloud Messaging to each phone whose time has come (at most 3 hours late, once a day). All free: FCM and the Firestore reads fit the Spark plan, and Actions are free for a public repository.
+
+**One-time setup** (until then the panel says "Reminders are coming soon"):
+
+1. Firebase console › Project settings › **Cloud Messaging** › Web configuration › Web Push certificates › **Generate key pair**. Copy the key into `VAPID` at the top of `js/firebase.js`.
+2. Firebase console › Project settings › **Service accounts** › **Generate new private key**. In GitHub › Settings › Secrets and variables › Actions, add a secret `FIREBASE_SERVICE_ACCOUNT` with the whole JSON file as its value. Don't commit the file.
+3. Deploy the database rules (see above), so phones can save their reminder setting.
+4. Test: turn the reminder on, then GitHub › Actions › Daily practice reminders › **Run workflow**. `npm run test:reminders` tests the timing rules.
+
 ## Feedback from families
 
 Parent corner › **Feedback**. A signed-in parent picks what it's about (something their child loves is missing, nice to have, complaint, or bug), types a message, and can let us email them back. The app version, theme, word level and device go with it to help find bugs, never the child's name. Guests are asked to sign in first.

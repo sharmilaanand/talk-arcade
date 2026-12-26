@@ -36,6 +36,24 @@ service cloud.firestore {
           && optNumber(request.resource.data, 'created')
           && optNumber(request.resource.data, 'updated');
       }
+
+      // users/{uid}/devices/{id}: one phone or browser that gets the daily practice reminder.
+      // The parent sets token, on, time, time zone and child's name; the reminder sender (server, admin access)
+      // adds 'sent' (the last day a reminder went out). 'seen' is the last day the app was opened.
+      match /devices/{id} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && request.resource.data.keys().hasOnly(['token', 'on', 'time', 'tz', 'kid', 'seen', 'plat', 'sent', 'updated'])
+          && optString(request.resource.data, 'token', 4096)
+          && (!('on' in request.resource.data) || request.resource.data.on is bool)
+          && (!('time' in request.resource.data) || request.resource.data.time.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$'))
+          && optString(request.resource.data, 'tz', 64)
+          && optString(request.resource.data, 'kid', 40)
+          && optString(request.resource.data, 'seen', 10)
+          && optString(request.resource.data, 'plat', 16)
+          && optString(request.resource.data, 'sent', 10)
+          && optNumber(request.resource.data, 'updated');
+      }
     }
 
     function isAdmin() {
