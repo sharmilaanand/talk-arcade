@@ -37,7 +37,7 @@ async function open(page, mode, o = {}) {
   return errors;
 }
 const world = (page, i) => page.locator('.worlds .world[data-w="' + i + '"]');
-async function theme(page, k) { await page.locator('.thm[data-th="' + k + '"]').click(); await expect(page.locator('.worlds')).toBeVisible(); }
+async function theme(page, k) { const back = page.locator('#thBack'); if (await back.isVisible()) await back.click(); await page.locator('.thm[data-th="' + k + '"]').click(); await expect(page.locator('.worlds')).toBeVisible(); }
 
 test('free: Christmas opens Tree, Snowman and Sentence Builder; the rest are Pro worlds a child can’t start', async ({ page }) => {
   const errors = await open(page, 'guest', { state: { unlockAll: true } });

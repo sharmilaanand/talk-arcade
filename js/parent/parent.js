@@ -154,7 +154,7 @@ function parent(){
  show('vParent');
 }
 
-$('homeBtn').onclick=()=>{if(ACCT.mode)home()};
+$('homeBtn').onclick=()=>{if(ACCT.mode)themesPage()};
 const LOGO=veerBust('lg');
 (function(){let l=document.querySelector('link[rel=icon]');if(!l){l=document.createElement('link');l.rel='icon';document.head.appendChild(l)}l.type='image/svg+xml';l.href='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">'+veerBust('fv')+'</svg>')})();
 $('logoSvg').innerHTML=LOGO;
