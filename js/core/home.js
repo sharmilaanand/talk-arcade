@@ -2,7 +2,9 @@
    Loaded by index.html as a classic script; all files share one global scope, in the order index.html lists them. */
 /* ---------- views ---------- */
 function show(v){if(v!=='vPlay'&&document.body.classList.contains('playing'))cloudFlush();['vAuth','vHome','vPlay','vParent'].forEach(x=>$(x).hidden=x!==v);document.body.classList.toggle('playing',v==='vPlay');window.scrollTo(0,0)}
+/* the home view has two pages: the themes (openTh is null) and the worlds of the theme he picked */
 let openTh=null;
+function themesPage(){openTh=null;home()}
 function veerDefs(p){return '<defs>'+
  '<radialGradient id="'+p+'Skin" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#ffe0bd"/><stop offset=".6" stop-color="#f2b98a"/><stop offset="1" stop-color="#d48f5e"/></radialGradient>'+
  '<linearGradient id="'+p+'Hair" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a3326"/><stop offset=".5" stop-color="#22160f"/><stop offset="1" stop-color="#0d0805"/></linearGradient>'+
@@ -81,16 +83,21 @@ function tipStart(wl,tgt,r,n){clearInterval(TIPT);const tip=$('tip'),wb=$('warBt
 function home(){
  if(SES)SES.tok=-1;hush();stopMic();stopMusic();onHeard=null;clearTimeout(NUDGE);
  const {r,n}=rank();const pct=n?Math.round((ST.stars-r[0])/(n[0]-r[0])*100):100;
- const wl=WL(),th=ST.theme==='shelter'?'shelter':'xmas';
+ const wl=WL();
  let rec=-1;for(let i=0;i<wl.length;i++){if(unlocked(i))rec=i}
  const recI=wl.findIndex((w,i)=>unlocked(i)&&(ST.sessions[w.id]||0)<UNLOCK_AT);
  const tgt=recI<0?rec:recI;
- $('vHome').innerHTML=
- '<div class="rankline"><span>Hi'+(ST.name?' '+esc(ST.name):'')+'!</span><span class="rk">Rank: <b>'+r[1]+'</b> · '+(n?(n[0]-ST.stars)+' stars to '+n[1]:'Top rank!')+'</span></div>'+'<div class="thhead"><h2>Pick a theme</h2><span class="swipe">Swipe for more →</span></div><div class="themes">'+Object.keys(THEMES).map(k=>'<button style="--tc:'+THEMES[k].tc+';--tb:'+THEMES[k].tb+'" class="thm'+(k===openTh?' on':'')+'" aria-expanded="'+(k===openTh)+'" data-th="'+k+'">'+svg3(THEMES[k].icon)+'<span>'+THEMES[k].name+'</span></button>').join('')+'</div><div class="worlds"'+(openTh?'':' hidden')+'>'+wl.map((w,i)=>{const ok=unlocked(i),pro=proLocked(w);return '<button class="world'+(ok?'':' locked')+(pro?' pro':'')+'" data-w="'+i+'" style="--wc:var('+w.col+')" '+(ok||pro?'':'aria-disabled="true"')+'>'+(pro?'<span class="tag protag">👑 Pro</span>':'')+(i===tgt&&ok?'<span class="tag">Next up</span>':'')+'<div><h3>'+(i+1)+'. '+w.name+'</h3><p>'+w.goal+'</p><span class="lv">'+worldNote(i)+'</span></div>'+svg3(w.icon)+'</button>'}).join('')+'</div>'+
- '<div class="sec shelf"><h2>Gift shelf</h2><p class="note" style="margin:0 0 8px">Every surprise gift holds a sticker. '+ST.stickers.length+' of '+STICKERS.length+' collected.</p><div class="garage">'+STICKERS.map(k=>{const got=ST.stickers.includes(k);return '<div class="stk'+(got?'':' no')+'">'+svg(k)+(got?esc(IT[k].n):'?')+'</div>'}).join('')+'</div></div>';
- {const ts=$('vHome').querySelector('.themes'),on=ts&&ts.querySelector('.thm.on');if(on)ts.scrollLeft=Math.max(0,on.offsetLeft-ts.offsetLeft-20)}
- $('vHome').querySelectorAll('.world').forEach(b=>b.onclick=()=>{const i=+b.dataset.w;if(proLocked(wl[i]))proWorldTap(wl[i]);else if(unlocked(i))startWorld(i)});
- $('vHome').querySelectorAll('.thm').forEach(b=>b.onclick=()=>{const k=b.dataset.th;openTh=openTh===k?null:k;ST.theme=k;save();home();if(openTh){const g=$('vHome').querySelector('.worlds');g&&g.scrollIntoView({behavior:'smooth',block:'start'})}});
+ if(openTh){const t=THEMES[openTh];
+  $('vHome').innerHTML='<div class="wpage"><button class="back" id="thBack">← Themes</button><div class="wtitle" style="--tc:'+t.tc+';--tb:'+t.tb+'">'+svg3(t.icon)+'<h2 id="wHead" tabindex="-1">'+t.name+'</h2></div></div>'+
+   '<div class="worlds">'+wl.map((w,i)=>{const ok=unlocked(i),pro=proLocked(w);return '<button class="world'+(ok?'':' locked')+(pro?' pro':'')+'" data-w="'+i+'" style="--wc:var('+w.col+')" '+(ok||pro?'':'aria-disabled="true"')+'>'+(pro?'<span class="tag protag">👑 Pro</span>':'')+(i===tgt&&ok?'<span class="tag">Next up</span>':'')+'<div><h3>'+(i+1)+'. '+w.name+'</h3><p>'+w.goal+'</p><span class="lv">'+worldNote(i)+'</span></div>'+svg3(w.icon)+'</button>'}).join('')+'</div>';
+  $('thBack').onclick=()=>{const k=openTh;themesPage();const b=$('vHome').querySelector('.thm[data-th="'+k+'"]');b&&b.focus({preventScroll:true})};
+  $('vHome').querySelectorAll('.world').forEach(b=>b.onclick=()=>{const i=+b.dataset.w;if(proLocked(wl[i]))proWorldTap(wl[i]);else if(unlocked(i))startWorld(i)});
+ }else{const ks=Object.keys(THEMES);
+  $('vHome').innerHTML='<div class="rankline"><span>Hi'+(ST.name?' '+esc(ST.name):'')+'!</span><span class="rk">Rank: <b>'+r[1]+'</b> · '+(n?(n[0]-ST.stars)+' stars to '+n[1]:'Top rank!')+'</span></div>'+
+   '<div class="thhead"><h2>Pick a theme</h2></div><div class="themes" style="--cols:'+Math.ceil(ks.length/2)+'">'+ks.map(k=>'<button style="--tc:'+THEMES[k].tc+';--tb:'+THEMES[k].tb+'" class="thm" data-th="'+k+'">'+svg3(THEMES[k].icon)+'<span>'+THEMES[k].name+'</span></button>').join('')+'</div>'+
+   '<div class="sec shelf"><h2>Gift shelf</h2><p class="note" style="margin:0 0 8px">Every surprise gift holds a sticker. '+ST.stickers.length+' of '+STICKERS.length+' collected.</p><div class="garage">'+STICKERS.map(k=>{const got=ST.stickers.includes(k);return '<div class="stk'+(got?'':' no')+'">'+svg(k)+(got?esc(IT[k].n):'?')+'</div>'}).join('')+'</div></div>';
+  $('vHome').querySelectorAll('.thm').forEach(b=>b.onclick=()=>{openTh=ST.theme=b.dataset.th;save();home();$('wHead').focus({preventScroll:true})});
+ }
  header();show('vHome');
  if(typeof remindSeen==='function')remindSeen();
 }

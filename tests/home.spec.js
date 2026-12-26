@@ -1,0 +1,51 @@
+// Home: themes in two rows, and each theme opens its worlds on a page of their own.
+const { test, expect } = require('@playwright/test');
+const installFakes = require('./fakes');
+
+async function openApp(page) {
+  await page.route(/^https?:\/\/(?!localhost)/, r => r.abort());
+  await page.addInitScript(installFakes, { speed: 10 });
+  await page.addInitScript(() => {
+    localStorage.clear();
+    localStorage.setItem('sm_mode', 'guest');
+    localStorage.setItem('sm_setup', '1');
+    localStorage.setItem('talkarcade', JSON.stringify({ name: 'Test', music: false }));
+  });
+  await page.goto('/');
+  const splash = page.locator('#splash');
+  if (await splash.isVisible().catch(() => false)) await splash.click();
+  await expect(page.locator('.themes')).toBeVisible();
+}
+
+for (const [name, width, height] of [['small phone', 360, 740], ['phone', 412, 839], ['laptop', 1280, 800]]) {
+  test('every theme shows in two rows on a ' + name, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await openApp(page);
+    const r = await page.evaluate(() => {
+      const box = document.querySelector('.themes'), t = [...box.querySelectorAll('.thm')];
+      return { n: t.length, all: Object.keys(THEMES).length, rows: new Set(t.map(b => b.offsetTop)).size,
+        scrolls: box.scrollWidth > box.clientWidth + 1, cut: t.filter(b => b.scrollWidth > b.clientWidth + 1).length };
+    });
+    expect(r).toEqual({ n: r.all, all: r.all, rows: 2, scrolls: false, cut: 0 });
+  });
+}
+
+test('a theme opens its worlds on the next page, and the ways back work', async ({ page }) => {
+  await openApp(page);
+  await expect(page.locator('.world')).toHaveCount(0);
+  await page.locator('.thm[data-th="chef"]').click();
+  await expect(page.locator('#wHead')).toHaveText('My Little Chef');
+  await expect(page.locator('.themes')).toHaveCount(0);
+  await expect(page.locator('.world')).toHaveCount(await page.evaluate(() => THEMES.chef.worlds.length));
+  await page.locator('#thBack').click();
+  await expect(page.locator('.themes')).toBeVisible();
+  await expect(page.locator('.world')).toHaveCount(0);
+  // leaving a world goes back to that theme's worlds; the logo goes to the themes
+  await page.locator('.thm[data-th="shelter"]').click();
+  await page.locator('.world[data-w="0"]').click();
+  await expect(page.locator('#vPlay')).toBeVisible();
+  await page.locator('#quit').click();
+  await expect(page.locator('#wHead')).toHaveText('Animal Shelter');
+  await page.locator('#homeBtn').click();
+  await expect(page.locator('.themes')).toBeVisible();
+});

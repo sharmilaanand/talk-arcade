@@ -98,7 +98,11 @@ test('closing a world mid-line and opening another at once never plays the old w
   const splash = page.locator('#splash');
   if (await splash.isVisible().catch(() => false)) await splash.tap();
   const open = async (th, re) => {
-    if (!(await page.locator('.worlds .world').first().isVisible().catch(() => false)) || (await page.evaluate(() => ST.theme)) !== th) await page.locator('.thm[data-th="' + th + '"]').tap();
+    if (!(await page.locator('.worlds .world').first().isVisible().catch(() => false)) || (await page.evaluate(() => ST.theme)) !== th) {
+      const back = page.locator('#thBack');
+      if (await back.isVisible()) await back.tap();
+      await page.locator('.thm[data-th="' + th + '"]').tap();
+    }
     const names = await page.locator('.worlds .world').allInnerTexts();
     await page.locator('.worlds .world[data-w="' + names.findIndex(n => re.test(n)) + '"]').tap();
   };
