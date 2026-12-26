@@ -1,0 +1,13 @@
+# The public website (GitHub Pages builds it with Jekyll on every merge to main): https://sharmilaanand.github.io/talk-arcade/
+# It is an info page only. The game itself lives in the phone apps and is not published.
+
+# Paste the store page addresses here once the app is live. While one is empty, its button says "Coming soon".
+app_store_url: ""
+play_store_url: ""
+
+support_email: speechmantra.support@gmail.com
+
+# Publish only website/ and privacy.html: everything whose path doesn't start with "w" is left out.
+# scripts/check-website.sh fails the pull request if anything else gets in.
+exclude: ["[!w]*"]
+include: ["privacy.html"]
