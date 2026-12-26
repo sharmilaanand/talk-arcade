@@ -25,8 +25,8 @@ function proStatusHTML(){
  else if(ptStore())act='<p class="note" style="margin:0">Buying Pro in the app is coming soon.</p>';
  else act='<p class="note" style="margin:0">Get Pro in the Speech Mantra app on iPhone or Android, signed in as <b>'+esc(ACCT.user.email||'this account')+'</b>.</p>';
  return '<div class="panel"><div class="prohero"><div class="proico">👑</div><div><h3 class="ph" style="margin:0">Speech Mantra Pro</h3><p class="note" style="margin:2px 0 0">More worlds to practise longer sentences, stories and real conversations.</p></div></div>'+
-  '<ul class="prolist"><li><b>'+proWorldCount()+' more worlds</b>: every Describe, Story and Chat world, more of My Little Chef and all of Ocean Explorer</li><li><b>Every new theme</b> as soon as it comes out</li><li><b>Up to '+KIDS_PRO+' children</b> on one account (free has 1)</li></ul>'+
-  '<p class="note" style="margin:0 0 4px">Always free: the first two worlds of every theme except Ocean Explorer, Christmas Sentence Builder, First Aid Help Chat, cloud saving and the daily reminder.</p>'+
+  '<ul class="prolist"><li><b>'+proWorldCount()+' more worlds</b>: every Describe, Story and Chat world, more of My Little Chef and all of Ocean Explorer and Train Explorer</li><li><b>Every new theme</b> as soon as it comes out</li><li><b>Up to '+KIDS_PRO+' children</b> on one account (free has 1)</li></ul>'+
+  '<p class="note" style="margin:0 0 4px">Always free: the first two worlds of every theme except Ocean Explorer and Train Explorer, Christmas Sentence Builder, First Aid Help Chat, cloud saving and the daily reminder.</p>'+
   '<div class="proprice">'+esc(price)+'</div>'+act+'<div class="msg" id="proMsg" role="status">'+esc(PT.msg)+'</div>'+
   (ptCloud()?'<button class="link" id="proCheck" type="button">Given Pro by Speech Mantra? Check again</button>':'')+'</div>'}
 function proAdminHTML(){if(!PRO.admin||!ptCloud())return '';
