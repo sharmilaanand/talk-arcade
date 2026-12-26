@@ -1,7 +1,7 @@
 # Speech Mantra for iPhone and iPad
 
-The website at the root of this repo, packed into a [Capacitor](https://capacitorjs.com) app. There is no second copy of the
-code: `npm run sync` copies the site into `www/`, then into the Xcode project in `ios/`. App ID: `in.speechmantra.app`.
+The game at the root of this repo, packed into a [Capacitor](https://capacitorjs.com) app. There is no second copy of the
+code: `npm run sync` copies the game into `www/`, then into the Xcode project in `ios/`. App ID: `in.speechmantra.app`.
 
 What's different inside the app:
 
@@ -9,10 +9,10 @@ What's different inside the app:
 | --- | --- |
 | Firebase and fonts | Packed in, not loaded from Google's servers (`scripts/build-www.js`). The `firebase` version here must match `V` in `js/firebase.js` |
 | Sign-in | Sign in with Apple, and Google in Apple's sign-in sheet (`ios/App/App/ParentSignInPlugin.swift`). No Google or Facebook code in the app |
-| Listening | Safari's engine, as on the website, or Apple's own recognizer: Parent corner › Settings › How the phone listens. If the phone blocks Safari's engine in the app, it switches by itself |
+| Listening | Safari's engine, or Apple's own recognizer: Parent corner › Settings › How the phone listens. If the phone blocks Safari's engine in the app, it switches by itself |
 | Privacy | `privacy.html` at the root of the repo, also on the website; `PrivacyInfo.xcprivacy` is Apple's machine-readable version. Keep both true when the app starts to save something new |
 
-`js/native.js` holds the app-only code. The website doesn't load it.
+`js/native.js` holds the app-only code. `index.html` at the root doesn't load it.
 
 ## Send a new version to TestFlight
 

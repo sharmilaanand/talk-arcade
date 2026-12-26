@@ -1,0 +1,102 @@
+---
+permalink: /index.html
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speech Mantra: speaking practice that feels like a game</title>
+<meta name="description" content="A speech practice app for older kids who talk in single words or short phrases. They build longer sentences by talking to a game that listens.">
+<meta property="og:title" content="Speech Mantra">
+<meta property="og:description" content="Speaking practice that feels like a game, for older kids who talk in single words or short phrases.">
+<meta name="theme-color" content="#5b35c4">
+<link rel="icon" type="image/svg+xml" href="website/img/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="website/site.css">
+</head>
+<body>
+<div class="hero">
+<header class="top">
+ <a class="brand" href="index.html"><img src="website/img/logo.svg" alt="" width="44" height="44">Speech Mantra</a>
+ <nav><a href="#how">How it works</a><a href="#parents">For parents</a><a href="support.html">Support</a><a href="privacy.html">Privacy</a></nav>
+</header>
+<section class="intro">
+ <div>
+  <h1>Speaking practice that feels like a game</h1>
+  <p>Speech Mantra is for older kids who talk in single words or short phrases. They speak, the app listens, and the picture comes to life one sentence at a time.</p>
+  <div class="stores">
+   {% if site.app_store_url != "" %}<a class="store" href="{{ site.app_store_url }}"><small>For iPhone and iPad</small>App Store</a>{% else %}<span class="store soon"><small>Coming soon to the</small>App Store</span>{% endif %}
+   {% if site.play_store_url != "" %}<a class="store" href="{{ site.play_store_url }}"><small>For Android</small>Google Play</a>{% else %}<span class="store soon"><small>Coming soon to</small>Google Play</span>{% endif %}
+  </div>
+ </div>
+ <div class="show">
+  <img class="screen" src="website/img/screen-pizza.webp" width="640" height="939" alt="The app’s pizza game. A girl asks: Can you say, add green peppers?">
+  <img class="veer" src="website/img/veer.svg" alt="Veer, the word warrior, holding a glowing staff">
+ </div>
+</section>
+</div>
+
+<main>
+<section class="band" id="how">
+ <h2>Every sentence adds something to the picture</h2>
+ <ol class="steps">
+  <li><img class="screen" loading="lazy" src="website/img/screen-tree-1.webp" width="640" height="939" alt="A bare Christmas tree in the app"><h3>Two kids say it first</h3><p>Cartoon kids model a short sentence out loud, so there is always something to copy.</p></li>
+  <li><img class="screen" loading="lazy" src="website/img/screen-tree-2.webp" width="640" height="939" alt="The same tree with lights, balls and bells"><h3>Your child says it</h3><p>The app listens hands-free and cheers every try. Another go is always fine, and there is no countdown.</p></li>
+  <li><img class="screen" loading="lazy" src="website/img/screen-tree-3.webp" width="640" height="939" alt="The tree fully decorated, with presents under it"><h3>The picture grows</h3><p>Each sentence adds the next piece. A finished game ends with a surprise gift and a sticker.</p></li>
+ </ol>
+</section>
+
+<section class="band lilac">
+ <h2>Start with one word and grow to five</h2>
+ <p class="lead">You choose the sentence length for your child, and every game changes to match it.</p>
+ <ol class="grow">
+  <li style="--w:36%"><b>1 word</b><span>Star!</span></li>
+  <li style="--w:50%"><b>2 words</b><span>Red star.</span></li>
+  <li style="--w:64%"><b>3 words</b><span>Add the star.</span></li>
+  <li style="--w:80%"><b>4 words</b><span>Add the red star.</span></li>
+  <li style="--w:100%"><b>5 words</b><span>Put the star on top.</span></li>
+ </ol>
+</section>
+
+<section class="band">
+ <h2>Five themes to talk about</h2>
+ <p class="lead">Each one starts with a building game and moves on to describing, telling stories and taking turns in a chat.</p>
+ <ul class="themes">
+  <li style="--c:#e2506a;--b:#ffecef"><img src="website/img/xmas.svg" alt=""><h3>Christmas</h3><p>Decorate a tree and build a snowman</p></li>
+  <li style="--c:#f0a020;--b:#fff4de"><img src="website/img/shelter.svg" alt=""><h3>Animal Shelter</h3><p>Feed the duck and talk about pets</p></li>
+  <li style="--c:#3d8bff;--b:#e8f2ff"><img src="website/img/places.svg" alt=""><h3>Places</h3><p>Pin famous landmarks on a world map</p></li>
+  <li style="--c:#22a06b;--b:#e6f7ee"><img src="website/img/firstaid.svg" alt=""><h3>First Aid</h3><p>Help Teddy and learn to ask for help</p></li>
+  <li style="--c:#f07a3a;--b:#ffeee4"><img src="website/img/chef.svg" alt=""><h3>My Little Chef</h3><p>Make a pizza, order food, run a stall</p></li>
+ </ul>
+</section>
+
+<section class="band deep" id="parents">
+ <div class="two">
+  <div>
+   <h2>You stay in charge</h2>
+   <p class="lead">The Parent corner opens with your PIN.</p>
+   <dl>
+    <dt>See how practice is going</dt><dd>Days practised, talking tries and words per answer, in one place you can show a speech therapist.</dd>
+    <dt>Make it calmer</dt><dd>Calm mode uses softer colours and no animation. Music, cheering and voice speed can each be changed.</dd>
+    <dt>Make it familiar</dt><dd>Rename the cartoon kids and use photos of friends or cousins. The photos stay on your device.</dd>
+    <dt>Keep it private</dt><dd>No ads and no tracking. We never record or keep your child’s voice. <a href="privacy.html">Read the privacy policy</a></dd>
+   </dl>
+  </div>
+  <img class="screen" loading="lazy" src="website/img/screen-teddy.webp" width="640" height="939" alt="The First Aid game. Teddy has a bandaged arm and an ice pack, and a boy asks: Can you say, give a hug?">
+ </div>
+</section>
+
+<section class="band ask">
+ <h2>Questions?</h2>
+ <p class="lead">Write to us at <a href="mailto:{{ site.support_email }}">{{ site.support_email }}</a>, or see <a href="support.html">common questions</a>.</p>
+</section>
+</main>
+
+<footer>
+ <p>Speech Mantra is a practice tool. It does not replace speech therapy.</p>
+ <p><a href="support.html">Support</a><a href="support.html#delete">Delete your account</a><a href="privacy.html">Privacy policy</a></p>
+</footer>
+</body>
+</html>

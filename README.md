@@ -2,11 +2,11 @@
 
 A sensory-friendly speech practice app for older kids: building sentences, describing, stories and conversation, with hands-free listening.
 
-Live: https://sharmilaanand.github.io/talk-arcade/
+The game is a phone app. The public website, https://sharmilaanand.github.io/talk-arcade/, is an info page with support and the privacy policy.
 
 ## How the code is laid out
 
-There is no build step. `index.html` loads one style file and a list of plain script files, in order, and GitHub Pages serves them as they are. All scripts share one global scope, so a later file can use anything an earlier file defines.
+The game has no build step. `index.html` loads one style file and a list of plain script files, in order, and the phone app packs them as they are. All scripts share one global scope, so a later file can use anything an earlier file defines.
 
 | Folder | What is in it |
 | --- | --- |
@@ -16,8 +16,18 @@ There is no build step. `index.html` loads one style file and a list of plain sc
 | `js/parent/` | Parent corner, PIN and photo cropper, the Sentence editor (`scripts-admin.js`) and Feedback (`feedback.js`) |
 | `js/core/scripts.js` | The list of every editable sentence and how a therapist's changes are applied |
 | `js/firebase.js` | Firebase sign-in and cloud save (an ES module) |
-| `ios-app/` | The iPhone app: this site packed with Capacitor, and how to send it to TestFlight ([README](ios-app/README.md)). Its app-only code is `js/native.js` |
+| `website/` | The public info and support pages (see below) |
+| `privacy.html` | The privacy policy, used by both the website and the app |
+| `ios-app/` | The iPhone app: the game packed with Capacitor, and how to send it to TestFlight ([README](ios-app/README.md)). Its app-only code is `js/native.js` |
 | `tests/` | Playwright smoke tests with a fake microphone and voice |
+
+### The public website
+
+GitHub Pages builds it with Jekyll on every merge to `main`. `_config.yml` lists what is published: only `website/` and `privacy.html`, so the game files stay off the web.
+
+- **Store links:** when the app is live, paste its store addresses into `app_store_url` and `play_store_url` in `_config.yml`. Until then the buttons say "Coming soon".
+- **Links to give the stores:** privacy policy `/privacy.html`, support `/support.html`, account deletion `/support.html#delete`.
+- **When the app changes what it saves:** update `privacy.html`.
 
 ### Adding a theme
 
