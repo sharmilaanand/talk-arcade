@@ -45,9 +45,9 @@ function buildSession(wd){
  if(w==='w4'){
   const sto=pick(wd.sto||(th==='shelter'?SHSTORIES:th==='places'?PLSTORIES:th==='firstaid'?FASTORIES:STORIES));
   const sl=sto.l.map(fitS);
-  sl.forEach((line,i)=>out.push({kind:'story',sto,hl:i,q:['Picture 1. What happens first?','Picture 2. What happens next?','Picture 3. What happens at the end?'][i],st:['First, ___.','Then, ___.','Last, ___.'][i],m:line,keys:[],goalWords:goalN(line)}));
-  if(t>=2)out.push({kind:'story',sto,hl:-1,q:'Now tell the whole story!',st:'First… Then… Last…',m:sl.join(' '),keys:['first','then','last'],goalWords:sl.reduce((a,x)=>a+goalN(x),0)});
-  const pr=pick(wd.pre||(th==='shelter'?SHPREDICT:th==='places'?PLPREDICT:th==='firstaid'?FAPREDICT:PREDICT));out.push({kind:'multi',pics:pr.p,q:pr.q,ch:pr.ch,st:'I think ___.',m:fitS(pr.m),keys:['think','because','will'],goalWords:goalN(fitS(pr.m))});
+  sl.forEach((line,i)=>out.push({kind:'story',sto,hl:i,q:(wd.ask||['Picture 1. What happens first?','Picture 2. What happens next?','Picture 3. What happens at the end?'])[i],st:['First, ___.','Then, ___.','Last, ___.'][i],m:line,keys:[],goalWords:goalN(line)}));
+  if(t>=2)out.push({kind:'story',sto,hl:-1,q:wd.all||'Now tell the whole story!',st:'First… Then… Last…',m:sl.join(' '),keys:['first','then','last'],goalWords:sl.reduce((a,x)=>a+goalN(x),0)});
+  const pr=pick(wd.pre||(th==='shelter'?SHPREDICT:th==='places'?PLPREDICT:th==='firstaid'?FAPREDICT:PREDICT));out.push({kind:'multi',pics:pr.p,q:pr.q,ch:pr.ch,st:pr.st||'I think ___.',m:fitS(pr.m),keys:pr.keys||['think','because','will'],goalWords:goalN(fitS(pr.m))});
  }
  if(w==='w5'){
   const c=pick(wd.chats||(th==='shelter'?SHCHATS:th==='places'?PLCHATS:th==='firstaid'?FACHATS:CHATS));
