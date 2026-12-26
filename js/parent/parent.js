@@ -57,7 +57,7 @@ function parent(){
  const wt={};ST.log.forEach(l=>wt[l.w]=(wt[l.w]||0)+1);const maxW=Math.max(1,...Object.values(wt));
  if(FIRSTSET)PTAB='prof';
  const rk=rank(),stk=(ST.stickers||[]).length,nm=ST.name||'';
- const TABS=[['dash','Dashboard'],['prof','Profile'],['models','Model kids'],['set','Settings'],['scripts','Sentences'],['acct','Account'],['fb','Feedback'],['help','How to use']];
+ const TABS=[['dash','Dashboard'],['prof','Profile'],['models','Model kids'],['set','Settings'],['scripts','Sentences'],['pro','Pro 👑'],['acct','Account'],['fb','Feedback'],['help','How to use']];
  const profCard=px=>'<div class="profcard"><div class="pav"><svg viewBox="0 0 200 200" aria-hidden="true">'+veerBust(px)+'</svg></div><div class="pinfo"><div class="pname pName">'+(nm?esc(nm):'Add your child’s name')+'</div><div class="prank">'+rk.r[1]+' · '+ST.stars+' stars'+(rk.n?' · '+(rk.n[0]-ST.stars)+' to '+rk.n[1]:'')+'</div><div class="pchips"><span>🔥 '+ST.streak+' day streak</span><span>🎁 '+stk+' of '+STICKERS.length+' stickers</span><span>🗣️ '+tot+' tries</span></div></div></div>';
  $('vParent').innerHTML=
  '<div class="top2"><button class="back" id="pBack">Back to the app</button><h2 style="font-size:30px">Parent corner</h2></div>'+
@@ -95,12 +95,13 @@ function parent(){
   '<label>Calm mode (softer colours, no animation)<input type="checkbox" id="sCalm"'+(ST.calm?' checked':'')+'></label>'+
   '<label>Bigger text<input type="checkbox" id="sBig"'+(ST.big?' checked':'')+'></label>'+
   '</div></div><div class="panel"><h3 class="ph">Progress tools</h3><div class="set">'+
-  '<label>Open all worlds<input type="checkbox" id="sAll"'+(ST.unlockAll?' checked':'')+'></label>'+
+  '<label>Open all worlds<input type="checkbox" id="sAll"'+(ST.unlockAll?' checked':'')+'></label>'+(isPro()?'':'<p class="note" style="margin:-4px 0 0">Without Pro this opens the free worlds only. Pro worlds have a 👑.</p>')+
   '<div class="small"><button class="go alt" id="sCopy">Copy progress</button><button class="go alt" id="sReset">Reset progress</button><span class="note" id="sMsg"></span></div>'+
  '</div></div>')+'</section>'+
  '<section class="pt" data-t="scripts"><div class="panel"><h3 class="ph">Sentences</h3><p class="note" style="margin:0 0 10px">For his speech therapist or an admin: review and change any sentence, question or reply the kids say, in every theme and every length (2 to 5 words). No code changes needed. Every change goes in a change log with who, when and why, and can be undone.</p>'+
   '<p class="note" style="margin:0 0 10px">'+(()=>{const n=Object.keys(SCRIPT_OV).filter(id=>SCRIPT_FIELDS[id]).length;return n?'<b>'+n+'</b> sentence'+(n>1?'s are':' is')+' changed from the original.':'All sentences are the original ones.'})()+'</p><button class="go" id="seOpen">Open the sentence editor</button></div></section>'+
  '<section class="pt" data-t="acct">'+('<div class="panel"><h3 style="font-size:22px;margin-bottom:8px">Parent PIN</h3><p class="note" style="margin:0 0 8px">The parent corner opens only with this PIN.</p><button class="go alt" id="pinChg">'+(getPin()?'Change PIN':'Set a PIN')+'</button></div>')+('<div class="panel"><h3 style="font-size:22px;margin-bottom:8px">Account</h3>'+(ACCT.mode==='cloud'&&ACCT.user?'<p>Signed in as <b>'+esc(ACCT.user.email||'')+'</b>. Playing as <b>'+esc(ST.name||'Player')+'</b>. Progress saves to your account.</p><div class="small"><button class="go alt" id="aSwitch">Switch or add child</button><button class="go alt" id="aOut">Sign out</button><button class="go alt" id="aDelKid">Delete this child’s profile</button><button class="go alt" id="aDel">Delete account and all data</button></div>':'<p>Not signed in. Progress is saved on this device only.</p><div class="small"><button class="go" id="aIn">Sign in to save to the cloud</button></div>')+'<div class="msg" id="aMsg"></div></div>')+'</section>'+
+ '<section class="pt" data-t="pro"><div id="proBox"></div></section>'+
  '<section class="pt" data-t="fb"><div id="fbBox" class="fbbox"></div></section>'+
  '<section class="pt" data-t="help">'+('<div class="panel"><h3 style="font-size:22px;margin-bottom:8px">How to use it</h3><ul style="margin:0;padding-left:20px">'+
   '<li>Aim for one mission a day, about 5 to 10 minutes. Stop while it’s still fun.</li>'+
@@ -115,7 +116,7 @@ function parent(){
  document.querySelectorAll('.ptab').forEach(b=>b.onclick=()=>{tabGo(b.dataset.t);scrollTo(0,0)});tabGo(PTAB);
  $('pBack').onclick=home;
  $('seOpen').onclick=openScriptEditor;
- feedbackInit();
+ feedbackInit();proTab();proTabLoad();
  const bind=(id,fn)=>{$(id).onchange=fn};
  bindFaces();
  $('sName').oninput=e=>{ST.name=e.target.value.trim().slice(0,20);save();document.querySelectorAll('.pName').forEach(n=>n.textContent=ST.name||'Add your child’s name')};
@@ -142,7 +143,7 @@ function parent(){
  if($('aIn'))$('aIn').onclick=()=>{ACCT.mode='';localStorage.removeItem('sm_mode');authView()};
  if($('pinChg'))$('pinChg').onclick=()=>newPin(parent);
  if($('aSwitch'))$('aSwitch').onclick=()=>{cloudSave(true);ACCT.picked=true;FBX.listKids(ACCT.user.uid).then(k=>{ACCT.kids=k;pickKid()}).catch(e=>am('Couldn’t load profiles: '+(e.code||e.message)))};
- if($('aOut'))$('aOut').onclick=async()=>{let ok=false;try{ok=await cloudSave(true)}catch(e){}const uid=ACCT.user&&ACCT.user.uid;try{await FBX.signOut()}catch(e){}try{localStorage.removeItem('sm_pinH');if(uid&&ok)Object.keys(localStorage).filter(k=>k.startsWith('sm_'+uid)).forEach(k=>localStorage.removeItem(k))}catch(e){}ACCT.cid='';ACCT.kids=[]};
+ if($('aOut'))$('aOut').onclick=async()=>{proClear();if(window.NATIVE&&NATIVE.pro)NATIVE.pro.signOut();let ok=false;try{ok=await cloudSave(true)}catch(e){}const uid=ACCT.user&&ACCT.user.uid;try{await FBX.signOut()}catch(e){}try{localStorage.removeItem('sm_pinH');if(uid&&ok)Object.keys(localStorage).filter(k=>k.startsWith('sm_'+uid)).forEach(k=>localStorage.removeItem(k))}catch(e){}ACCT.cid='';ACCT.kids=[]};
  if($('aDelKid'))$('aDelKid').onclick=()=>{modal('<h2>Delete '+esc(ST.name||'this child')+'’s profile?</h2><p>Their stars, stickers, faces and answer log will be removed from your account. This can’t be undone.</p><div class="small"><button class="go" id="dkY">Yes, delete</button><button class="go alt" id="dkN">Keep it</button></div>');$('dkN').onclick=closeModal;
   $('dkY').onclick=async()=>{closeModal();try{clearTimeout(saveT);cloudDirty=false;await FBX.deleteKid(ACCT.user.uid,ACCT.cid);localStorage.removeItem(LSKEY);ACCT.kids=ACCT.kids.filter(k=>k.id!==ACCT.cid);ACCT.cid='';if(ACCT.kids.length)pickKid();else newKid(false)}catch(e){am('Couldn’t delete: '+(e.code||e.message))}}};
  if($('aDel'))$('aDel').onclick=()=>{modal('<h2>Delete your account?</h2><p>This removes your sign-in and every child profile, with all stars, stickers, faces and answer logs. This can’t be undone.</p><div class="small"><button class="go" id="daY">Yes, delete everything</button><button class="go alt" id="daN">Cancel</button></div>');$('daN').onclick=closeModal;

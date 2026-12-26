@@ -34,6 +34,11 @@ try{
   sendFeedback:async d=>(await F.addDoc(F.collection(db,'feedback'),d)).id,
   feedbackList:async n=>{const q=await F.getDocs(F.query(F.collection(db,'feedback'),F.orderBy('at','desc'),F.limit(n||300)));return q.docs.map(d=>Object.assign({key:d.id},d.data()))},
   setFeedbackStatus:(id,status)=>F.updateDoc(F.doc(db,'feedback',id),{status}),
+  /* Pro access: admins give Pro free to an email address; each parent can read only the entry for their own email */
+  getGrant:async email=>{const d=await F.getDoc(F.doc(db,'proGrants',email));return d.exists()?d.data():null},
+  listGrants:async()=>{const q=await F.getDocs(F.query(F.collection(db,'proGrants'),F.orderBy('at','desc'),F.limit(500)));return q.docs.map(d=>Object.assign({key:d.id},d.data()))},
+  setGrant:async(g,log)=>{const b=F.writeBatch(db);b.set(F.doc(db,'proGrants',g.email),g);b.set(F.doc(F.collection(db,'proLog')),log);await b.commit()},
+  delGrant:async(email,log)=>{const b=F.writeBatch(db);b.delete(F.doc(db,'proGrants',email));b.set(F.doc(F.collection(db,'proLog')),log);await b.commit()},
   deleteAll:async uid=>{const q=await F.getDocs(kidsCol(uid));for(const d of q.docs)await F.deleteDoc(d.ref);await F.deleteDoc(F.doc(db,'users',uid));
    try{await A.deleteUser(auth.currentUser)}catch(e){if(e&&e.code==='auth/requires-recent-login'){await reauth(auth.currentUser);await A.deleteUser(auth.currentUser)}else throw e}}
  };

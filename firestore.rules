@@ -104,6 +104,42 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // proGrants/{email}: Pro given free by an admin (therapists, testers, families who can't afford it).
+    // The document id is the email in lower case. A parent can read only the entry for their own verified
+    // sign-in email; only admins can list, add or remove entries, and each add or remove is logged in proLog.
+    match /proGrants/{email} {
+      allow get: if isAdmin()
+        || (request.auth != null
+          && request.auth.token.email_verified == true
+          && request.auth.token.email.lower() == email);
+      allow list: if isAdmin();
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['email', 'note', 'until', 'by', 'at'])
+        && request.resource.data.email == email
+        && email.size() <= 200
+        && email.matches('^[^@\\s/A-Z]+@[^@\\s/A-Z]+[.][^@\\s/A-Z]+$')
+        && request.resource.data.at is number
+        && (!('until' in request.resource.data) || request.resource.data.until == null || request.resource.data.until is number)
+        && optString(request.resource.data, 'note', 120)
+        && optString(request.resource.data, 'by', 200);
+      allow delete: if isAdmin();
+    }
+
+    // proLog/{id}: who added or removed Pro access, and when. Admins can add and read; nobody can change or delete.
+    match /proLog/{id} {
+      allow read: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['at', 'by', 'uid', 'email', 'act', 'note', 'until'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.at is number
+        && request.resource.data.act in ['add', 'remove']
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 200
+        && optString(request.resource.data, 'by', 200)
+        && optString(request.resource.data, 'note', 120);
+      allow update, delete: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
