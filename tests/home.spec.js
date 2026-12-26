@@ -18,17 +18,33 @@ async function openApp(page) {
 }
 
 for (const [name, width, height] of [['small phone', 360, 740], ['phone', 412, 839], ['laptop', 1280, 800]]) {
-  test('every theme shows in two rows on a ' + name, async ({ page }) => {
+  test('big theme cards sit in two rows on a ' + name + ', and every one can be reached', async ({ page }) => {
     await page.setViewportSize({ width, height });
     await openApp(page);
     const r = await page.evaluate(() => {
       const box = document.querySelector('.themes'), t = [...box.querySelectorAll('.thm')];
       return { n: t.length, all: Object.keys(THEMES).length, rows: new Set(t.map(b => b.offsetTop)).size,
-        scrolls: box.scrollWidth > box.clientWidth + 1, cut: t.filter(b => b.scrollWidth > b.clientWidth + 1).length };
+        small: t.filter(b => b.offsetWidth < 140).length, cut: t.filter(b => b.scrollWidth > b.clientWidth + 1).length,
+        pageScrolls: document.documentElement.scrollWidth > innerWidth,
+        hint: getComputedStyle(document.querySelector('.swipe')).display !== 'none', scrolls: box.scrollWidth > box.clientWidth + 1 };
     });
-    expect(r).toEqual({ n: r.all, all: r.all, rows: 2, scrolls: false, cut: 0 });
+    expect(r).toEqual({ n: r.all, all: r.all, rows: 2, small: 0, cut: 0, pageScrolls: false, hint: r.scrolls, scrolls: width < 700 });
+    const last = page.locator('.thm').last();
+    await last.scrollIntoViewIfNeeded();
+    await expect(last).toBeInViewport({ ratio: 0.95 });
   });
 }
+
+test('coming back from a theme keeps the place in the theme rows', async ({ page }) => {
+  await openApp(page);
+  const x = () => page.evaluate(() => Math.round(document.querySelector('.themes').scrollLeft));
+  await page.evaluate(() => { document.querySelector('.themes').scrollLeft = 9999; });
+  const before = await x();
+  expect(before).toBeGreaterThan(50);
+  await page.locator('.thm[data-th="places"]').evaluate(b => b.click());
+  await page.locator('#thBack').click();
+  expect(Math.abs(await x() - before)).toBeLessThan(3);
+});
 
 test('a theme opens its worlds on the next page, and the ways back work', async ({ page }) => {
   await openApp(page);
