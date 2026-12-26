@@ -2,8 +2,11 @@
 // - speechSynthesis finishes each line at once; every spoken line is kept in window.__spoken
 // - SpeechRecognition is a fake the test can "speak" into with window.__say('text')
 // - timers run `speed` times faster (default 10x) so a whole world plays in seconds
+// - Pro is on, unless opts.pro is false
 module.exports = function installFakes(opts) {
   const speed = (opts && opts.speed) || 10;
+  // Pro is on in tests unless a test asks for the free version with { pro: false } (see tests/pro.spec.js)
+  window.__proForce = !(opts && opts.pro === false);
   const st = window.setTimeout, si = window.setInterval;
   if (speed !== 1) {
     window.setTimeout = (f, ms, ...a) => st(f, (ms || 0) / speed, ...a);

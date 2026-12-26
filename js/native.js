@@ -1,6 +1,7 @@
 /* Speech Mantra: what's different inside the iPhone app. Not loaded by the website: ios-app/scripts/build-www.js adds it
    as the first script of the app's copy of index.html. It gives the rest of the app
-   - NATIVE: sign-in with Apple and Google through the iPhone (ios-app/ios/App/App/ParentSignInPlugin.swift), and sharing a file
+   - NATIVE: sign-in with Apple and Google through the iPhone (ios-app/ios/App/App/ParentSignInPlugin.swift), sharing a file,
+     and buying Pro (NATIVE.pro)
    - SpeechRecognition: a choice of two listening engines behind the browser's usual interface, so speech.js doesn't change */
 window.NATIVE=(()=>{
  const P=(window.Capacitor&&window.Capacitor.Plugins)||{},AppleSR=P.SpeechRecognition,WebSR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -62,6 +63,28 @@ window.NATIVE=(()=>{
   catch(e){say(e&&e.code==='cancelled'?'Sign-in was cancelled. Tap the button to try again.':'Sign-in didn’t work: '+((e&&e.message)||'unknown error'))}}
  function takeToken(){try{const t=JSON.parse(sessionStorage.getItem(TKEY)||'null');sessionStorage.removeItem(TKEY);return t}catch(e){return null}}
 
+ /* ---------- Pro: the ₹799 yearly subscription, bought through the App Store (or Google Play) with RevenueCat.
+    RevenueCat > Project settings > API keys: the public app-specific key (appl_… for Apple, goog_… for Google). Not a secret.
+    While a key is empty, the Pro tab says buying in the app is coming soon. The RevenueCat user is the Firebase account,
+    so Pro follows the parent's sign-in to any phone or iPad. The entitlement is called "pro". ---------- */
+ const RC_KEY={ios:'',android:''};
+ const Purch=P.Purchases,plat=(window.Capacitor&&Capacitor.getPlatform&&Capacitor.getPlatform())||'ios',rcKey=RC_KEY[plat]||'';
+ const ENT='pro',hasPro=ci=>!!(ci&&ci.entitlements&&ci.entitlements.active&&ci.entitlements.active[ENT]);
+ let rcCfg=null,rcUid='';
+ async function rc(uid){if(!Purch||!rcKey)throw new Error('Buying in the app isn’t set up yet.');
+  if(!rcCfg)rcCfg=Purch.configure({apiKey:rcKey,appUserID:uid}).then(()=>{rcUid=uid},e=>{rcCfg=null;throw e});
+  await rcCfg;if(uid&&uid!==rcUid){await Purch.logIn({appUserID:uid});rcUid=uid}}
+ async function yearly(uid){await rc(uid);const o=await Purch.getOfferings(),c=o&&o.current;return c&&(c.annual||(c.availablePackages||[])[0])||null}
+ const cancelled=e=>!!e&&(e.userCancelled===true||String(e.code)==='1'||/cancel/i.test(e.message||''));
+ const pro={available:!!(Purch&&rcKey),store:plat==='android'?'Google Play':'the App Store',
+  check:async uid=>{await rc(uid);return hasPro((await Purch.getCustomerInfo()).customerInfo)},
+  price:async uid=>{const p=await yearly(uid);return p&&p.product?p.product.priceString:''},
+  /* true: Pro is on. false: cancelled. Throws on any other problem */
+  buy:async uid=>{const p=await yearly(uid);if(!p)throw new Error('The yearly plan isn’t available right now.');
+   try{return hasPro((await Purch.purchasePackage({aPackage:p})).customerInfo)}catch(e){if(cancelled(e))return false;throw e}},
+  restore:async uid=>{await rc(uid);return hasPro((await Purch.restorePurchases()).customerInfo)},
+  signOut:async()=>{if(rcCfg&&rcUid){try{await Purch.logOut()}catch(e){}rcUid=''}}};
+
  async function shareFile(blob,name){const f=new File([blob],name,{type:blob.type});try{await navigator.share({files:[f]})}catch(e){}}
- return {hasGoogle:!!GOOGLE_IOS_CLIENT_ID,hasBoth:!!(AppleSR&&WebSR),engine,setEngine,signIn,token,takeToken,shareFile};
+ return {hasGoogle:!!GOOGLE_IOS_CLIENT_ID,hasBoth:!!(AppleSR&&WebSR),engine,setEngine,signIn,token,takeToken,shareFile,pro};
 })();
