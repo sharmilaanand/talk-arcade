@@ -35,7 +35,7 @@ test('every theme’s sentences are listed, each with its original text', async 
       worlds: cat.filter(g => g.items.length).length,
     };
   });
-  expect(r.themes).toEqual(['all', 'chef', 'firstaid', 'places', 'shelter', 'xmas']);
+  expect(r.themes).toEqual(['all', 'chef', 'firstaid', 'ocean', 'places', 'shelter', 'xmas']);
   expect(r.fields).toBeGreaterThan(1000);
   expect(r.lens).toBeGreaterThan(700);
   expect(r.worlds).toBeGreaterThan(25);
