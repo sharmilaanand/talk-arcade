@@ -7,6 +7,9 @@ play_store_url: ""
 
 support_email: speechmantra.support@gmail.com
 
+# No theme: the pages bring their own styles
+theme: null
+
 # Publish only website/ and privacy.html: everything whose path doesn't start with "w" is left out.
 # scripts/check-website.sh fails the pull request if anything else gets in.
 exclude: ["[!w]*"]
