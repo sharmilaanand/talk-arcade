@@ -88,6 +88,8 @@ main{max-width:1100px;margin:0 auto;padding:18px max(4vw,14px) 40px}
 .wpage{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.wtitle{display:flex;align-items:center;gap:10px}.wtitle h2{font-size:clamp(26px,4vw,36px);outline:0}.wtitle svg{width:60px;height:60px;flex:none;background:var(--tb);border:3px solid var(--tc);border-radius:16px;padding:4px}
 .thm{border:4px solid var(--tc,var(--line));background:var(--tb,var(--card));color:#2a2550;box-shadow:0 6px 0 color-mix(in srgb,var(--tc,#ccc) 35%,transparent);border-radius:24px;padding:14px;display:grid;justify-items:center;gap:6px;font-family:"Baloo 2",Nunito,sans-serif;font-weight:800;font-size:clamp(20px,3vw,28px);line-height:1.1}
 .thm svg{width:100%;max-width:150px;height:auto;aspect-ratio:1}.thm{grid-template-rows:auto 1fr;align-items:center;padding:10px 8px;overflow:hidden}.thm span{text-align:center;overflow-wrap:anywhere}@media(max-width:560px){.thm{font-size:16px;border-radius:20px;padding:10px 4px;gap:4px}.themes{gap:12px 10px}}
+/* 7 or 8 themes: four across still fit on a phone, a little smaller, so nothing is hidden off the side */
+@media(max-width:560px){.themes{grid-template-columns:repeat(var(--cols,3),minmax(72px,1fr));gap:12px 8px}.thm{font-size:clamp(13px,3.9vw,16px);border-width:3px;padding:8px 2px}}
 .garage{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px}
 .stk{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:6px;text-align:center;font-size:12px;font-weight:800}
 .stk svg{width:100%;height:auto;display:block}

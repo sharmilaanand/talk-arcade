@@ -548,4 +548,5 @@ function kitchenSnd(k){if(ST.sfx===false||ST.ksnd===false||!k)return;const c=fxC
  if(k==='clink')[0,.14,.26].forEach((d,i)=>tone(t0+d,2400+i*300,.25,.04,'sine'));
  if(k==='blend'){const o=c.createOscillator(),g=c.createGain();o.type='sawtooth';o.frequency.setValueAtTime(70,t0);o.frequency.linearRampToValueAtTime(140,t0+.3);o.frequency.setValueAtTime(140,t0+1);o.frequency.linearRampToValueAtTime(60,t0+1.3);g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.025,t0+.2);g.gain.setValueAtTime(.025,t0+1.05);g.gain.exponentialRampToValueAtTime(.0005,t0+1.35);o.connect(g);g.connect(out);o.start(t0);o.stop(t0+1.4);nz(t0,1.3,1200,.8,.025)}
  if(k==='oven')[0,.5].forEach(d=>{tone(t0+d,1568,.9,.05,'sine');tone(t0+d,3136,.5,.01,'sine')});
- if(k==='ding')tone(t0,1318,1,.05,'sine')}
+ if(k==='ding')tone(t0,1318,1,.05,'sine');
+ if(k==='choo')[[0,.22],[.32,.6]].forEach(([d,l])=>[311,370,466].forEach(f=>tone(t0+d,f,l,.03,'triangle')))}
