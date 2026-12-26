@@ -2,7 +2,7 @@
 const { test, expect } = require('@playwright/test');
 const installFakes = require('./fakes');
 
-const THEMES = ['xmas', 'shelter', 'places', 'firstaid', 'chef'];
+const THEMES = ['xmas', 'shelter', 'places', 'firstaid', 'chef', 'ocean'];
 
 async function openApp(page, state, speed) {
   const errors = [];
