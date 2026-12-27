@@ -1,4 +1,4 @@
-/* Speech Mantra: Places theme: stories, predictions, chats and worlds
+/* Speech Mantra: World Explorer (places) theme: stories, predictions, chats and worlds
    Loaded by index.html as a classic script; all files share one global scope, in the order index.html lists them. */
 const PLSTORIES=[
  {s:[[['globe'],'arrow'],[['eiffel'],'q'],[['eiffel'],'heart']],l:['First, we spun the globe.','Then, my finger landed on France.','Last, we flew to Paris to see the Eiffel Tower.']},
