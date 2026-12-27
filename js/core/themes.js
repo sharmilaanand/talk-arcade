@@ -1,6 +1,6 @@
 /* Speech Mantra: theme list, stickers, ranks and describe cues
    Loaded by index.html as a classic script; all files share one global scope, in the order index.html lists them. */
-const THEMES={xmas:{name:'Christmas',worlds:WORLDS,icon:'tree',tc:'#ff5d7a',tb:'#fff0f3'},shelter:{name:'Animal Shelter',worlds:SWORLDS,icon:'dog',tc:'#ffa21f',tb:'#fff6e6'},places:{name:'Places',worlds:PWORLDS,icon:'globe',tc:'#3d9bff',tb:'#eaf4ff'},firstaid:{name:'First Aid',worlds:FWORLDS,icon:'kit',tc:'#2fae7a',tb:'#e9f8f1'},chef:{name:'My Little Chef',worlds:CWORLDS,icon:'chefhat',tc:'#ff7a3d',tb:'#fff1e8'},ocean:{name:'Ocean Explorer',worlds:OWORLDS,icon:'dolphin',tc:'#1fa3b8',tb:'#e4f8fb'},train:{name:'Train Explorer',worlds:TWORLDS,icon:'steamtrain',tc:'#e8434f',tb:'#fff1ea'},hero:{name:'Hero Academy',worlds:HWORLDS,icon:'flyhero',tc:'#7a4fe0',tb:'#f1ebff'},school:{name:'School Day',worlds:SCHOOLWORLDS,icon:'schoolbag',tc:'#d99400',tb:'#fff7d9'}};
+const THEMES={xmas:{name:'Christmas',worlds:WORLDS,icon:'tree',tc:'#ff5d7a',tb:'#fff0f3'},shelter:{name:'Animal Shelter',worlds:SWORLDS,icon:'dog',tc:'#ffa21f',tb:'#fff6e6'},places:{name:'World Explorer',worlds:PWORLDS,icon:'globe',tc:'#3d9bff',tb:'#eaf4ff'},firstaid:{name:'First Aid',worlds:FWORLDS,icon:'kit',tc:'#2fae7a',tb:'#e9f8f1'},chef:{name:'My Little Chef',worlds:CWORLDS,icon:'chefhat',tc:'#ff7a3d',tb:'#fff1e8'},ocean:{name:'Ocean Explorer',worlds:OWORLDS,icon:'dolphin',tc:'#1fa3b8',tb:'#e4f8fb'},train:{name:'Train Explorer',worlds:TWORLDS,icon:'steamtrain',tc:'#e8434f',tb:'#fff1ea'},hero:{name:'Hero Academy',worlds:HWORLDS,icon:'flyhero',tc:'#7a4fe0',tb:'#f1ebff'},school:{name:'School Day',worlds:SCHOOLWORLDS,icon:'schoolbag',tc:'#d99400',tb:'#fff7d9'}};
 const ALLW=WORLDS.concat(SWORLDS,PWORLDS,FWORLDS,CWORLDS,OWORLDS,TWORLDS,HWORLDS,SCHOOLWORLDS);
 const WL=()=>(THEMES[ST.theme]||THEMES.xmas).worlds;
 const STICKERS=['tree','snowman','reindeer','bell','phone','robot','headphones','drone','watch','fold','tablet','dog','monkey','owl','penguin','shark','giraffe','elephant','cat','rabbit','bowl','ball','kennel','duck','globe','taj','eiffel','liberty','bigben','pyramid','wall','opera','colosseum','kit','plaster','bandage','icepack','thermometer','water','tissue','teddy','chefhat'].concat(FOODS,SEA,TRAINS,HEROES,SCHOOLTHINGS);
@@ -14,9 +14,9 @@ const CUE={
 };
 const PRAISE=['Nice talking!','Great try!','Love it!','Boom! Good one.','You said it!','Brilliant!','Great job using your voice!'];
 
-/* Order of the theme cards on the home screen: play themes on top, real-life themes below.
+/* Order of the theme cards on the home screen: play themes on top, real-life themes below. A phone shows the first two of each row without a swipe.
    'town' is My Town; a key with no theme yet is skipped, and a theme missing from here goes at the end of the shorter row. */
-const THEME_ROWS=[['xmas','hero','ocean','train','chef'],['town','school','firstaid','places','shelter']];
+const THEME_ROWS=[['xmas','shelter','hero','ocean','train'],['town','school','firstaid','chef','places']];
 function themeRows(){
  const rows=THEME_ROWS.map(r=>r.filter(k=>THEMES[k]));
  Object.keys(THEMES).filter(k=>!THEME_ROWS.flat().includes(k)).forEach(k=>rows[rows[1].length<rows[0].length?1:0].push(k));
