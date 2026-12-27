@@ -61,7 +61,7 @@ async function fbSend(){if(!fbCloud()||FB.sending)return;const text=FB.text.trim
  if(FB.contact&&ACCT.user.email)d.email=String(ACCT.user.email).slice(0,200);
  try{const id=await FBX.sendFeedback(d);FB.sending=false;FB.sent=1;FB.text='';FB.type='';FB.msg='';
   if(FB.admin===true&&Array.isArray(FB.list))FB.list.unshift(Object.assign({key:id},d));feedbackTab()}
- catch(e){FB.sending=false;feedbackTab();fbMsg('Couldn’t send: '+(e.code||e.message)+'. Check your internet and try again.')}}
+ catch(e){FB.sending=false;feedbackTab();if(e.code==='feedback-limit')return fbMsg('We can’t take any more messages from this account today. Please try again tomorrow. Your message is still here.');fbMsg('Couldn’t send: '+(e.code||e.message)+'. Check your internet and try again.')}}
 /* called by parent() each time the Parent corner is drawn */
 async function feedbackInit(){feedbackTab();
  if(!fbCloud()){FB.admin=false;return}
