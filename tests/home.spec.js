@@ -35,6 +35,36 @@ for (const [name, width, height] of [['small phone', 360, 740], ['phone', 412, 8
   });
 }
 
+for (const [name, width, height] of [['small phone', 360, 740], ['phone', 412, 839], ['laptop', 1280, 800]]) {
+  test('the gift shelf is three rows that scroll sideways on a ' + name, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await openApp(page);
+    await page.locator('.shelf').scrollIntoViewIfNeeded();
+    const r = await page.evaluate(() => {
+      const box = document.querySelector('.garage'), t = [...box.querySelectorAll('.stk')];
+      return { n: t.length, all: STICKERS.length, rows: new Set(t.map(b => b.offsetTop)).size,
+        small: t.filter(b => b.offsetWidth < 84).length, scrolls: box.scrollWidth > box.clientWidth + 1,
+        pageScrolls: document.documentElement.scrollWidth > innerWidth };
+    });
+    expect(r).toEqual({ n: r.all, all: r.all, rows: 3, small: 0, scrolls: true, pageScrolls: false });
+    await expect(page.locator('.shelf .swipe')).toBeVisible();
+    const last = page.locator('.stk').last();
+    await last.scrollIntoViewIfNeeded();
+    await expect(last).toBeInViewport({ ratio: 0.95 });
+  });
+}
+
+test('coming back from a theme keeps the place on the gift shelf', async ({ page }) => {
+  await openApp(page);
+  const x = () => page.evaluate(() => Math.round(document.querySelector('.garage').scrollLeft));
+  await page.evaluate(() => { document.querySelector('.garage').scrollLeft = 400; });
+  const before = await x();
+  expect(before).toBeGreaterThan(50);
+  await page.locator('.thm[data-th="places"]').evaluate(b => b.click());
+  await page.locator('#thBack').click();
+  expect(Math.abs(await x() - before)).toBeLessThan(3);
+});
+
 test('play themes are in the top row, and real-life themes below start with My Town, School Day, First Aid', async ({ page }) => {
   await openApp(page);
   const rows = () => page.evaluate(() => {
