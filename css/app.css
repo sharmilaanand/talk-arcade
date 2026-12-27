@@ -83,7 +83,7 @@ main{max-width:1100px;margin:0 auto;padding:18px max(4vw,14px) 40px}
 .tab{border:2px solid var(--line);background:var(--card);border-radius:999px;min-height:44px;padding:0 18px;font-weight:800;font-family:"Baloo 2",Nunito,sans-serif;font-size:18px}
 .tab.on{background:var(--blue);border-color:var(--blue);color:#fff}
 .thhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:8px 0 6px}.thhead h2{font-size:24px}.swipe{display:none;font-weight:800;color:var(--soft);font-size:15px}.swipe.on{display:inline}
-/* always two rows of big cards: --cols is half the number of themes, and the two rows scroll sideways together */
+/* always two rows of big cards: --cols is the length of the longer row (THEME_ROWS in themes.js sets the order), and the two rows scroll sideways together */
 .themes{display:grid;grid-template-columns:repeat(var(--cols,4),clamp(150px,40%,230px));gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 4px 14px;margin:0 -4px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}.themes>.thm{scroll-snap-align:start;scroll-margin-left:4px}
 /* on wider screens the cards shrink a little before the rows start to scroll */
 @media(min-width:700px){.themes{grid-template-columns:repeat(var(--cols,4),minmax(150px,230px))}}
