@@ -41,7 +41,11 @@ Tests also run on every pull request (GitHub Actions).
 
 ## Database rules
 
-`firestore.rules` is the source of truth for who can read and write the database: a signed-in parent reaches only their own record and their own children, with only known fields and a size cap. After a change, deploy it with `npx firebase login` then `npx firebase deploy --only firestore:rules`, or paste the file into Firebase console > Firestore > Rules.
+`firestore.rules` is the source of truth for who can read and write the database: a signed-in parent reaches only their own record and their own children, with only known fields. After a change, deploy it with `npx firebase login` then `npx firebase deploy --only firestore:rules`, or paste the file into Firebase console > Firestore > Rules.
+
+Limits the database keeps, so one account can't use up the free quota: 10 children an account (each new child takes a place in `users/{uid}/slots/1` to `10`), about 150 KB a child, and 5 feedback messages a day (the message id holds the day and a number). The app itself allows 1 child, or 4 with Pro.
+
+App versions from before these limits can't add a child or send feedback once the rules are published, but keep saving progress. Publish the rules after the website and the TestFlight build with this change are out.
 
 ## Changing sentences without code (Sentence editor)
 
@@ -72,5 +76,5 @@ Once Speech Mantra is installed on a phone, a signed-in parent can turn on one r
 
 Parent corner › **Feedback**. A signed-in parent picks what it's about (something their child loves is missing, nice to have, complaint, or bug), types a message, and can let us email them back. The app version, theme, word level and device go with it to help find bugs, never the child's name. Guests are asked to sign in first.
 
-- Saved in Firestore `feedback`. Anyone signed in can send one as themselves; nobody else can read it.
+- Saved in Firestore `feedback`. Anyone signed in can send one as themselves, up to 5 a day; nobody else can read it.
 - **Admins** (the same `admins` list as the Sentence editor) see "Feedback from families" under the form, newest first, can filter by type and mark each one done. You can also read it in Firebase console › Firestore › `feedback`.

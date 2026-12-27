@@ -146,7 +146,9 @@ extension ParentSignInPlugin: ASAuthorizationControllerDelegate, ASAuthorization
             call?.reject("Apple didn’t send a sign-in token.", "failed")
             return
         }
-        call?.resolve(["idToken": token, "nonce": appleNonce])
+        // the one-time code lets js/firebase.js end the Sign in with Apple link when an account is deleted
+        let code = credential.authorizationCode.flatMap { String(data: $0, encoding: .utf8) } ?? ""
+        call?.resolve(["idToken": token, "nonce": appleNonce, "code": code])
     }
 
     func authorizationController(controller: ASAuthorizationController, didCompleteWithError error: Error) {
