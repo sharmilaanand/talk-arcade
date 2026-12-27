@@ -131,3 +131,14 @@ test('while playing, the cloud copy is saved every 5 answers, on leaving the wor
   expect(await saves()).toBe(start + 4);
   expect(errors).toEqual([]);
 });
+
+test('deleting an account says what is left to do at Apple, and cancelling says nothing was deleted', async ({ page }) => {
+  await signIn(page, { id: 'k1', name: 'Veer', st: JSON.stringify({ name: 'Veer' }) }, null);
+  const del = async f => { await page.evaluate(f); await page.evaluate(() => { PTAB = 'acct'; parent(); }); await page.locator('#aDel').click(); await page.locator('#daY').click(); };
+  await del(() => { FBX.deleteAll = async () => { throw Object.assign(new Error('x'), { code: 'cancelled' }); }; });
+  await expect(page.locator('#aMsg')).toContainText('Nothing was deleted');
+  await del(() => { FBX.deleteAll = async () => ({ appleLeft: true }); });
+  await expect(page.locator('#modal')).toContainText('Sign in with Apple');
+  await page.locator('#alOk').click();
+  await expect(page.locator('#modal')).toBeHidden();
+});

@@ -9,7 +9,11 @@
 
 /* the content lists, by a stable name used in field ids */
 const SCRIPT_SRC={STORIES,PREDICT,CHATS,SHSTORIES,SHPREDICT,SHCHATS,PLSTORIES,PLPREDICT,PLCHATS,FASTORIES,FAPREDICT,FACHATS,
- FDSTORIES,FDPREDICT,CHEFSHOW,CHEFNEXT,FDCHATS,FEELCHATS,CUSTCHATS,WAITCHATS,MARKETCHATS,STREETCHATS,FIXES};
+ FDSTORIES,FDPREDICT,CHEFSHOW,CHEFNEXT,FDCHATS,FEELCHATS,CUSTCHATS,WAITCHATS,MARKETCHATS,STREETCHATS,FIXES,
+ SEASTORIES,SEAPREDICT,SEACHATS,VETCHATS,SEAWHO,SEACLUE,SEACOMPARE,SEADIVE,
+ TRAINSTORIES,TRAINPREDICT,TRAINCHATS,TICKETCHATS,LOSTCHATS,TRAINWHO,TRAINCLUE,TRAINCOMPARE,TRAINSAY,
+ HEROSTORIES,HEROPREDICT,HEROCHATS,HOTLINECHATS,TEAMCHATS,PRESSCHATS,HEROWHO,HEROCLUE,HEROFEEL,HEROCOPE,HEROCOMPARE,
+ SCHDAYS,SCHMUM,ASKCHATS,NEEDCHATS,NEWCHATS,GROUPCHATS,PLAYCHATS,SHOWCHATS,SCHFEEL,SCHCOPE,SCHFIND,SCHTELL};
 const srcName=a=>Object.keys(SCRIPT_SRC).find(k=>SCRIPT_SRC[k]===a)||'';
 /* the 4 sentence-length levels kept for each line: 2, 3, 4 and 5 words (the 1-word level uses the 2-word line) */
 const LVLS=[2,3,4,5];
@@ -41,7 +45,7 @@ function scriptCatalog(){
    const sto=w.sto||(th==='shelter'?SHSTORIES:th==='places'?PLSTORIES:th==='firstaid'?FASTORIES:STORIES),sn=srcName(sto);
    if(!seen.has(sn)){seen.add(sn);sto.forEach((s,i)=>s.l.forEach((_,j)=>add('Story '+(i+1)+' · '+['First','Then','Last'][j],sent(s.l,j,'story:'+sn+'.'+i+'.'+j,'Full sentence'))))}
    const pre=w.pre||(th==='shelter'?SHPREDICT:th==='places'?PLPREDICT:th==='firstaid'?FAPREDICT:PREDICT),pn=srcName(pre);
-   if(!seen.has(pn)){seen.add(pn);pre.forEach((p,i)=>{const id='pre:'+pn+'.'+i+'.';add('Guess what happens '+(i+1),[prop(p,'q',id+'q'),prop(p,'ch',id+'ch'),...sent(p,'m',id+'m')])})}
+   if(!seen.has(pn)){seen.add(pn);pre.forEach((p,i)=>{const id='pre:'+pn+'.'+i+'.';add((pre===SCHMUM?'Mum’s question ':'Guess what happens ')+(i+1),[prop(p,'q',id+'q'),prop(p,'ch',id+'ch'),...sent(p,'m',id+'m')])})}
   }
   if(t==='w5'){
    const chats=w.chats||(th==='shelter'?SHCHATS:th==='places'?PLCHATS:th==='firstaid'?FACHATS:CHATS),cn=srcName(chats);
@@ -55,6 +59,8 @@ function scriptCatalog(){
   }
   if(w.mk===TASTEMK)add('Star rating',lens('I give it five stars!','taste'));
   if(w.mk===FIXMK)FIXES.forEach((x,i)=>{const id='pre:FIXES.'+i+'.';add('Mistake '+(i+1),[prop(x,'q',id+'q'),prop(x,'ch',id+'ch'),...sent(x,'m',id+'m')])});
+  /* worlds made from question lists (w.qs): each question, its hint, the sentence in every length, and the kids' reply */
+  (w.qs||[]).forEach(list=>{const qn=srcName(list);list.forEach((x,i)=>{const id='qs:'+qn+'.'+i+'.';add(([SEACLUE,TRAINCLUE,HEROCLUE].includes(list)?'His clue: ':list===SCHTELL?'He describes: ':[HEROCOPE,SCHCOPE].includes(list)?'What helps: ':'Question '+(i+1)+': ')+IT[x.a].n,[prop(x,'q',id+'q'),prop(x,'ch',id+'ch'),...sent(x,'m',id+'m'),reply(x,id+'r')])})});
   groups.push({th,w,items,auto:!items.length})}
  /* the warm-up line that opens every chat */
  const warm={m:'Hello! I am ready.'};

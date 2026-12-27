@@ -32,10 +32,14 @@ function bumpDay(){const t=today();if(ST.lastDay===t)return;ST.streak=(ST.lastDa
 function tier(w){return Math.min(3,1+Math.floor((ST.sessions[w]||0)/3))}
 /* a world opens once the world before it has been played to the end UNLOCK_AT times; replaying the same world counts */
 const UNLOCK_AT=2;
-function unlocked(i){const wl=WL();if(ST.unlockAll||wl[i].free)return true;let j=i-1;while(j>=0&&wl[j].free)j--;if(j<0)return true;return (ST.sessions[wl[j].id]||0)>=UNLOCK_AT}
+/* the world whose plays open world i: the nearest earlier one that isn't always open, skipping Pro worlds a free child can't play */
+function prevReq(i){const wl=WL();let j=i-1;while(j>=0&&(wl[j].free||proLocked(wl[j])))j--;return j}
+function unlocked(i){const wl=WL();if(proLocked(wl[i]))return false;if(ST.unlockAll||wl[i].free)return true;const j=prevReq(i);if(j<0)return true;return (ST.sessions[wl[j].id]||0)>=UNLOCK_AT}
+/* the next world after i that this child can play (Pro worlds are skipped without Pro) */
+function nextPlayable(i){const wl=WL();let j=i+1;while(j<wl.length&&proLocked(wl[j]))j++;return j}
 /* the small line on a world card: how often he has played it, or what is left to do to open it */
-function worldNote(i){const wl=WL(),s=ST.sessions[wl[i].id]||0;if(unlocked(i))return 'Level '+tier(wl[i].id)+' · '+(s?'played '+s+' time'+(s===1?'':'s'):'not played yet');
- const done=ST.sessions[wl[i-1].id]||0,left=UNLOCK_AT-done;return 'Locked: play '+wl[i-1].name+' '+left+(done?' more':'')+' time'+(left===1?'':'s')}
+function worldNote(i){const wl=WL(),s=ST.sessions[wl[i].id]||0;if(proLocked(wl[i]))return '👑 Pro world';if(unlocked(i))return 'Level '+tier(wl[i].id)+' · '+(s?'played '+s+' time'+(s===1?'':'s'):'not played yet');
+ const p=wl[prevReq(i)],done=ST.sessions[p.id]||0,left=UNLOCK_AT-done;return 'Locked: play '+p.name+' '+left+(done?' more':'')+' time'+(left===1?'':'s')}
 function rank(){let r=RANKS[0],n=null;for(let i=0;i<RANKS.length;i++)if(ST.stars>=RANKS[i][0]){r=RANKS[i];n=RANKS[i+1]||null}return{r,n}}
 function header(){$('hStars').textContent=ST.stars;$('hStreak').textContent=ST.lastDay===today()||ST.lastDay===dayKey(1)?ST.streak:0}
 

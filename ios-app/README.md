@@ -36,7 +36,9 @@ needs that same Firebase app, and Apple turned on under Authentication › Sign-
 
 ## Before the App Store (not needed for TestFlight)
 
-- Deleting an account must also revoke its Sign in with Apple token.
+- Deleting an account also ends its Sign in with Apple link (`revokeApple` in `js/firebase.js`), which Apple requires. It works only when
+  Firebase console › Authentication › Sign-in method › Apple has the **Services ID**, **Apple Team ID**, **key ID** and **private key**
+  filled in. Until then the account is still deleted, and the parent is told how to end the link on their iPhone.
 
 ## On this computer
 

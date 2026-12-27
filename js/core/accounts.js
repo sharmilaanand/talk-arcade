@@ -36,7 +36,7 @@ const GBACK=(()=>{if(window.NATIVE)return NATIVE.takeToken();if(!/id_token=|erro
  history.replaceState(null,'',location.pathname+location.search);let ok=false;try{ok=h.get('state')&&h.get('state')===sessionStorage.getItem('sm_gstate');sessionStorage.removeItem('sm_gstate')}catch(e){}
  if(h.get('error'))return {err:h.get('error')==='access_denied'?'Sign-in was cancelled. Tap the button to try again.':'Google said: '+h.get('error')};
  return ok?{tok:h.get('id_token')}:{err:'Sign-in expired. Please tap the button again.'}})();
-function useGuest(){LSKEY='talkarcade';scriptsBoot();ST=Object.assign({},DEF);try{Object.assign(ST,JSON.parse(localStorage.getItem(LSKEY)||'{}'))}catch(e){}migrate();buildCast();applyLook();header();home();introOnce()}
+function useGuest(){proClear();LSKEY='talkarcade';scriptsBoot();ST=Object.assign({},DEF);try{Object.assign(ST,JSON.parse(localStorage.getItem(LSKEY)||'{}'))}catch(e){}migrate();buildCast();applyLook();header();themesPage();introOnce()}
 function useKid(k){ACCT.cid=k.id;scriptsBoot();scriptsFromCloud();LSKEY='sm_'+ACCT.user.uid+'_'+k.id;ST=Object.assign({},DEF);
  let st=null;try{st=JSON.parse(k.st||'{}')}catch(e){}
  let loc=null;try{loc=JSON.parse(localStorage.getItem(LSKEY)||'null')}catch(e){}
@@ -44,9 +44,9 @@ function useKid(k){ACCT.cid=k.id;scriptsBoot();scriptsFromCloud();LSKEY='sm_'+AC
  const score=o=>o?((o.stars||0)*1000+Object.values(o.sessions||{}).reduce((a,b)=>a+(+b||0),0)):-1;Object.assign(ST,score(loc)>score(st)?loc:st||{});keepLocalOnly(ST,loc);
  migrate();try{localStorage.setItem(LSKEY,JSON.stringify(ST))}catch(e){}
  FBX.setMeta(ACCT.user.uid,{lastKid:k.id}).catch(()=>{});
- buildCast();applyLook();header();home();introOnce()}
+ buildCast();applyLook();header();themesPage();introOnce()}
 function kidCard(k){let o={};try{o=JSON.parse(k.st||'{}')}catch(e){}return '<button class="kidpick" data-k="'+esc(k.id)+'"><svg viewBox="0 0 200 200" aria-hidden="true">'+veerBust('k'+String(k.id).replace(/\W/g,''))+'</svg>'+'<b>'+esc(k.name||'Player')+'</b><small>'+(o.stars||0)+' stars</small></button>'}
-function facesHTML(){return ('<div class="faces">'+ROLES.map(r=>'<div class="rioset" data-r="'+r.id+'"><div class="rioprev">'+CAST[dispName(r.id)].svg+'</div><div class="set" style="flex:1;gap:6px"><label>Name<input type="text" class="fName" value="'+esc(dispName(r.id))+'" maxlength="14"></label><div class="small"><button class="go alt fUp" type="button">Upload photo</button><button class="go alt fDel" type="button"'+(face(r.id).photo?'':' hidden')+'>Use the drawing</button><input type="file" class="fFile" accept="image/*" hidden><span class="note fMsg"></span></div></div></div>').join('')+'</div><p class="note" style="margin:0">Pick a photo, then crop just the head. With a photo, the kid wears a Santa or elf suit and hat. '+(ACCT.mode==='cloud'?'Photos are saved privately to your account, inside this child’s profile.':'Photos are saved only in this browser on this device.')+'</p>')}
+function facesHTML(){return ('<div class="faces">'+ROLES.map(r=>'<div class="rioset" data-r="'+r.id+'"><div class="rioprev">'+CAST[dispName(r.id)].svg+'</div><div class="set" style="flex:1;gap:6px"><label>Name<input type="text" class="fName" value="'+esc(dispName(r.id))+'" maxlength="14"></label><div class="small"><button class="go alt fUp" type="button">Upload photo</button><button class="go alt fDel" type="button"'+(face(r.id).photo?'':' hidden')+'>Use the drawing</button><input type="file" class="fFile" accept="image/*" hidden><span class="note fMsg"></span></div></div></div>').join('')+'</div><p class="note" style="margin:0">Pick a photo, then crop just the head. With a photo, the kid wears a Santa or elf suit and hat. '+(ACCT.mode==='cloud'?'Photos stay on this device. They aren’t saved to your account, so add them again on a new phone or iPad.':'Photos are saved only in this browser on this device.')+'</p>')}
 function bindFaces(){
  document.querySelectorAll('.faces .rioset').forEach(box=>{const id=box.dataset.r,q=c=>box.querySelector(c);
   const refresh=()=>{buildCast();document.querySelectorAll('.faces .rioset').forEach(b2=>{b2.querySelector('.rioprev').innerHTML=CAST[dispName(b2.dataset.r)].svg;b2.querySelector('.fDel').hidden=!face(b2.dataset.r).photo})};
@@ -80,12 +80,15 @@ function wizard(step,ctx){ctx=ctx||{};show('vAuth');hush();try{stopMic()}catch(e
  bindFaces();scrollTo(0,0);
  const done=()=>{FIRSTSET=false;try{localStorage.setItem('sm_setup','1')}catch(e){}home();NOINTRO=false;SPLASHED=false;introOnce()};
  $('wzGo').onclick=done;$('wzLater').onclick=done}
+/* free accounts keep 1 child and Pro up to 4; a family already over the limit keeps every child it has */
+const kidRoom=()=>ACCT.kids.length<kidLimit();
+function kidLimitMsg(){return isPro()?'You have '+KIDS_PRO+' children, the most an account can have.':'The free version has 1 child. With Pro you can add up to '+KIDS_PRO+'. A grown-up can get Pro in the Parent corner.'}
 function pickKid(){show('vAuth');hush();stopMic();
- $('vAuth').innerHTML='<div class="panel authbox"><h2>Who’s playing?</h2><div class="kidgrid">'+ACCT.kids.map(kidCard).join('')+'</div><button class="go alt" id="addKid">+ Add a child</button><p class="note">Signed in as '+esc(ACCT.user.email||ACCT.user.displayName||'')+'</p></div>';
+ $('vAuth').innerHTML='<div class="panel authbox"><h2>Who’s playing?</h2><div class="kidgrid">'+ACCT.kids.map(kidCard).join('')+'</div><button class="go alt" id="addKid">+ Add a child'+(kidRoom()||isPro()?'':' 👑')+'</button><div class="msg" id="kidMsg"></div><p class="note">Signed in as '+esc(ACCT.user.email||ACCT.user.displayName||'')+'</p></div>';
  document.querySelectorAll('.kidpick').forEach(b=>b.onclick=()=>useKid(ACCT.kids.find(k=>k.id===b.dataset.k)));
- $('addKid').onclick=()=>newKid(false);
+ $('addKid').onclick=()=>{if(kidRoom())newKid(false);else $('kidMsg').textContent=kidLimitMsg()};
 }
-function newKid(first){show('vAuth');
+function newKid(first){if(!first&&!kidRoom()){pickKid();$('kidMsg').textContent=kidLimitMsg();return}show('vAuth');
  let local=null;try{local=JSON.parse(localStorage.getItem('talkarcade')||'null')}catch(e){}
  const has=first&&local&&((local.stars||0)>0||(local.log||[]).length);
  $('vAuth').innerHTML='<div class="panel authbox"><h2>'+(first?'Add your child':'Add another child')+'</h2><label class="set">Child’s first name or nickname<input type="text" id="kName" maxlength="20" value="'+esc(first&&local&&local.name||'')+'" autocomplete="off"></label><div class="set" style="width:100%;text-align:left">'+wordsSel('kWords',first&&local&&local.words||3)+'</div>'+
@@ -97,6 +100,7 @@ function newKid(first){show('vAuth');
   $('kMsg').textContent='Saving…';try{const k=await FBX.addKid(ACCT.user.uid,{name,st:cloudST(st)});try{localStorage.setItem('sm_'+ACCT.user.uid+'_'+k.id,JSON.stringify(st))}catch(e){}ACCT.kids.push(k);NOINTRO=true;useKid(k);wizard(3)}catch(e){$('kMsg').textContent='Couldn’t save: '+((e&&(e.code||e.message))||'error')}};
 }
 async function signedIn(u){ACCT.user=u;ACCT.mode='cloud';localStorage.setItem('sm_mode','cloud');
+ proLoad(u.uid);proRefresh();
  loadingView(1);
  try{ACCT.kids=await FBX.listKids(u.uid);const meta=await FBX.getMeta(u.uid);if(meta&&meta.pinH)localStorage.setItem('sm_pinH',meta.pinH);else localStorage.removeItem('sm_pinH');
   if(!ACCT.kids.length){let local=null;try{local=JSON.parse(localStorage.getItem('talkarcade')||'null')}catch(e){}return wizard(1,{cloudNew:true,local,name:local&&local.name||'',bringOK:!!(local&&((local.stars||0)>0||(local.log||[]).length))})}
