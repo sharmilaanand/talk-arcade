@@ -35,6 +35,21 @@ for (const [name, width, height] of [['small phone', 360, 740], ['phone', 412, 8
   });
 }
 
+test('play themes are in the top row, and real-life themes below start with My Town, School Day, First Aid', async ({ page }) => {
+  await openApp(page);
+  const rows = () => page.evaluate(() => {
+    const by = {};
+    document.querySelectorAll('.thm').forEach(b => (by[b.offsetTop] = by[b.offsetTop] || []).push([b.offsetLeft, b.dataset.th]));
+    return Object.keys(by).sort((a, b) => a - b).map(y => by[y].sort((a, b) => a[0] - b[0]).map(c => c[1]));
+  });
+  const top = ['xmas', 'hero', 'ocean', 'train', 'chef'], low = ['school', 'firstaid', 'places', 'shelter'];
+  const town = await page.evaluate(() => !!THEMES.town);
+  expect(await rows()).toEqual([top, town ? ['town', ...low] : low]);
+  // My Town takes the first place as soon as it exists, and a theme with no set place still shows
+  await page.evaluate(() => { THEMES.town = THEMES.town || { ...THEMES.places, name: 'My Town' }; THEMES.extra = { ...THEMES.places, name: 'Extra' }; home(); });
+  expect(await rows()).toEqual([[...top, 'extra'], ['town', ...low]]);
+});
+
 test('coming back from a theme keeps the place in the theme rows', async ({ page }) => {
   await openApp(page);
   const x = () => page.evaluate(() => Math.round(document.querySelector('.themes').scrollLeft));

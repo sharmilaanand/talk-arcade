@@ -14,3 +14,11 @@ const CUE={
 };
 const PRAISE=['Nice talking!','Great try!','Love it!','Boom! Good one.','You said it!','Brilliant!','Great job using your voice!'];
 
+/* Order of the theme cards on the home screen: play themes on top, real-life themes below.
+   'town' is My Town; a key with no theme yet is skipped, and a theme missing from here goes at the end of the shorter row. */
+const THEME_ROWS=[['xmas','hero','ocean','train','chef'],['town','school','firstaid','places','shelter']];
+function themeRows(){
+ const rows=THEME_ROWS.map(r=>r.filter(k=>THEMES[k]));
+ Object.keys(THEMES).filter(k=>!THEME_ROWS.flat().includes(k)).forEach(k=>rows[rows[1].length<rows[0].length?1:0].push(k));
+ return rows;
+}
