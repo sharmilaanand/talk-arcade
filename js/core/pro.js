@@ -7,7 +7,7 @@
    - they are an admin themselves
    Loaded by index.html as a classic script; all files share one global scope, in the order index.html lists them. */
 /* a world not on this list is a Pro world, so every new theme starts as Pro */
-const FREE_WORLDS=new Set(['w6','w7','w2','s1','s2','p1','p2','f1','f2','f5','c1','c2']);
+const FREE_WORLDS=new Set(['w6','w7','w2','s1','s2','p1','p2','f1','f2','f5','c1','c2','d1','d2']);
 const KIDS_FREE=1,KIDS_PRO=4,PRO_PRICE='₹799 a year';
 const PRO={uid:'',email:'',admin:false,grant:null,store:false,checked:false};
 const proKey=e=>String(e||'').trim().toLowerCase();
