@@ -3,8 +3,8 @@
    and HSIGN, HTALK of js/themes/hero/builds.js, which load first.
    Loaded by index.html as a classic script; all files share one global scope, in the order index.html lists them. */
 const TWTALK=()=>HSIGN('#6c4ad6',HTALK);
-/* a next-thing picture: pics maps a step to a picture, art and vb cut it out of the scene, anything else is a speech bubble */
-const twIcon=(pics,art,vb)=>id=>pics[id]?svg(pics[id]):vb[id]?oIcon(art,vb)(id):TWTALK();
+/* a next-thing picture: pics maps a step to a picture, art and vb cut it out of the scene, own is a drawing of its own, anything else is a speech bubble */
+const twIcon=(pics,art,vb,own)=>id=>own&&own[id]?own[id]:pics[id]?svg(pics[id]):vb[id]?oIcon(art,vb)(id):TWTALK();
 /* the shop counter the baker, the cashier and the post office lady stand behind */
 const TWCOUNTER=(y,f,e)=>'<rect x="6" y="'+(y+12)+'" width="388" height="'+(284-y)+'" rx="6" fill="'+f+'" stroke="'+e+'" stroke-width="3"/><rect x="0" y="'+y+'" width="400" height="16" rx="6" fill="url(#trBrn)" stroke="#633a1c" stroke-width="3"/>';
 /* a person cut off at the counter top */
@@ -59,7 +59,7 @@ const SHSTEPS=[
  {id:'buy',k:['take','buy'],s:'cheerup',i:'He asks: Do you want to buy these shoes?',m:['I’ll take these.','I’ll take these, please.','Yes, I will take these, please.']}
 ];
 const shoeshopSVG=n=>oScene('<rect x="1" y="1" width="398" height="298" rx="18" fill="#fff6ea"/><path d="M1 236h398v45q0 18-18 18H19q-18 0-18-18z" fill="#e5c49a"/><path d="M1 236h398" stroke="#c99a63" stroke-width="4"/><ellipse cx="200" cy="250" rx="66" ry="15" fill="#c9b8f0"/>'+SCHAT(SHKID[0],SHKID[1],SHKID[2],SCHFIG(Object.assign({},SCHA,{suit:'trYel',badge:''})))+oLayers(SHSTEPS,SH,n));
-const shIcon=twIcon({shoes:'redshoes',blue:'blueshoes',buy:'shopbag'},SH,{size:'4 176 130 104',try:'154 208 92 46',tight:'128 18 146 70',bigger:'290 152 102 72',fit:'154 208 92 46'});
+const shIcon=twIcon({shoes:'redshoes',blue:'blueshoes',buy:'shopbag'},SH,{size:'4 176 130 104',try:'154 208 92 46',bigger:'290 152 102 72'},{tight:HSIGN('#e8434f','<circle cx="35" cy="40" r="6" fill="#fff"/><circle cx="65" cy="40" r="6" fill="#fff"/><path d="M30 72q20-20 40 0" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/>'),fit:HSIGN('#46ab5c','<path d="M28 52l16 16 30-34" stroke="#fff" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/>')});
 
 /* ---- Bakery Café ---- */
 const BK={
@@ -131,14 +131,14 @@ const POSTEPS=[
  {id:'thanks',k:['thank','thanks'],s:'cheerup',i:'Vroom! The post van is taking your parcel. What do you say to the lady?',m:['Thank you! Bye!','Thank you for helping!','Thank you very much for helping me!']}
 ];
 const postofficeSVG=n=>oScene('<rect x="1" y="1" width="398" height="298" rx="18" fill="#fbeecf"/><rect x="12" y="12" width="98" height="30" rx="7" fill="#e8434f"/>'+OTXT(61,34,'POST',22,'#fff')+TWBEHIND('twPost',-43,47,.95,172,TWLADY({suit:'trBlue',arms:'hips',skin:'#c98a5a',hair:'long',badge:''}))+TWCOUNTER(170,'#f0d9a8','#c9a24a')+oLayers(POSTEPS,PO,n));
-const poIcon=twIcon({parcel:'parcel',pen:'formpaper',stamp:'stamp',thanks:'postvan'},PO,{tape:'112 136 176 60',grandma:'130 182 94 62',when:'298 8 96 104',careful:'130 240 140 42'});
+const poIcon=twIcon({parcel:'parcel',pen:'formpaper',stamp:'stamp',thanks:'postvan'},PO,{grandma:'130 182 94 62',when:'298 8 96 104'},{tape:'<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#ffe7a3" stroke="#c9a24a" stroke-width="4"/><circle cx="50" cy="50" r="20" fill="#fff" stroke="#8a5a28" stroke-width="7"/><path d="M50 92h46" stroke="#e0bf6a" stroke-width="9"/></svg>',careful:HSIGN('#e8434f','<path d="M50 24v32" stroke="#fff" stroke-width="12" stroke-linecap="round"/><circle cx="50" cy="75" r="7" fill="#fff"/>')});
 
 const TOWNBUILDS={
  grocery:{steps:GRSTEPS,svg:grocerySVG,icon:grIcon,bg:()=>townScene('grocery'),wide:1,done:[['Hooray! We found everything!','Our shopping is done!'],'You asked for everything we need!']},
- shoeshop:{steps:SHSTEPS,svg:shoeshopSVG,icon:shIcon,bg:()=>townScene('shop'),wide:1,done:[['Wow, your new shoes look great!','You got new shoes!'],'Let’s go for a run!']},
- bakery:{steps:BKSTEPS,svg:bakerySVG,icon:bkIcon,bg:()=>townScene('cafe'),wide:1,done:[['Yum! Our treats are ready!','Mmm, muffins for everyone!'],'Come back soon!']},
- billing:{steps:BLSTEPS,svg:billingSVG,icon:blIcon,bg:()=>townScene('grocery'),wide:1,done:[['We did it! Everything is paid!','You paid for the shopping!'],'Thank you, come again!']},
- postoffice:{steps:POSTEPS,svg:postofficeSVG,icon:poIcon,bg:()=>townScene('office').replace('>BANK<','>POST<'),wide:1,done:[['Hooray! The parcel is on its way!','You sent the parcel!'],'Grandma will be so happy!']}
+ shoeshop:{steps:SHSTEPS,svg:shoeshopSVG,icon:shIcon,bg:()=>townScene('shop:'),wide:1,done:[['Wow, your new shoes look great!','You got new shoes!'],'Let’s go for a run!']},
+ bakery:{steps:BKSTEPS,svg:bakerySVG,icon:bkIcon,bg:()=>townScene('cafe:'),wide:1,done:[['Yum! Our treats are ready!','Mmm, muffins for everyone!'],'Come back soon!']},
+ billing:{steps:BLSTEPS,svg:billingSVG,icon:blIcon,bg:()=>townScene('grocery:'),wide:1,done:[['We did it! Everything is paid!','You paid for the shopping!'],'Thank you, come again!']},
+ postoffice:{steps:POSTEPS,svg:postofficeSVG,icon:poIcon,bg:()=>townScene('office:'),wide:1,done:[['Hooray! The parcel is on its way!','You sent the parcel!'],'Grandma will be so happy!']}
 };
 /* the same steps in 2, 3, 4 and 5 words, for the words-per-sentence setting; each line keeps a word from the step's k list */
 const TOWNLEN={
