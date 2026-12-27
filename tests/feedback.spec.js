@@ -65,6 +65,16 @@ test('a signed-in parent sends feedback with its type, text and app details', as
   expect(errors).toEqual([]);
 });
 
+test('after the daily limit, the parent is told to try tomorrow and keeps the message', async ({ page }) => {
+  await open(page, 'cloud', false);
+  await page.evaluate(() => { FBX.sendFeedback = async () => { throw Object.assign(new Error('x'), { code: 'feedback-limit' }); }; });
+  await page.locator('.fbtype', { hasText: 'Bug' }).click();
+  await page.locator('#fbText').fill('One more thing');
+  await page.locator('#fbSend').click();
+  await expect(page.locator('#fbMsg')).toContainText('try again tomorrow');
+  await expect(page.locator('#fbText')).toHaveValue('One more thing');
+});
+
 test('an admin sees feedback from families and can mark it done', async ({ page }) => {
   const errors = await open(page, 'cloud', true);
   await expect(page.locator('.fbitem')).toHaveCount(1);
