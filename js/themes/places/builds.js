@@ -1,4 +1,4 @@
-/* Speech Mantra: Places build world: world map
+/* Speech Mantra: World Explorer (places) build world: world map
    Loaded by index.html as a classic script; all files share one global scope, in the order index.html lists them. */
 const MAPSTEPS=[
  {id:'taj',k:['taj','mahal','india'],i:'First, let’s fly to India!',m:['Pin the Taj Mahal on India.','The Taj Mahal is in Agra, India.','Let’s pin the white Taj Mahal on Agra, in India.']},
