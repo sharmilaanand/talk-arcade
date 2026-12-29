@@ -58,7 +58,7 @@ test('free: Christmas opens Tree, Snowman and Sentence Builder; the rest are Pro
 
 test('free: every theme has its first two worlds free, and First Aid Help Chat opens after What I Need', async ({ page }) => {
   await open(page, 'guest', { state: { sessions: { f2: 1 } } });
-  for (const k of ['shelter', 'places', 'chef', 'school', 'town']) {
+  for (const k of ['shelter', 'places', 'chef', 'school', 'town', 'feelings']) {
     await theme(page, k);
     await expect(world(page, 0)).not.toHaveClass(/pro/);
     await expect(world(page, 1)).not.toHaveClass(/pro/);
