@@ -17,6 +17,7 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
+import java.util.Locale;
 
 /**
  * Grown-up sign-in with Google, through Android's own account sheet (Google refuses sign-in inside an app's web view).
@@ -62,8 +63,11 @@ public class ParentSignInPlugin extends Plugin {
 
                 @Override
                 public void onError(GetCredentialException e) {
-                    boolean cancelled = e instanceof GetCredentialCancellationException;
+                    // Google also reports set-up problems as "cancelled", such as "[16] Account reauth failed." when the
+                    // app's SHA-1 isn't in Firebase. js/native.js shows the message, so it isn't mistaken for a change of mind.
                     String message = e.getMessage() == null ? "Couldn’t open Google sign-in." : e.getMessage();
+                    boolean setup = message.matches("(?s).*(\\[\\d+]|reauth).*") && !message.toLowerCase(Locale.ROOT).contains("by user");
+                    boolean cancelled = e instanceof GetCredentialCancellationException && !setup;
                     call.reject(message, cancelled ? "cancelled" : "failed");
                 }
             }

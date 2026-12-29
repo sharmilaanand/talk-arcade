@@ -49,7 +49,7 @@ Setup, once, all possible on a phone:
 2. Actions › **Android signing key (once)** › Run workflow. Download `signing-key`, and copy all the text in it into the secret `ANDROID_KEYSTORE`.
    The text is locked with that password. If either is ever lost, Play Console › App integrity can reset the upload key.
 3. Run **Android app**, download `speech-mantra-android`, and upload the `.aab` inside it in Play Console. Google takes the first version only by hand.
-4. Google sign-in: Play Console › App integrity › App signing shows the **SHA-1** of the *app signing key*. Firebase console › Project settings › Add app › Android,
+4. Google sign-in: Play Console › Protected with Play › Play Store distribution › Play app signing shows the **SHA-1** of the *app signing key* (if it lists more than one app signing key, use them all; not the upload key). Firebase console › Project settings › Add app › Android,
    package `in.speechmantra.app`, with that SHA-1. Until then Google sign-in fails in the Android app, and playing without an account works. No `google-services.json` is needed.
 5. Later versions without uploading by hand: in Google Cloud console (project `speech-mantra`), turn on the *Google Play Android Developer API*, make a service account
    with no roles, and a JSON key for it. In Play Console › Users and permissions, invite its email with only "Release apps to testing tracks" for this app.

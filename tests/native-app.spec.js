@@ -240,4 +240,20 @@ test('a file is handed to the phone’s share sheet', async ({ page }) => {
   await page.evaluate(() => NATIVE.shareFile(new Blob(['a,b'], { type: 'text/csv;charset=utf-8' }), 'list.csv'));
   expect(await page.evaluate(() => window.__shared)).toEqual({ name: 'list.csv', type: 'text/csv', text: 'a,b' });
 });
+
+test('says what Google said when sign-in ends, so a set-up problem isn’t taken for a change of mind', async ({ page }) => {
+  await openAndroid(page);
+  const said = await page.evaluate(async () => {
+    const out = [], go = async (code, message) => {
+      Capacitor.Plugins.ParentSignIn.google = async () => { throw Object.assign(new Error(message), { code }); };
+      const p = NATIVE.signIn('google', t => { out[0] = t; });
+      document.getElementById('guYear').value = '1984'; document.getElementById('guGo').click();
+      await p; return out[0];
+    };
+    return [await go('failed', '[16] Account reauth failed.'), await go('cancelled', 'activity is cancelled by the user.')];
+  });
+  expect(said[0]).toBe('Sign-in didn’t work: [16] Account reauth failed.');
+  expect(said[1]).toContain('Sign-in was cancelled');
+  expect(said[1]).toContain('Google said: activity is cancelled by the user.');
+});
 });
