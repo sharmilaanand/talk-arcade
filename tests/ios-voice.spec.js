@@ -113,7 +113,7 @@ test('closing a world mid-line and opening another at once never plays the old w
   const from = await page.evaluate(() => window.__said.length);
   await page.waitForTimeout(6000);
   const after = await page.evaluate(n => window.__said.slice(n), from);
-  expect(after.join(' | ')).not.toMatch(/bun|burger|tikki/i);
+  expect(after.join(' | ')).not.toMatch(/bun|burger|patty/i);
   expect(after.join(' | ')).toMatch(/teddy|okay/i);
   expect(errors).toEqual([]);
 });
