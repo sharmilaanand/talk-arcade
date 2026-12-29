@@ -1,14 +1,16 @@
 {
-  "name": "speech-mantra-ios",
+  "name": "speech-mantra-app",
   "private": true,
-  "description": "Speech Mantra for iPhone and iPad: the web app at the root of this repo, packed into a Capacitor app. Built in the cloud by .github/workflows/ios.yml (no Mac needed).",
+  "description": "Speech Mantra for iPhone, iPad and Android: the web app at the root of this repo, packed into a Capacitor app. Built in the cloud by .github/workflows/ios.yml and android.yml.",
   "scripts": {
     "www": "node scripts/build-www.js",
     "patch": "node scripts/patch-speech.js",
     "sync": "npm run patch && npm run www && npx cap sync ios",
+    "sync:android": "npm run www && npx cap sync android",
     "serve": "npm run www && node ../tests/serve.js 8091 www"
   },
   "dependencies": {
+    "@capacitor/android": "^9.2.1",
     "@capacitor/core": "^9.2.1",
     "@capacitor/ios": "^9.2.1",
     "@capgo/capacitor-speech-recognition": "^9.0.1",

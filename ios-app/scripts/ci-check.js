@@ -1,9 +1,11 @@
-// Only for the simulator check in .github/workflows/ios.yml, never in a build for people. The page reports what works
-// inside the real app: the iPhone plugins, both listening engines, Firebase and the fonts.
-// "--inject" adds the check to the synced copy; "--read <log>" reads the report back from the app's console log.
+// Only for the simulated phones in .github/workflows/ios.yml and android.yml, never in a build for people. The page reports what works
+// inside the real app: the phone's plugins, the listening engines, Firebase and the fonts.
+// Add "--android" for the Android app. "--inject" adds the check to the synced copy; "--read <log>" reads the report back from the app's console log.
 const fs = require('fs'), path = require('path');
-const pub = path.join(__dirname, '..', 'ios', 'App', 'App', 'public');
-const [mode, log] = process.argv.slice(2);
+const ANDROID = process.argv.includes('--android');
+const [mode, log] = process.argv.slice(2).filter(a => a !== '--android');
+const assets = path.join(__dirname, '..', 'android', 'app', 'src', 'main', 'assets');
+const pub = ANDROID ? path.join(assets, 'public') : path.join(__dirname, '..', 'ios', 'App', 'App', 'public');
 if (mode === '--inject') {
   const check = async () => {
     const out = { errors: [] };
@@ -12,23 +14,35 @@ if (mode === '--inject') {
     await new Promise(r => setTimeout(r, 6000));
     const P = Capacitor.Plugins;
     out.native = Capacitor.isNativePlatform();
-    out.signIn = !!(P.ParentSignIn && P.ParentSignIn.apple && P.ParentSignIn.google);
-    out.appleSpeech = !!P.SpeechRecognition;
+    const android = Capacitor.getPlatform() === 'android';
+    out.signIn = !!(P.ParentSignIn && (android || P.ParentSignIn.apple) && P.ParentSignIn.google);
+    out.phoneSpeech = !!P.SpeechRecognition;
     out.purchases = !!(P.Purchases && window.NATIVE && NATIVE.pro);
     out.webSpeech = !!window.webkitSpeechRecognition;
     out.engine = window.NATIVE && NATIVE.engine();
     out.firebase = !!window.FBX;
-    out.welcome = !!document.getElementById('aplIn');
+    out.welcome = !!document.getElementById(android ? 'gIn' : 'aplIn');
+    if (android) {
+      // the kids' voices: the phone's own, behind the browser's speechSynthesis
+      out.voices = await P.KidVoice.voices().then(v => ({ ready: v.ready, count: v.voices.length, names: v.voices.slice(0, 12).map(x => x.name) }));
+      out.spoke = await Promise.race([P.KidVoice.speak({ text: 'Hello', lang: 'en-US' }).then(r => r.done), new Promise(r => setTimeout(() => r('timeout'), 15000))]);
+      out.kidVoice = 'speechSynthesis' in window && out.spoke !== 'timeout';
+      out.share = !!P.ParentTools;
+    }
     await document.fonts.load('800 20px "Baloo 2"'); await document.fonts.load('700 20px Nunito');
     out.fonts = document.fonts.check('800 20px "Baloo 2"') && [...document.fonts].filter(f => f.status === 'loaded').length;
     // the page must sit between the notch and the home bar, start at the top and fit the width
     const h = document.querySelector('header').getBoundingClientRect();
     out.layout = { screen: [screen.width, screen.height], page: [innerWidth, innerHeight], headerTop: h.top, headerWidth: h.width, wide: document.documentElement.scrollWidth };
-    out.fits = innerHeight < screen.height - 40 && Math.abs(h.top) < 1 && Math.abs(h.width - screen.width) < 1 && out.layout.wide <= innerWidth;
+    out.fits = innerHeight < screen.height - (android ? 20 : 40) && Math.abs(h.top) < 1 && Math.abs(h.width - screen.width) < 1 && out.layout.wide <= innerWidth;
     out.googleGuard = await P.ParentSignIn.google({ clientId: '' }).then(() => 'resolved', e => e.code);
     console.log('SMCHECK' + JSON.stringify(out) + 'SMEND');
   };
   fs.writeFileSync(path.join(pub, 'ci-check.js'), '(' + check + ')()');
+  if (ANDROID) { // the real, shrunk build keeps quiet unless told to log
+    const c = path.join(assets, 'capacitor.config.json');
+    fs.writeFileSync(c, JSON.stringify({ ...JSON.parse(fs.readFileSync(c, 'utf8')), loggingBehavior: 'production' }));
+  }
   const f = path.join(pub, 'index.html');
   fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace('</body>', '<script defer src="ci-check.js"></script></body>'));
 } else {
@@ -36,7 +50,7 @@ if (mode === '--inject') {
   if (!m) { console.error('The app never reported back. Its log:\n' + fs.readFileSync(log, 'utf8').slice(-6000)); process.exit(1); }
   const r = JSON.parse(m[1]);
   console.log(JSON.stringify(r, null, 2));
-  const bad = ['native', 'signIn', 'appleSpeech', 'purchases', 'firebase', 'welcome', 'fonts', 'fits'].filter(k => !r[k]);
+  const bad = ['native', 'signIn', 'phoneSpeech', 'purchases', 'firebase', 'welcome', 'fonts', 'fits', ...(ANDROID ? ['kidVoice', 'share'] : [])].filter(k => !r[k]);
   if (r.googleGuard !== 'not-configured') bad.push('googleGuard');
   if (r.errors.length) bad.push('errors');
   if (bad.length) { console.error('Failed: ' + bad.join(', ')); process.exit(1); }
