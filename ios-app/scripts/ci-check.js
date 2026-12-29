@@ -28,7 +28,10 @@ if (mode === '--inject') {
     if (android) {
       // the kids' voices: the phone's own, behind the browser's speechSynthesis
       out.voices = await P.KidVoice.voices().then(v => ({ ready: v.ready, count: v.voices.length, names: v.voices.slice(0, 12).map(x => x.name) }));
-      out.spoke = await Promise.race([P.KidVoice.speak({ text: 'Hello', lang: 'en-US' }).then(r => r.done), new Promise(r => setTimeout(() => r('timeout'), 15000))]);
+      // the first line can be slow on a simulated phone that has only just started, so it gets a minute, but it must finish
+      const from = performance.now();
+      out.spoke = await Promise.race([P.KidVoice.speak({ text: 'Hello', lang: 'en-US' }).then(r => r.done), new Promise(r => setTimeout(() => r('timeout'), 60000))]);
+      out.spokeSeconds = Math.round((performance.now() - from) / 1000);
       out.kidVoice = 'speechSynthesis' in window && out.spoke !== 'timeout';
       out.share = !!P.ParentTools;
     }
@@ -49,12 +52,14 @@ if (mode === '--inject') {
   const f = path.join(pub, 'index.html');
   fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace('</body>', '<script defer src="ci-check.js"></script></body>'));
 } else {
-  const m = fs.readFileSync(log, 'utf8').match(/SMCHECK(\{.*?\})SMEND/);
+  const text = fs.readFileSync(log, 'utf8'), m = text.match(/SMCHECK(\{.*?\})SMEND/);
   if (!m) { console.error('The app never reported back. Its log:\n' + fs.readFileSync(log, 'utf8').slice(-6000)); process.exit(1); }
   const r = JSON.parse(m[1]);
   console.log(JSON.stringify(r, null, 2));
   const bad = ['native', 'signIn', 'phoneSpeech', 'purchases', 'firebase', 'welcome', 'fonts', 'fits', ...(ANDROID ? ['kidVoice', 'share'] : [])].filter(k => !r[k]);
   if (r.googleGuard !== 'not-configured') bad.push('googleGuard');
   if (r.errors.length) bad.push('errors');
+  // what the phone's voice engine and sound said, so a silent phone can be explained from the build's own log
+  if (bad.includes('kidVoice')) console.error(text.split('\n').filter(l => /tts|texttospeech|audiotrack|audioflinger|audio_hw|ANR in/i.test(l) && !l.includes('SMCHECK')).slice(-120).join('\n'));
   if (bad.length) { console.error('Failed: ' + bad.join(', ')); process.exit(1); }
 }
