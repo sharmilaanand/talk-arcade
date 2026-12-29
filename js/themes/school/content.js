@@ -240,7 +240,7 @@ const NEWCHATS=[
   {ask:'Now ask me: What is your name?',st:'What is your name?',reply:'My name is Kabir. I just moved here.'},
   {ask:'Now ask me: Do you want to play?',st:'Do you want to play?',reply:'Yes, please! I love football.'},
   {q:'Where can we play?',st:'We can play ___.',ch:'In the playground or on the roof?',m:'We can play in the big playground.',r:a=>'Okay! Let’s go.'}]},
- {t:'Showing a new friend around',i:'school',turns:[
+ {t:'Showing a new friend around',i:'school',who:'newkid',turns:[
   {q:'I am new, and this school is so big! Where do we eat lunch?',st:'We eat ___.',ch:'In the canteen or in a tree?',m:'We eat our lunch in the canteen.',r:a=>'Okay. I am already hungry!'},
   {ask:'Now ask me: What do you like to eat?',st:'What do you like to eat?',reply:'I like dosa. My grandma makes the best ones.'},
   {q:'What is our teacher like?',st:'Our teacher is ___.',ch:'Kind or grumpy?',m:'Our teacher is kind and funny.',r:a=>'Thank you, that is good to know.'},

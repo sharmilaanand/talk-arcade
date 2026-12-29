@@ -51,7 +51,8 @@ function buildSession(wd){
  }
  if(w==='w5'){
   const c=pick(wd.chats||(th==='shelter'?SHCHATS:th==='places'?PLCHATS:th==='firstaid'?FACHATS:CHATS));
-  c.turns.forEach(tu=>{if(tu.ask)out.push({kind:'chat',pic:c.i,ask:true,q:tu.ask.replace(tu.st,fitS(tu.st)),st:tu.st,m:fitS(tu.st),reply:tu.reply,keys:['what','how','who','where','do you','why','which'],goalWords:goalN(fitS(tu.st))});else out.push({kind:'chat',pic:c.i,q:tu.q,st:tu.st,ch:tu.ch,cp:tu.cp,m:fitS(tu.m),r:tu.r,keys:[],goalWords:goalN(fitS(tu.m))})});
+  const pc=c.who||c.i;
+  c.turns.forEach(tu=>{if(tu.ask)out.push({kind:'chat',pic:pc,ask:true,q:tu.ask.replace(tu.st,fitS(tu.st)),st:tu.st,m:fitS(tu.st),reply:tu.reply,keys:['what','how','who','where','do you','why','which'],goalWords:goalN(fitS(tu.st))});else out.push({kind:'chat',pic:pc,q:tu.q,st:tu.st,ch:tu.ch,cp:tu.cp,m:fitS(tu.m),r:tu.r,keys:[],goalWords:goalN(fitS(tu.m))})});
   out.unshift({kind:'chat',pic:c.i,q:'Today we are chatting about '+c.t.toLowerCase()+'. Say hello to start!',st:'Hello!',m:fitS('Hello! I am ready.'),keys:['hi','hello','hey','hii'],goalWords:Math.min(2,wantN()),warm:true});
  }
  return out;

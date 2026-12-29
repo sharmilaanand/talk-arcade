@@ -513,3 +513,63 @@ main,header{position:relative;z-index:1}
 .hud .rc:not([hidden])+.cstrip{margin-left:0}
 .stage.calm .cpics span,.stage.calm .cuewhy .q,.stage.calm .prop .right{animation:none!important}
 @media (prefers-reduced-motion:reduce){.stage .cpics span,.stage .cuewhy .q,.stage .prop .right,.stage.cueYum .prop .obj{animation:none!important}}
+/* ---------- speech bubbles in chat worlds (js/core/play.js, "speech bubbles"): the line points at who says it, his own bubble sits above Talk ---------- */
+.chatSt{--ub:84px;--uh:19%}
+.chatSt .cap{top:auto;bottom:65%;width:max-content;max-width:60%;box-sizing:border-box;background:#fff;color:#1b1f33;border:4px solid #1b1f33;border-radius:24px;padding:8px 18px;transform:none}
+.chatSt[data-say=L] .cap{left:3%;right:auto}.chatSt[data-say=R] .cap{left:auto;right:3%}.chatSt[data-say=who] .cap{left:50%;transform:translateX(-50%)}
+.chatSt .cap::before,.chatSt .cap::after{content:'';position:absolute;top:100%;left:var(--tl,50%);border:solid transparent;border-bottom:0}
+.chatSt .cap::before{margin-left:-15px;border-width:24px 15px 0;border-top-color:#1b1f33}
+.chatSt .cap::after{margin-left:-10px;margin-top:-1px;border-width:17px 10px 0;border-top-color:#fff}
+.chatSt[data-say=L] .cap{--tl:min(50%,110px)}.chatSt[data-say=R] .cap{--tl:max(50%,100% - 110px)}
+.chatSt .cap span.lit{color:inherit;background:#ffe27a;border-radius:6px;box-shadow:0 0 0 2px #ffe27a}
+.chatSt .kid .tag{display:none}
+.stage.chatSt .prop{top:36%;bottom:calc(var(--ub) + var(--uh));left:32%;right:32%;grid-template-rows:100%}
+.chatSt .prop .one.look{grid-template-rows:100%}
+/* stars go up in the sky, not over the face of whoever is talking */
+.chatSt .fx{align-items:start;padding-top:56px}
+.chatSt .cuewhy{top:auto;bottom:var(--ub);height:var(--uh);left:31%;width:38%;border:4px dashed #9aa6bd;background:#e9edf5;z-index:3}
+.chatSt.myTurn .cuewhy,.chatSt .cuewhy.ok{background:#fff;border-style:solid}
+.chatSt .cuewhy.ok{border-color:#1f8a4c}
+.chatSt:not(.myTurn) .cuewhy:not(.ok)>.cpics{opacity:.45}
+.chatSt.myTurn .cuewhy{border-color:var(--blue);box-shadow:0 0 0 5px var(--sun),0 6px 14px #0003}
+.chatSt .cuewhy::before,.chatSt .cuewhy::after{width:0;height:0;background:none;border-radius:0;border:solid transparent;border-bottom:0;bottom:auto;top:100%;left:50%}
+.chatSt .cuewhy::before{margin-left:-14px;border-width:20px 14px 0;border-top-color:#9aa6bd}
+.chatSt .cuewhy::after{margin-left:-9px;margin-top:-1px;border-width:14px 9px 0;border-top-color:#e9edf5}
+.chatSt.myTurn .cuewhy::after,.chatSt .cuewhy.ok::after{border-top-color:#fff}
+.chatSt.myTurn .cuewhy::before{border-top-color:var(--blue)}.chatSt .cuewhy.ok::before{border-top-color:#1f8a4c}
+.cuewhy .yt{display:none}
+.chatSt.myTurn .cuewhy .yt{display:block;position:absolute;left:50%;top:-18px;transform:translateX(-50%);background:var(--blue);color:#fff;border-radius:999px;padding:0 14px;font:800 17px/28px "Baloo 2",Nunito,sans-serif;white-space:nowrap;z-index:1}
+/* what he said goes on his own bubble, and the top row already shows what comes next */
+.stage.chatSt .you{top:auto;bottom:calc(var(--ub) + var(--uh) - 14px)}
+.chatSt .nextdeco{display:none!important}
+.chatSt .choices{top:36%}
+/* the person in the picture talks: they stand on the ground, and only they move when they talk */
+.whoSt .prop .stand{display:none}
+.whoSt .prop .one.look .obj{height:100%;transform:none}
+.stage.whoSt .prop{bottom:calc(var(--ub) + var(--uh)*.45)}
+.stage.whoSt.speak:not([data-say=who]) .prop .one{animation:none}.stage.whoSt.speak:not([data-say=who]) .prop .one svg{filter:drop-shadow(0 8px 10px #0003)}
+@media(max-width:700px){
+ .chatSt{--ub:86px;--uh:17%}
+ .chatSt .cap{bottom:65%;max-width:94%;font-size:19px;padding:6px 14px;border-radius:20px}
+ .stage.chatSt .kid{width:34%;bottom:calc(var(--ub) + var(--uh) - 12px)}.stage.chatSt.whoSt .kid{width:27%}
+ .stage.chatSt .prop{top:38%;bottom:calc(var(--ub) + var(--uh));left:28%;right:28%}
+ .stage.chatSt.whoSt .prop{left:20%;right:20%;bottom:calc(var(--ub) + var(--uh)*.45)}
+ .chatSt[data-say=L] .cap{--tl:min(50%,60px)}.chatSt[data-say=R] .cap{--tl:max(50%,100% - 60px)}
+ .chatSt .cuewhy{left:4%;width:92%}
+ .chatSt .cuewhy::before,.chatSt .cuewhy::after{left:58px;bottom:auto}
+ .chatSt .cuewhy::before{width:0;height:0}
+ .chatSt .choices{top:auto;bottom:38%}
+}
+@media(max-width:340px){.chatSt .cap{font-size:17px;line-height:1.15;padding:4px 10px}}
+/* a phone held sideways: the two bubbles sit side by side */
+@media(max-height:500px) and (min-width:501px){
+ .chatSt .cap{top:56px;bottom:auto;max-width:56%;font-size:14px;line-height:1.15;padding:4px 10px;border-width:3px;border-radius:14px}
+ .chatSt[data-say] .cap{left:2%;right:auto;transform:none}.chatSt[data-say=R] .cap{--tl:calc(100% - 24px)}.chatSt[data-say=who] .cap{--tl:75%}
+ .chatSt .cap::before{margin-left:-10px;border-width:14px 10px 0}.chatSt .cap::after{margin-left:-6px;border-width:9px 6px 0}
+ .chatSt .cuewhy{left:auto;right:3%;width:35%;top:66px;bottom:auto;height:72px}
+ .stage.chatSt .kid{width:18%}.stage.chatSt .kid.R{right:38%}
+ .stage.chatSt .prop{display:none}.stage.chatSt.whoSt .prop{display:grid;left:22%;right:58%;top:57%;bottom:4%}
+ .stage.chatSt.whoSt .kid.R{right:32%}
+ .chatSt .fx{display:none}
+ .stage.chatSt .you{top:auto;bottom:64px;left:auto;right:3%;transform:none;font-size:13px;max-width:50%}
+}
