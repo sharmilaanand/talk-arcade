@@ -11,7 +11,7 @@ try{
  /* a Google token, or with a nonce, an Apple one (iPhone app) */
  const cred=(t,nonce)=>nonce===undefined?A.GoogleAuthProvider.credential(t):new A.OAuthProvider('apple.com').credential({idToken:t,rawNonce:nonce});
  const reauth=async u=>{if(!window.NATIVE)return A.reauthenticateWithPopup(u,prov,A.browserPopupRedirectResolver);
-  const p=hasApple(u)?'apple':'google',t=await NATIVE.token(p);return A.reauthenticateWithCredential(u,cred(t.idToken,p==='apple'?t.nonce:undefined))};
+  const p=hasApple(u)&&NATIVE.hasApple?'apple':'google',t=await NATIVE.token(p);return A.reauthenticateWithCredential(u,cred(t.idToken,p==='apple'?t.nonce:undefined))};
  const kidsCol=uid=>F.collection(db,'users',uid,'children'),slotsCol=uid=>F.collection(db,'users',uid,'slots');
  const denied=e=>!!e&&e.code==='permission-denied';
  /* limits the database keeps (firestore.rules): 10 children an account, 5 feedback messages a day */
@@ -63,7 +63,7 @@ try{
      Gives back {appleLeft:true} when the link couldn't be ended, so the parent can be told how to do it. */
   deleteAll:async uid=>{const u=auth.currentUser;let appleLeft=false;
    if(hasApple(u)){appleLeft=true;
-    if(window.NATIVE){const t=await NATIVE.token('apple');await A.reauthenticateWithCredential(u,cred(t.idToken,t.nonce));appleLeft=!await revokeApple(u,t.code)}}
+    if(window.NATIVE&&NATIVE.hasApple){const t=await NATIVE.token('apple');await A.reauthenticateWithCredential(u,cred(t.idToken,t.nonce));appleLeft=!await revokeApple(u,t.code)}}
    const q=await F.getDocs(kidsCol(uid));for(const d of q.docs)await F.deleteDoc(d.ref);
    try{const s=await F.getDocs(slotsCol(uid));for(const d of s.docs)await F.deleteDoc(d.ref)}catch(e){if(!denied(e))throw e}
    await F.deleteDoc(F.doc(db,'users',uid));

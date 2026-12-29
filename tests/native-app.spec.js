@@ -1,4 +1,4 @@
-// The iPhone app's extra layer (js/native.js), run in Chromium with an iPhone user agent and fake iPhone plugins.
+// The phone apps' extra layer (js/native.js), run in Chromium with an iPhone user agent and fake iPhone plugins.
 // The real plugins are checked on a simulated iPhone in .github/workflows/ios.yml.
 const { test, expect, devices } = require('@playwright/test');
 const path = require('path');
@@ -159,4 +159,82 @@ test('Parent corner: choose how the phone listens, and open the privacy policy a
   await expect(page.locator('h1')).toHaveText('Speech Mantra privacy policy');
   await page.locator('.back').tap();
   await expect(page.locator('#vHome')).toBeVisible();
+});
+
+// ---------- Android: same layer, with the phone's voice (KidVoicePlugin.java) and Google sign-in only ----------
+test.describe('Android', () => {
+test.use({ userAgent: devices['Pixel 7'].userAgent });
+async function openAndroid(page) {
+  await page.addInitScript(() => {
+    // runs before native.js: turns the fake iPhone from open() into an Android phone, whose web view has no voice or listening
+    let cap; Object.defineProperty(window, 'Capacitor', { configurable: true, get: () => cap, set: v => {
+      cap = v; v.getPlatform = () => 'android';
+      delete v.Plugins.ParentSignIn.apple;
+      v.Plugins.ParentSignIn.google = async o => { sessionStorage.setItem('__clientId', o.clientId); return { idToken: 'google-token' }; };
+      const K = window.__kv = { said: [], stops: 0, end: [] };
+      v.Plugins.KidVoice = {
+        voices: async () => ({ ready: true, voices: [{ name: 'en-in-x-ene-local', lang: 'en-IN', local: true, quality: 400 }, { name: 'en-in-x-ahp-local', lang: 'en-IN', local: true, quality: 400 }, { name: 'en-in-x-ahp-network', lang: 'en-IN', local: false, quality: 500 }] }),
+        speak: o => { K.said.push(o); return new Promise(r => K.end.push(() => r({ done: true }))); },
+        stop: async () => { K.stops++; },
+      };
+      v.Plugins.ParentTools = { shareText: async o => { window.__shared = o; } };
+    } });
+  });
+  return open(page, { seed: true });
+}
+
+test('the kids talk with the phone’s voice, a boy’s and a girl’s, and it can be stopped', async ({ page }) => {
+  const errors = await openAndroid(page);
+  await expect.poll(() => page.evaluate(() => speechSynthesis.getVoices().length)).toBe(2); // voices that need the internet are left out
+  expect(await page.evaluate(() => [kidVoice('f').voiceURI, kidVoice('m').voiceURI])).toEqual(['en-in-x-ahp-local', 'en-in-x-ene-local']);
+  await page.evaluate(() => { __kv.said = []; __kv.end = []; window.__over = 0; sysSay('Add the lights.', 1.2, 'f').then(() => window.__over++); });
+  expect(await page.evaluate(() => [__kv.said[0].text, __kv.said[0].voice, __kv.said[0].pitch, ttsBusy()])).toEqual(['Add the lights.', 'en-in-x-ahp-local', 1.2, true]);
+  await page.evaluate(() => __kv.end[0]());
+  await expect.poll(() => page.evaluate(() => [window.__over, ttsBusy()])).toEqual([1, false]);
+  await page.evaluate(() => { sysSay('Red ball.', 1, 'm').then(() => window.__over++); ttsStop(); });
+  await expect.poll(() => page.evaluate(() => [window.__over, ttsBusy(), __kv.stops])).toEqual([2, false, 1]);
+  expect(errors).toEqual([]);
+});
+
+test('listens with the phone’s recognizer, and the tips are for Android', async ({ page }) => {
+  const errors = await openAndroid(page);
+  await page.evaluate(() => { window.__heard = []; onHeard = t => window.__heard.push(t); startMic(); });
+  await expect.poll(() => page.evaluate(() => __sr.live)).toBe(true);
+  expect(await page.evaluate(() => [micEngine(), NATIVE.hasBoth])).toEqual(['Android speech recognizer', false]);
+  await page.evaluate(() => __sr.say('add the lights'));
+  await expect.poll(() => page.evaluate(() => window.__heard), { timeout: 8000 }).toEqual(['add the lights']);
+  await page.evaluate(() => { stopMic(); __sr.perm = 'denied'; heardMsg = h => { window.__msg = h; }; });
+  await expect.poll(() => page.evaluate(() => __sr.live)).toBe(false);
+  await page.evaluate(() => { lastTap = Date.now(); startMic(); });
+  await expect.poll(() => page.evaluate(() => window.__msg || '')).toContain('Permissions › Microphone');
+  expect(await page.evaluate(() => window.__msg)).not.toContain('iPhone');
+  expect(errors).toEqual([]);
+});
+
+test('only Google sign-in, and only after a grown-up’s birth year', async ({ page }) => {
+  const errors = await openAndroid(page);
+  await page.addInitScript(() => {
+    window.FBX = { onUser: cb => { window.__user = cb; setTimeout(() => cb(null), 5); }, signInWithToken: async (t, n) => { window.__cred = [t, n]; __user({ uid: 'u1', email: 'a@b.c' }); }, listKids: async () => [], getMeta: async () => null, getScripts: async () => null, isAdmin: async () => false };
+  });
+  await page.evaluate(() => { localStorage.removeItem('sm_mode'); ACCT.mode = ''; authView(); });
+  await expect(page.locator('#gIn')).toBeVisible();
+  await expect(page.locator('#aplIn')).toHaveCount(0);
+  await page.locator('#gIn').tap();
+  await page.locator('#guYear').fill(String(new Date().getFullYear() - 11));
+  await page.locator('#guGo').tap();
+  await expect(page.locator('#authMsg')).toContainText('ask a grown-up');
+  expect(await page.evaluate(() => sessionStorage.getItem('__clientId'))).toBe(null);
+  await page.locator('#gIn').tap();
+  await page.locator('#guYear').fill('1984');
+  await page.locator('#guGo').tap();
+  await expect(page.locator('#vAuth')).toContainText('Create a parent PIN');
+  expect(await page.evaluate(() => [window.__cred, sessionStorage.getItem('__clientId') === GCID])).toEqual([['google-token', undefined], true]);
+  expect(errors).toEqual([]);
+});
+
+test('a file is handed to the phone’s share sheet', async ({ page }) => {
+  await openAndroid(page);
+  await page.evaluate(() => NATIVE.shareFile(new Blob(['a,b'], { type: 'text/csv;charset=utf-8' }), 'list.csv'));
+  expect(await page.evaluate(() => window.__shared)).toEqual({ name: 'list.csv', type: 'text/csv', text: 'a,b' });
+});
 });
