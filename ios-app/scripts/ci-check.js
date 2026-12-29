@@ -20,7 +20,10 @@ if (mode === '--inject') {
     out.purchases = !!(P.Purchases && window.NATIVE && NATIVE.pro);
     out.webSpeech = !!window.webkitSpeechRecognition;
     out.engine = window.NATIVE && NATIVE.engine();
+    // Firebase is the last and biggest file, and a busy simulated phone can need far more than those 6 seconds
+    for (let i = 0; i < 120 && !window.FBX; i++) await new Promise(r => setTimeout(r, 500));
     out.firebase = !!window.FBX;
+    out.pageSeconds = Math.round(performance.now() / 1000);
     out.welcome = !!document.getElementById(android ? 'gIn' : 'aplIn');
     if (android) {
       // the kids' voices: the phone's own, behind the browser's speechSynthesis
