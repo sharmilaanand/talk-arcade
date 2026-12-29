@@ -115,7 +115,7 @@ swing:SCHIT('swing','a swing',['swing'],['a yellow seat','high'],'Do you sit on 
 slide:SCHIT('slide','a slide',['slide'],['red','a ladder'],'Do you go up it or down it?','The slide is red. It has a ladder.','be very fast'),
 toiletdoor:SCHIT('toilet','the toilet',['toilet','door'],['a blue door','a sign'],'Is the door blue or red?','The toilet has a blue door.','be busy at break time'),
 classroom:SCHIT('classroom','a classroom',['classroom','class'],['a green board','three desks'],'Is it a classroom or a kitchen?','The classroom has a green board and three desks.','be full of kids'),
-lunchtray:SCHIT('school lunch','a school lunch',['lunch','rice','dal'],['rice','dal','a banana'],'Is it lunch or homework?','The lunch has rice, dal and a banana.','fill your tummy'),
+lunchtray:SCHIT('school lunch','a school lunch',['lunch','rice','soup','dal'],['rice','soup','a banana'],'Is it lunch or homework?','The lunch has rice, soup and a banana.','fill your tummy'),
 lostbox:SCHIT('lost box','a lost box',['lost','box'],['full of lost things'],'Is it full or empty?','The lost box is full of lost things.','keep lost things safe'),
 showtell:SCHIT('show and tell','show and tell',['show','tell','robot'],['a toy robot','proud'],'Is he holding a robot or a pizza?','The boy is showing his toy robot.','be fun for the class'),
 kidnervous:SCHIT('nervous boy','a nervous boy',['nervous','worried'],['sweaty','unsure'],'Nervous or sleepy?','The boy feels nervous.','take a slow breath'),
@@ -189,7 +189,7 @@ const SCHMUM=[
  {p:['swing','lunchtray'],q:'Now Mum asks: What was the best part of your day?',ch:'Was it playing outside or eating lunch?',st:'The best part was ___.',keys:[],m:'The best part was playing outside.'},
  {p:['mathsbook','storybook'],q:'Now Mum asks: What was hard today?',ch:'Was maths hard, or was reading hard?',st:'___ was hard.',keys:[],m:'Maths was hard, but I tried.'},
  {p:['classmates','newkid'],q:'Now Mum asks: Who did you play with?',ch:'Your friend or a giraffe?',st:'I played with ___.',keys:[],m:'I played with my best friend.'},
- {p:['lunchtray','banana'],q:'Now Mum asks: What did you eat at school?',ch:'Rice and dal, or an old sock?',st:'I ate ___.',keys:[],m:'I ate rice and dal for lunch.'}
+ {p:['lunchtray','banana'],q:'Now Mum asks: What did you eat at school?',ch:'Rice and soup, or an old sock?',st:'I ate ___.',keys:[],m:'I ate rice and soup for lunch.'}
 ];
 
 /* ---- Ask the Teacher ---- */
@@ -352,7 +352,7 @@ const SCHOOLTALKLEN={
 'The best part was playing outside.':['Playing outside!','I played outside.','I loved playing outside.','The best part was playing.'],
 'Maths was hard, but I tried.':['Hard maths.','Maths was hard.','Maths was very hard.','Maths was hard for me.'],
 'I played with my best friend.':['My friend.','With my friend.','I played with friends.','I played with my friend.'],
-'I ate rice and dal for lunch.':['Some rice.','Rice and dal.','I ate some rice.','I ate rice and dal.'],
+'I ate rice and soup for lunch.':['Some rice.','Rice and soup.','I ate some rice.','I ate rice and soup.'],
 'No, I don’t understand it yet.':['Not yet.','I don’t understand.','I don’t understand it.','No, I don’t understand it.'],
 'Can you explain it again?':['Again, please?','Explain again, please?','Can you explain again?','Can you explain it again?'],
 'It is much better now, thank you.':['Better now.','It’s better now.','It is better now.','It’s better now, thank you.'],

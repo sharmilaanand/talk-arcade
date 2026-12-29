@@ -67,7 +67,7 @@ const BG2={
 };
 const BGSTEPS=[
  {id:'bottom',k:['bottom','bun','first'],s:'chop',i:'Let’s build a burger! What goes first?',m:['First, the bottom bun.','First, put the bottom bun.','First, put the soft bottom bun on the plate.']},
- {id:'tikki',k:['tikki','patty','second','then'],s:'sizzle',i:'Then, the hot tikki!',m:['Then, the tikki.','Then, put the hot tikki on.','Then, put the hot crispy tikki on the bun.']},
+ {id:'tikki',k:['patty','tikki','second','then'],s:'sizzle',i:'Then, the hot patty!',m:['Then, the patty.','Then, put the hot patty on.','Then, put the hot crispy patty on the bun.']},
  {id:'cheese',k:['cheese','next'],s:'pop',i:'Next comes the cheese!',m:['Next, the cheese.','Next, add a cheese slice.','Next, add a yellow cheese slice on top.']},
  {id:'lettuce',k:['lettuce','green','leaf'],s:'chop',i:'Now, green lettuce!',m:['Then, the lettuce.','Then, add green lettuce.','After that, add some crunchy green lettuce.']},
  {id:'tomato',k:['tomato','tomatoes'],s:'chop',i:'Red tomato slices!',m:['Next, the tomato.','Next, add tomato slices.','Next, add two juicy red tomato slices.']},
@@ -135,13 +135,13 @@ const TH={
  sweet:KAT(200,244,'#d9a441','<circle cx="190" cy="242" r="9" fill="#6b2f12"/><circle cx="210" cy="244" r="9" fill="#7a3816"/><circle cx="187" cy="239" r="2.5" fill="#fff" opacity=".6"/><circle cx="207" cy="241" r="2.5" fill="#fff" opacity=".6"/>')
 };
 const THSTEPS=[
- {id:'rice',k:['rice'],s:'pop',i:'Lunch time! Let’s fill the thali. Rice first!',m:['I want rice.','Can I have some rice, please?','Can I have some hot white rice, please?']},
- {id:'dal',k:['dal','daal','dhal'],s:'pour',i:'Yellow dal next!',m:['I want dal.','Can I have some dal, please?','Can I have a bowl of yellow dal, please?']},
- {id:'roti',k:['roti','chapati','chapathi'],s:'sizzle',i:'Hot rotis!',m:['Two rotis, please.','I want two hot rotis, please.','Can I have two soft hot rotis, please?']},
- {id:'sabzi',k:['sabzi','sabji','vegetable','vegetables'],s:'sizzle',i:'Now the sabzi!',m:['I want sabzi.','Can I have some sabzi, please?','Can I have a little bit of sabzi, please?']},
- {id:'raita',k:['raita','curd','yogurt'],s:'pour',i:'Cool raita!',m:['I want raita.','Can I have cool raita, please?','Can I have some cool white raita, please?']},
- {id:'papad',k:['papad','papadum','poppadom'],s:'chop',i:'Crunchy papad!',m:['One papad, please.','I want one crunchy papad.','Can I have one big crunchy papad, please?']},
- {id:'sweet',k:['sweet','gulab','jamun','dessert'],s:'ding',i:'Last, something sweet!',m:['I want a sweet.','Can I have a sweet, please?','Last, can I have two gulab jamuns, please?']}
+ {id:'rice',k:['rice'],s:'pop',i:'Lunch time! Let’s fill the lunch plate. Rice first!',m:['I want rice.','Can I have some rice, please?','Can I have some hot white rice, please?']},
+ {id:'dal',k:['soup','dal','daal','dhal'],s:'pour',i:'Yellow soup next!',m:['I want soup.','Can I have some soup, please?','Can I have a bowl of yellow soup, please?']},
+ {id:'roti',k:['bread','roti','chapati','chapathi'],s:'sizzle',i:'Hot bread!',m:['Hot bread, please.','I want some hot bread, please.','Can I have some soft hot bread, please?']},
+ {id:'sabzi',k:['vegetable','vegetables','sabzi','sabji'],s:'sizzle',i:'Now the vegetables!',m:['I want vegetables.','Can I have some vegetables, please?','Can I have some hot cooked vegetables, please?']},
+ {id:'raita',k:['yogurt','yoghurt','curd','raita'],s:'pour',i:'Cool yogurt!',m:['I want yogurt.','Can I have cool yogurt, please?','Can I have some cool white yogurt, please?']},
+ {id:'papad',k:['cracker','crackers','papad','papadum','poppadom'],s:'chop',i:'A crunchy cracker!',m:['One cracker, please.','I want one crunchy cracker.','Can I have one big crunchy cracker, please?']},
+ {id:'sweet',k:['sweet','gulab','jamun','dessert'],s:'ding',i:'Last, something sweet!',m:['I want a sweet.','Can I have a sweet, please?','Last, can I have two round sweets, please?']}
 ];
 const THBASE='<ellipse cx="200" cy="168" rx="192" ry="130" fill="#0002" filter="url(#g3soft)"/><ellipse cx="200" cy="160" rx="188" ry="128" fill="url(#cfSteel)" stroke="#9aa6b5" stroke-width="2"/><ellipse cx="200" cy="162" rx="168" ry="112" fill="#eef2f6" stroke="#c3ccd8" stroke-width="2"/><path d="M70 90q40-50 120-56" stroke="#fff" stroke-width="6" opacity=".7" fill="none" stroke-linecap="round"/>';
 const THVB={rice:'150 150 104 64',dal:'76 76 78 46',roti:'250 134 106 106',sabzi:'161 52 78 46',raita:'246 76 78 46',papad:'50 146 88 88',sweet:'161 224 78 46'};
@@ -200,15 +200,15 @@ maybe:S+'<circle cx="100" cy="100" r="76" fill="#ffb02c"/><path d="M56 104q11-16
 /* food words: n name, a with article, k heard words, w describing words, m model, t3 taste line, wi "with" extra */
 Object.assign(IT,{
 pizza:{tw:'cheesy',n:'pizza',a:'a pizza',k:['pizza'],w:['cheesy','round','hot','yummy','crunchy crust'],ch:'Is it round or square?',m:'The pizza is round and cheesy. It has red tomatoes on top.',t3:'It tastes hot and yummy.',wi:'extra cheese',fd:1},
-burger:{tw:'crunchy',n:'burger',a:'a burger',k:['burger'],w:['soft bun','crispy tikki','big','juicy','yummy'],ch:'Is it a burger or a cake?',m:'The burger has a soft bun. It has a crispy tikki inside.',t3:'It tastes crunchy and yummy.',wi:'extra sauce',fd:1},
+burger:{tw:'crunchy',n:'burger',a:'a burger',k:['burger'],w:['soft bun','crispy patty','big','juicy','yummy'],ch:'Is it a burger or a cake?',m:'The burger has a soft bun. It has a crispy patty inside.',t3:'It tastes crunchy and yummy.',wi:'extra sauce',fd:1},
 smoothie:{tw:'sweet',n:'smoothie',a:'a smoothie',k:['smoothie','shake','milkshake'],w:['cold','pink','sweet','thick','fruity'],ch:'Is it hot or cold?',m:'The smoothie is pink and cold. It has a stripy straw.',t3:'It tastes sweet and fruity.',wi:'a straw',fd:1},
 cake:{tw:'sweet',n:'cake',a:'a cake',k:['cake'],w:['sweet','pink icing','soft','candles','cherries'],ch:'Is it sweet or spicy?',m:'The cake has pink icing. It has three candles on top.',t3:'It tastes sweet and soft.',wi:'cherries on top',fd:1},
 icecream:{tw:'cold',n:'ice cream',a:'an ice cream',k:['ice cream','icecream','ice-cream','cone'],w:['cold','sweet','three scoops','melty','crunchy cone'],ch:'Is it hot or cold?',m:'The ice cream has three scoops. It is in a crunchy cone.',t3:'It tastes cold and sweet.',wi:'sprinkles',fd:1},
-thali:{tw:'yummy',n:'thali',a:'a thali',k:['thali','plate','lunch'],w:['rice','dal','roti','lots of bowls','big plate'],ch:'Is it a plate or a cup?',m:'The thali is a big round plate. It has rice, dal and roti.',t3:'It tastes just like home.',wi:'extra roti',fd:1},
+thali:{tw:'yummy',n:'lunch',a:'lunch',k:['lunch','plate','thali'],w:['rice','soup','bread','lots of bowls','big plate'],ch:'Is it on a plate or in a cup?',m:'The lunch is on a big round plate. It has rice, soup and bread.',t3:'It tastes just like home.',wi:'extra bread',fd:1},
 dosa:{tw:'crispy',n:'dosa',a:'a dosa',k:['dosa','dosai'],w:['crispy','golden','long','thin','chutney'],ch:'Is it crispy or soft?',m:'The dosa is long and crispy. It comes with chutney.',t3:'It tastes crispy and yummy.',wi:'coconut chutney',fd:1},
 samosa:{tw:'spicy',n:'samosa',a:'a samosa',k:['samosa'],w:['crunchy','triangle','spicy','potato inside','golden'],ch:'Is it a triangle or a circle?',m:'The samosa is a crunchy triangle. It has potato inside.',t3:'It tastes spicy and crunchy.',wi:'green chutney',fd:1},
 panipuri:{tw:'tangy',n:'pani puri',a:'pani puri',k:['pani puri','panipuri','puri','golgappa','gol gappa','puchka'],w:['round','crunchy','tangy water','spicy','small'],ch:'Is it round or long?',m:'Pani puri is small and round. You fill it with tangy water.',t3:'It tastes tangy and spicy.',wi:'sweet chutney',fd:1},
-momos:{tw:'soft',n:'momos',a:'momos',k:['momo','momos','dumpling'],w:['soft','steamy','white','hot','dumplings'],ch:'Are they soft or crunchy?',m:'Momos are soft and white. They are hot and steamy.',t3:'They taste soft and yummy.',wi:'red chutney',fd:1},
+momos:{tw:'soft',n:'dumplings',a:'dumplings',k:['dumpling','dumplings','momo','momos'],w:['soft','steamy','white','hot','small'],ch:'Are they soft or crunchy?',m:'Dumplings are soft and white. They are hot and steamy.',t3:'They taste soft and yummy.',wi:'red chutney',fd:1},
 mango:{tw:'juicy',n:'mango',a:'a mango',k:['mango','aam'],w:['orange','juicy','sweet','smooth','a green leaf'],ch:'Is it a mango or a potato?',m:'The mango is orange and juicy. It has a little green leaf.',t3:'It tastes very sweet.',wi:'cream',fd:1},
 banana:{tw:'sweet',n:'banana',a:'a banana',k:['banana','kela'],w:['yellow','long','soft','curvy','you peel it'],ch:'Is it long or round?',m:'The banana is yellow and long. You peel it.',t3:'It tastes soft and sweet.',wi:'honey',fd:1},
 apple:{tw:'crunchy',n:'apple',a:'an apple',k:['apple'],w:['red','round','crunchy','a green leaf','shiny'],ch:'Is it red or blue?',m:'The apple is red and round. It is crunchy.',t3:'It tastes crunchy and sweet.',wi:'peanut butter',fd:1},
@@ -240,7 +240,7 @@ const FDSTORIES=[
 const FDPREDICT=[
  {p:['pizza','dosa'],q:'The pizza and the dosa have a race. Who will win?',ch:'The pizza or the dosa?',m:'I think the pizza will win because it can roll.'},
  {p:['icecream','smoothie'],q:'The ice cream sits in the hot sun. What will happen?',ch:'Will it melt or grow?',m:'I think the ice cream will melt.'},
- {p:['momos','chefhat'],q:'The chef opens the steamer. What will come out?',ch:'Momos or apples?',m:'I think hot momos will come out.'},
+ {p:['momos','chefhat'],q:'The chef opens the steamer. What will come out?',ch:'Dumplings or apples?',m:'I think hot dumplings will come out.'},
  {p:['onion','tomato'],q:'The chef cuts the onion. What will happen?',ch:'Will he cry or laugh?',m:'I think the chef will cry because of the onion.'},
  {p:['cake','mango'],q:'The mango wants to be on the cake. What will we make?',ch:'A mango cake or a pizza?',m:'I think we will make a mango cake.'}
 ];
@@ -261,19 +261,19 @@ const CHEFNEXT=[
 /* chats: Food Chat, Food Feelings and the role-play worlds */
 const FDCHATS=[
  {t:'Food today',i:'thali',turns:[
-  {q:'What did you eat today?',st:'I ate ___.',ch:'Rice or roti?',cp:['thali','dosa'],m:'I ate rice and dal today.',r:a=>'Yum, sounds good!'},
+  {q:'What did you eat today?',st:'I ate ___.',ch:'Rice or bread?',cp:['thali','dosa'],m:'I ate rice and soup today.',r:a=>'Yum, sounds good!'},
   {q:'Was it hot or cold?',st:'It was ___.',ch:'Hot or cold?',m:'It was hot.',r:a=>'Nice and warm.'},
   {ask:'Your turn! Ask me: What did you eat?',st:'What did you eat?',reply:'I ate a crispy dosa with coconut chutney!'},
   {q:'What do you want to eat tomorrow?',st:'Tomorrow I want ___.',ch:'Pizza or pani puri?',cp:['pizza','panipuri'],m:'Tomorrow I want pizza.',r:a=>'Great plan!'}]},
  {t:'Snacks',i:'samosa',turns:[
   {q:'What is your favourite snack?',st:'My favourite snack is ___.',ch:'Samosa or chips?',cp:['samosa','momos'],m:'My favourite snack is a samosa.',r:a=>'Crunchy!'},
   {q:'When do you eat it?',st:'I eat it ___.',ch:'After school or at night?',m:'I eat it after school.',r:a=>'Good snack time.'},
-  {ask:'Ask me about my snack! Try: What snack do you like?',st:'What snack do you like?',reply:'I like momos, with spicy red chutney!'},
+  {ask:'Ask me about my snack! Try: What snack do you like?',st:'What snack do you like?',reply:'I like dumplings, with spicy red chutney!'},
   {q:'Do you like sweet snacks or salty snacks?',st:'I like ___ snacks.',ch:'Sweet or salty?',m:'I like salty snacks.',r:a=>'Me too!'}]},
  {t:'Lunchbox',i:'apple',turns:[
-  {q:'What is in your lunchbox?',st:'In my lunchbox there is ___.',ch:'A sandwich or roti?',cp:['apple','banana'],m:'In my lunchbox there is roti and an apple.',r:a=>'Healthy lunch!'},
-  {q:'What do you eat first?',st:'First I eat ___.',ch:'The fruit or the roti?',m:'First I eat the roti.',r:a=>'Okay!'},
-  {ask:'Your turn! Ask me: What is in your lunchbox?',st:'What is in your lunchbox?',reply:'I have idli and a banana in my lunchbox!'},
+  {q:'What is in your lunchbox?',st:'In my lunchbox there is ___.',ch:'A sandwich or bread?',cp:['apple','banana'],m:'In my lunchbox there is bread and an apple.',r:a=>'Healthy lunch!'},
+  {q:'What do you eat first?',st:'First I eat ___.',ch:'The fruit or the bread?',m:'First I eat the bread.',r:a=>'Okay!'},
+  {ask:'Your turn! Ask me: What is in your lunchbox?',st:'What is in your lunchbox?',reply:'I have rice cakes and a banana in my lunchbox!'},
   {q:'If you could put any food in your lunchbox, what would it be?',st:'I would put ___.',ch:'Pizza or cake?',cp:['pizza','cake'],m:'I would put a big slice of pizza.',r:a=>'That would be the best lunch!'}]},
  {t:'Hot or cold',i:'icecream',turns:[
   {q:'Do you like hot food or cold food?',st:'I like ___ food.',ch:'Hot or cold?',cp:['momos','icecream'],m:'I like cold food.',r:a=>'Cool!'},
@@ -283,24 +283,24 @@ const FDCHATS=[
 ];
 const FEELCHATS=[
  {t:'How food feels',i:'yes',turns:[
-  {q:'Some food is crunchy, like papad. Do you like crunchy food?',st:'Yes, I like crunchy food.',ch:'Yes, no or maybe?',cp:['yes','no','maybe'],m:'Yes, I like crunchy food.',r:a=>'Thanks for telling me.'},
+  {q:'Some food is crunchy, like crackers. Do you like crunchy food?',st:'Yes, I like crunchy food.',ch:'Yes, no or maybe?',cp:['yes','no','maybe'],m:'Yes, I like crunchy food.',r:a=>'Thanks for telling me.'},
   {q:'Some food is mushy, like banana. Do you like mushy food?',st:'I don’t like mushy food.',ch:'Yes, no or maybe?',cp:['yes','no','maybe'],m:'No, I don’t like mushy food.',r:a=>'That’s okay. You can always say so.'},
   {ask:'Your turn! Ask me: Do you like mushy food?',st:'Do you like mushy food?',reply:'Hmm, maybe. I like mushy mango, but not mushy peas!'},
   {q:'If food feels yucky, what can you say?',st:'I don’t like it, please.',ch:'Say it or push it away?',m:'I don’t like how it feels, please.',r:a=>'Great. Using words helps grown-ups help you.'}]},
  {t:'Smells and sounds',i:'onion',turns:[
   {q:'Onions have a strong smell. Do you like strong smells?',st:'I like it. / I don’t like it.',ch:'Yes, no or maybe?',cp:['yes','no','maybe'],m:'No, I don’t like strong smells.',r:a=>'Good to know!'},
   {q:'Which smell do you like?',st:'I like the smell of ___.',ch:'Cake or mango?',cp:['cake','mango'],m:'I like the smell of cake.',r:a=>'Mmm, sweet!'},
-  {ask:'Ask me! Try: What smell do you like?',st:'What smell do you like?',reply:'I like the smell of hot rotis!'},
+  {ask:'Ask me! Try: What smell do you like?',st:'What smell do you like?',reply:'I like the smell of hot bread!'},
   {q:'Kitchens can be loud. If it is too loud, what can you say?',st:'It is too loud, please.',ch:'Say it or cover ears?',m:'It is too loud, can I have a break, please?',r:a=>'Yes! Asking for a break is smart.'}]},
  {t:'Trying new food',i:'momos',turns:[
-  {q:'Here are momos. Do you want to try one?',st:'Yes, please. / No, thank you.',ch:'Yes, no or maybe?',cp:['yes','no','maybe'],m:'Maybe, I can try a small bite.',r:a=>'A small bite is brave!'},
+  {q:'Here are dumplings. Do you want to try one?',st:'Yes, please. / No, thank you.',ch:'Yes, no or maybe?',cp:['yes','no','maybe'],m:'Maybe, I can try a small bite.',r:a=>'A small bite is brave!'},
   {q:'How can you try new food slowly?',st:'I can ___.',ch:'Smell it or lick it?',m:'I can smell it first.',r:a=>'Smart idea.'},
   {ask:'Your turn! Ask me: Do you like new food?',st:'Do you like new food?',reply:'Sometimes! I like to try a tiny piece first.'},
   {q:'What new food do you want to try one day?',st:'I want to try ___.',ch:'Pani puri or a smoothie?',cp:['panipuri','smoothie'],m:'I want to try a mango smoothie.',r:a=>'Let’s try it one day!'}]}
 ];
 const CUSTCHATS=[
  {t:'Dinner at a restaurant',i:'dosa',turns:[
-  {q:'Welcome to the Little Chef Café! What would you like to eat?',st:'I would like ___, please.',ch:'Dosa or pizza?',cp:['dosa','pizza'],m:'I would like a masala dosa, please.',r:a=>'Coming right up!'},
+  {q:'Welcome to the Little Chef Café! What would you like to eat?',st:'I would like ___, please.',ch:'Dosa or pizza?',cp:['dosa','pizza'],m:'I would like a potato dosa, please.',r:a=>'Coming right up!'},
   {q:'And what would you like to drink?',st:'Can I have ___, please?',ch:'Water or a smoothie?',cp:['water','smoothie'],m:'Can I have a glass of water, please?',r:a=>'Of course!'},
   {ask:'Ask the waiter about the price! Try: How much is it?',st:'How much is it?',reply:'It is one hundred rupees, please.'},
   {q:'You finished eating. What do you say to the waiter?',st:'Can I have the bill, please?',ch:'The bill or more food?',m:'Can I have the bill, please? Thank you!',r:a=>'Here you go. Thank you for coming!'}]},
@@ -320,16 +320,16 @@ const WAITCHATS=[
  {t:'A busy table',i:'thali',turns:[
   {ask:'A family comes in. Say: Hello! How many people?',st:'Hello! How many people?',reply:'We are four people.'},
   {q:'Show them the table. What do you say?',st:'Please sit ___.',ch:'Here or there?',m:'Please sit here, at this table.',r:a=>'Thank you!'},
-  {ask:'Ask the family: Are you ready to order?',st:'Are you ready to order?',reply:'Yes! We want two thalis and two dosas.'},
+  {ask:'Ask the family: Are you ready to order?',st:'Are you ready to order?',reply:'Yes! We want two lunches and two dosas.'},
   {q:'A child spilled water. What can you say?',st:'Don’t worry, ___.',ch:'I will clean it or go away?',m:'Don’t worry, I will clean it up.',r:a=>'What a kind waiter!'}]}
 ];
 const MARKETCHATS=[
- {t:'Sabzi market',i:'tomato',turns:[
-  {q:'Welcome to my sabzi shop! What do you need today?',st:'I need ___, please.',ch:'Tomatoes or potatoes?',cp:['tomato','potato'],m:'I need two tomatoes, please.',r:a=>'Here are two red tomatoes.'},
+ {t:'Vegetable market',i:'tomato',turns:[
+  {q:'Welcome to my vegetable shop! What do you need today?',st:'I need ___, please.',ch:'Tomatoes or potatoes?',cp:['tomato','potato'],m:'I need two tomatoes, please.',r:a=>'Here are two red tomatoes.'},
   {q:'How many potatoes do you want?',st:'I want ___ potatoes.',ch:'Two or five?',cp:['potato','onion'],m:'I want five potatoes, please.',r:a=>'One, two, three, four, five!'},
   {ask:'Ask the shopkeeper! Try: How much are the mangoes?',st:'How much are the mangoes?',reply:'Fifty rupees for one kilo!'},
   {q:'Do you want anything else?',st:'Yes, I want ___. / No, thank you.',ch:'Yes or no?',cp:['yes','no'],m:'Yes, I want one onion, please.',r:a=>'Here you go!'},
-  {q:'You have everything. What do you say?',st:'Thank you, ___.',ch:'Thank you or bye?',m:'Thank you, uncle. Bye!',r:a=>'Bye! Come again soon!'}]},
+  {q:'You have everything. What do you say?',st:'Thank you, ___.',ch:'Thank you or bye?',m:'Thank you, sir. Bye!',r:a=>'Bye! Come again soon!'}]},
  {t:'Fruit shopping',i:'mango',turns:[
   {q:'We need fruit for a smoothie. What do we need?',st:'We need ___.',ch:'Mangoes or onions?',cp:['mango','banana'],m:'We need mangoes and bananas.',r:a=>'Good list!'},
   {ask:'Ask the shopkeeper: Do you have bananas?',st:'Do you have bananas?',reply:'Yes! Fresh yellow bananas, right here.'},
@@ -338,12 +338,12 @@ const MARKETCHATS=[
 ];
 const STREETCHATS=[
  {t:'Street food stall',i:'panipuri',turns:[
-  {q:'Hello! Welcome to my food stall! What do you want?',st:'One plate ___, please.',ch:'Pani puri or momos?',cp:['panipuri','momos'],m:'One plate pani puri, please.',r:a=>'One plate, coming up!'},
+  {q:'Hello! Welcome to my food stall! What do you want?',st:'One plate ___, please.',ch:'Pani puri or dumplings?',cp:['panipuri','momos'],m:'One plate pani puri, please.',r:a=>'One plate, coming up!'},
   {q:'Do you want it spicy?',st:'___ spicy, please.',ch:'Less or more?',m:'Less spicy, please.',r:a=>'Okay, not too spicy.'},
   {q:'That was quick! Do you want more?',st:'One more, please. / I am full.',ch:'More or full?',m:'One more, please. It is so yummy!',r:a=>'Here, one more!'},
-  {ask:'Ask the stall uncle: How much is it?',st:'How much is it?',reply:'Forty rupees, please.'}]},
+  {ask:'Ask the food seller: How much is it?',st:'How much is it?',reply:'Forty rupees, please.'}]},
  {t:'Dosa stall',i:'dosa',turns:[
-  {q:'Hot dosas here! Which dosa do you want?',st:'I want ___ dosa, please.',ch:'Plain or masala?',cp:['dosa','potato'],m:'I want a masala dosa, please.',r:a=>'One masala dosa!'},
+  {q:'Hot dosas here! Which dosa do you want?',st:'I want ___ dosa, please.',ch:'Plain or potato?',cp:['dosa','potato'],m:'I want a potato dosa, please.',r:a=>'One potato dosa!'},
   {q:'Which chutney do you want?',st:'I want ___ chutney.',ch:'Coconut or tomato?',m:'I want coconut chutney.',r:a=>'Good choice.'},
   {ask:'Ask: Can I have extra chutney?',st:'Can I have extra chutney?',reply:'Of course! Here is extra chutney.'},
   {q:'The dosa is very hot. What can you say?',st:'It is hot, I will ___.',ch:'Wait or eat fast?',m:'It is very hot, I will wait a little.',r:a=>'Smart. Blow on it first!'}]}
@@ -357,7 +357,7 @@ const TASTEMK=(t,n)=>{const ks=shuffle(FOODS.filter(k=>k!=='onion'&&k!=='potato'
 /* Fix the Kitchen Mistake: problem solving */
 const FIXES=[
  {p:['pizza','chefhat'],q:'Oh no! The pizza is burnt and black. What should we do?',ch:'Make a new one or eat it?',m:'We should make a new pizza.'},
- {p:['thali','chefhat'],q:'The chef forgot the salt in the dal. What should we do?',ch:'Add salt or add sugar?',m:'We should add a little salt.'},
+ {p:['thali','chefhat'],q:'The chef forgot the salt in the soup. What should we do?',ch:'Add salt or add sugar?',m:'We should add a little salt.'},
  {p:['icecream','chefhat'],q:'The ice cream is melting! What should we do?',ch:'Eat it fast or put it in the sun?',m:'We should eat it fast or put it in the freezer.'},
  {p:['smoothie','water'],q:'Oops! The smoothie spilled on the table. What should we do?',ch:'Wipe it or leave it?',m:'We should wipe it with a cloth.'},
  {p:['cake','chefhat'],q:'The cake fell on the floor! What should we do?',ch:'Make another one or cry?',m:'We should say oops and bake another cake.'},
@@ -372,16 +372,16 @@ const CHEFBUILDS={
  burger:{steps:BGSTEPS,svg:chefSVG(BGSTEPS,BG2,BGBASE),icon:chefIcon(BG2,BGVB),bg:()=>chefScene('kitchen'),wide:1,done:[['Wow! We built a giant burger!','Look how tall it is!'],'First, then, last. You did it in order!']},
  smoothie:{steps:SMSTEPS,svg:chefSVG(SMSTEPS,SM,SMBASE,SMOVER),icon:chefIcon(SM,SMVB),bg:()=>chefScene('kitchen'),wide:1,done:[['Slurp! The smoothie is ready!','It looks cold and pink!'],'Cheers! Let’s drink it.']},
  cake:{steps:CKSTEPS,svg:chefSVG(CKSTEPS,CK,CKBASE),icon:chefIcon(CK,CKVB),bg:()=>chefScene('party'),wide:1,done:[['Hip hip hooray!','What a beautiful cake!'],'Make a wish and blow the candles!']},
- thali:{steps:THSTEPS,svg:chefSVG(THSTEPS,TH,THBASE),icon:chefIcon(TH,THVB),bg:()=>chefScene('kitchen'),wide:1,done:[['Our thali is full!','Lunch is ready!'],'Rice, dal, roti and more. Just like home!']},
+ thali:{steps:THSTEPS,svg:chefSVG(THSTEPS,TH,THBASE),icon:chefIcon(TH,THVB),bg:()=>chefScene('kitchen'),wide:1,done:[['Our lunch plate is full!','Lunch is ready!'],'Rice, soup, bread and more. Just like home!']},
  icecream:{steps:ICSTEPS,svg:chefSVG(ICSTEPS,IC,ICBASE),icon:chefIcon(IC,ICVB),bg:()=>chefScene('kitchen'),wide:1,done:[['Wow! Three scoops!','The tallest ice cream ever!'],'Quick, eat it before it melts!']}
 };
 /* the same steps in 2, 3, 4 and 5 words, for the words-per-sentence setting */
 const CHEFLEN={
  pizza:{base:['Pizza base.','Roll the base.','Roll the pizza base.','First, roll the pizza base.'],sauce:['Red sauce.','Add red sauce.','I want red sauce.','Spread the red sauce, please.'],cheese:['Cheese, please.','I want cheese.','I want more cheese.','I want lots of cheese.'],tomato:['Tomatoes, please.','I want tomatoes.','Yes, I want tomatoes.','Yes please, I want tomatoes.'],olives:['More olives.','More olives, please.','I want more olives.','I want more olives, please.'],peppers:['Green peppers.','Add green peppers.','Add the green peppers.','Add some crunchy green peppers.'],noonion:['No onions.','No onions, thanks.','No onions, thank you.','No onions for me, thanks.'],bake:['Bake it.','Bake the pizza.','Put it in oven.','Put it in the oven.']},
- burger:{bottom:['Bottom bun.','First, bottom bun.','First, the bottom bun.','First, put the bottom bun.'],tikki:['Hot tikki.','Then, the tikki.','Then, the hot tikki.','Then, put the hot tikki.'],cheese:['Cheese slice.','Next, the cheese.','Next, add the cheese.','Next, add a cheese slice.'],lettuce:['Green lettuce.','Then, the lettuce.','Then, add green lettuce.','Then, add some green lettuce.'],tomato:['Tomato slices.','Next, the tomato.','Next, add tomato slices.','Next, add two tomato slices.'],sauce:['Squeeze sauce.','Now, the sauce.','Now, squeeze the sauce.','Now, squeeze the sauce on.'],top:['Top bun.','Last, top bun.','Last, the top bun.','Last, put the top bun.']},
+ burger:{bottom:['Bottom bun.','First, bottom bun.','First, the bottom bun.','First, put the bottom bun.'],tikki:['Hot patty.','Then, the patty.','Then, the hot patty.','Then, put the hot patty.'],cheese:['Cheese slice.','Next, the cheese.','Next, add the cheese.','Next, add a cheese slice.'],lettuce:['Green lettuce.','Then, the lettuce.','Then, add green lettuce.','Then, add some green lettuce.'],tomato:['Tomato slices.','Next, the tomato.','Next, add tomato slices.','Next, add two tomato slices.'],sauce:['Squeeze sauce.','Now, the sauce.','Now, squeeze the sauce.','Now, squeeze the sauce on.'],top:['Top bun.','Last, top bun.','Last, the top bun.','Last, put the top bun.']},
  smoothie:{banana:['Add banana.','Add the banana.','Add the banana slices.','First, add the banana slices.'],strawberry:['Red strawberries.','Add the strawberries.','Add red strawberries, please.','Next, add the red strawberries.'],mango:['Juicy mango.','Add the mango.','Add the juicy mango.','Add the juicy mango, please.'],milk:['Pour milk.','Pour the milk.','Pour the cold milk.','Pour in the cold milk.'],ice:['Ice cubes.','Add the ice.','Add three ice cubes.','Add three cold ice cubes.'],blend:['Blend it!','Press the button.','Press it and blend.','Press the button and blend.'],glass:['Pour it.','Pour it out.','Pour it in glass.','Pour it in a glass.']},
  cake:{cake:['The cake.','Here’s the cake.','Here is the cake.','Put the cake down here.'],icing:['Pink icing.','Add pink icing.','Spread the pink icing.','Spread pink icing on top.'],sprinkles:['Add sprinkles.','Shake the sprinkles.','Shake colourful sprinkles on.','Shake the colourful sprinkles on.'],cherries:['Red cherries.','Add the cherries.','Add red cherries, please.','Put red cherries on top.'],candles:['Three candles.','Add the candles.','Add three blue candles.','Put three candles on it.'],light:['Light them.','Light the candles.','Light the candles, please.','Can you light the candles?'],banner:['Happy birthday!','Happy birthday, friend!','Happy birthday to you!','Happy birthday to you, friend!']},
- thali:{rice:['Rice, please.','I want rice.','I want rice, please.','Can I have rice, please?'],dal:['Dal, please.','I want dal.','I want dal, please.','Can I have dal, please?'],roti:['Two rotis.','Two rotis, please.','I want two rotis.','I want two rotis, please.'],sabzi:['Sabzi, please.','I want sabzi.','I want sabzi, please.','Can I have sabzi, please?'],raita:['Raita, please.','I want raita.','I want raita, please.','Can I have raita, please?'],papad:['One papad.','One papad, please.','I want one papad.','I want one crunchy papad.'],sweet:['Sweet, please.','I want sweets.','I want a sweet.','Can I have a sweet?']},
+ thali:{rice:['Rice, please.','I want rice.','I want rice, please.','Can I have rice, please?'],dal:['Soup, please.','I want soup.','I want soup, please.','Can I have soup, please?'],roti:['Hot bread.','Hot bread, please.','I want hot bread.','I want hot bread, please.'],sabzi:['Vegetables, please.','I want vegetables.','I want vegetables, please.','Can I have vegetables, please?'],raita:['Yogurt, please.','I want yogurt.','I want yogurt, please.','Can I have yogurt, please?'],papad:['One cracker.','One cracker, please.','I want one cracker.','I want one crunchy cracker.'],sweet:['Sweet, please.','I want sweets.','I want a sweet.','Can I have a sweet?']},
  icecream:{cone:['A cone.','A cone, please.','I want a cone.','I want a cone, please.'],vanilla:['Vanilla, please.','One vanilla scoop.','One vanilla scoop, please.','Can I have vanilla, please?'],chocolate:['Chocolate, please.','One chocolate scoop.','One chocolate scoop, please.','Can I have chocolate, please?'],strawberry:['Strawberry, please.','One more scoop.','One more pink scoop.','One more pink scoop, please.'],sauce:['Chocolate sauce.','Add the sauce.','Pour the chocolate sauce.','Pour chocolate sauce on top.'],sprinkles:['Rainbow sprinkles.','Rainbow sprinkles, please.','Add rainbow sprinkles, please.','Can I have rainbow sprinkles?'],cherry:['Cherry, please.','A cherry, please.','A cherry on top.','Put a cherry on top.']}
 };
 /* chef talk-world sentences in 2, 3, 4 and 5 words, for the words-per-sentence setting */
@@ -421,20 +421,20 @@ const CHEFTALKLEN={
 'Last, I fold my crispy dosa.':['Fold dosa.','Last, fold dosa.','I fold my dosa.','Last, I fold my dosa.'],
 'I think the pizza will win because it can roll.':['Pizza wins!','The pizza wins.','I think pizza wins.','I think the pizza wins.'],
 'I think the ice cream will melt.':['It melts.','It will melt.','I think it melts.','I think it will melt.'],
-'I think hot momos will come out.':['Hot momos!','Hot momos come.','I think hot momos.','I think momos come out.'],
+'I think hot dumplings will come out.':['Hot dumplings!','Hot dumplings come.','I think hot dumplings.','I think dumplings come out.'],
 'I think the chef will cry because of the onion.':['Chef cries.','The chef cries.','I think chef cries.','I think the chef cries.'],
 'I think we will make a mango cake.':['Mango cake!','A mango cake.','We make mango cake.','We will make mango cake.'],
 'Next, I will cook a cheesy pizza.':['Cheesy pizza!','I cook pizza.','I will cook pizza.','Next, I will cook pizza.'],
 'I will bake a big birthday cake.':['Birthday cake!','I bake cake.','I will bake cake.','I will bake a cake.'],
 'I will make a cold mango smoothie.':['Mango smoothie!','A mango smoothie.','I make a smoothie.','I will make a smoothie.'],
-'I ate rice and dal today.':['Rice, dal.','I ate rice.','I ate rice, dal.','I ate rice and dal.'],
+'I ate rice and soup today.':['Rice, soup.','I ate rice.','I ate rice, soup.','I ate rice and soup.'],
 'It was hot.':['Very hot.','It was hot.','It was very hot.','It was very hot today.'],
 'Tomorrow I want pizza.':['Pizza, please.','I want pizza.','Tomorrow I want pizza.','Tomorrow I want some pizza.'],
 'My favourite snack is a samosa.':['Samosa, please.','I like samosas.','My favourite is samosa.','My favourite snack is samosa.'],
 'I eat it after school.':['After school.','I eat it.','I eat after school.','I eat it after school.'],
 'I like salty snacks.':['Salty snacks.','I like salty.','I like salty snacks.','I like the salty snacks.'],
-'In my lunchbox there is roti and an apple.':['Roti, apple.','Roti and apple.','I have roti, apple.','I have roti and apple.'],
-'First I eat the roti.':['Roti first.','First, the roti.','First I eat roti.','First I eat the roti.'],
+'In my lunchbox there is bread and an apple.':['Bread, apple.','Bread and apple.','I have bread, apple.','I have bread and apple.'],
+'First I eat the bread.':['Bread first.','First, the bread.','First I eat bread.','First I eat the bread.'],
 'I would put a big slice of pizza.':['Pizza slice.','A pizza slice.','I would put pizza.','I would put some pizza.'],
 'I like cold food.':['Cold food.','I like cold.','I like cold food.','I like the cold food.'],
 'I like ice cream.':['Ice cream.','Ice cream, please.','I like ice cream.','I really like ice cream.'],
@@ -448,7 +448,7 @@ const CHEFTALKLEN={
 'Maybe, I can try a small bite.':['Maybe, bite.','Maybe, small bite.','Maybe, I can try.','Maybe, I can try it.'],
 'I can smell it first.':['Smell first.','I smell first.','I can smell it.','I can smell it first.'],
 'I want to try a mango smoothie.':['Mango smoothie.','I want smoothie.','I want to try.','I want a mango smoothie.'],
-'I would like a masala dosa, please.':['Dosa, please.','Masala dosa, please.','I want dosa, please.','I want masala dosa, please.'],
+'I would like a potato dosa, please.':['Dosa, please.','Potato dosa, please.','I want dosa, please.','I want potato dosa, please.'],
 'Can I have a glass of water, please?':['Water, please.','Water for me.','Can I have water?','Can I have water, please?'],
 'Can I have the bill, please? Thank you!':['Bill, please.','The bill, please.','Can I have bill?','Can I have the bill?'],
 'Excuse me, I said no onions, please.':['No onions.','No onions, please.','Excuse me, no onions.','Excuse me, no onions, please.'],
@@ -461,14 +461,14 @@ const CHEFTALKLEN={
 'I need two tomatoes, please.':['Two tomatoes.','I need tomatoes.','I need two tomatoes.','I need two tomatoes, please.'],
 'I want five potatoes, please.':['Five potatoes.','I want five.','I want five potatoes.','I want five potatoes, please.'],
 'Yes, I want one onion, please.':['Yes, onion.','Yes, one onion.','Yes, one onion, please.','Yes, I want one onion.'],
-'Thank you, uncle. Bye!':['Thanks, bye!','Thank you, uncle.','Thank you, uncle. Bye!','Thank you so much, uncle.'],
+'Thank you, sir. Bye!':['Thanks, bye!','Thank you, sir.','Thank you, sir. Bye!','Thank you so much, sir.'],
 'We need mangoes and bananas.':['Mangoes, bananas.','We need mangoes.','We need mangoes, bananas.','We need mangoes and bananas.'],
 'I want six bananas, please.':['Six bananas.','I want six.','I want six bananas.','I want six bananas, please.'],
 'Can I have a different apple, please?':['Another apple.','Another apple, please.','Can I have another?','Can I have another apple?'],
 'One plate pani puri, please.':['Pani puri.','Pani puri, please.','One pani puri, please.','One plate pani puri, please.'],
 'Less spicy, please.':['Less spicy.','Less spicy, please.','Not too spicy, please.','Not too spicy for me.'],
 'One more, please. It is so yummy!':['One more!','One more, please.','One more, so yummy.','One more, please. So yummy!'],
-'I want a masala dosa, please.':['Masala dosa.','Masala dosa, please.','I want masala dosa.','I want a masala dosa.'],
+'I want a potato dosa, please.':['Potato dosa.','Potato dosa, please.','I want potato dosa.','I want a potato dosa.'],
 'I want coconut chutney.':['Coconut chutney.','I want coconut.','I want coconut chutney.','I want the coconut chutney.'],
 'It is very hot, I will wait a little.':['I’ll wait.','I will wait.','It’s hot, I’ll wait.','It is hot, I’ll wait.'],
 'I give it five stars!':['Five stars!','Five stars, chef!','I give five stars!','I give it five stars!'],
@@ -522,14 +522,14 @@ const CWORLDS=[
  {id:'c2',b:'burger',name:'Make a Burger',goal:'Stack it in order: first, then, last.',icon:'burger',col:'--w3',free:1},
  {id:'c3',b:'smoothie',name:'Smoothie Bar',goal:'Say each step to blend a smoothie.',icon:'smoothie',col:'--w4',free:1},
  {id:'c4',b:'cake',name:'Decorate a Cake',goal:'Say each sentence to decorate the cake.',icon:'cake',col:'--w5',free:1},
- {id:'c5',b:'thali',name:'Fill the Thali',goal:'Ask for each food to fill the lunch plate.',icon:'thali',col:'--w2',free:1},
+ {id:'c5',b:'thali',name:'Fill the Lunch Plate',goal:'Ask for each food to fill the plate.',icon:'thali',col:'--w2',free:1},
  {id:'c6',b:'icecream',name:'Ice Cream Shop',goal:'Ask for each scoop and topping.',icon:'icecream',col:'--w1',free:1},
  {id:'c7',t:'w2',th:'chef',name:'I Want, Please',goal:'Ask for food: I want, more, please.',icon:'samosa',col:'--w3'},
  {id:'c8',t:'w5',th:'chef',chats:FDCHATS,name:'Food Chat',goal:'Talk about what you eat every day.',icon:'thali',col:'--w4'},
  {id:'c9',t:'w3',th:'chef',name:'Describe a Food',goal:'Tell 2 or 3 things about a food.',icon:'mango',col:'--w5'},
  {id:'c10',t:'w5',th:'chef',scn:'cafe',chats:CUSTCHATS,name:'Restaurant: Be the Customer',goal:'Order food, ask for water and the bill.',icon:'dosa',col:'--w2'},
  {id:'c11',t:'w5',th:'chef',scn:'cafe',chats:WAITCHATS,name:'Restaurant: Be the Waiter',goal:'Ask the customer what they want.',icon:'chefhat',col:'--w1'},
- {id:'c12',t:'w5',th:'chef',scn:'market',chats:MARKETCHATS,name:'Sabzi Market',goal:'Shop with a list: I need, how much?',icon:'tomato',col:'--w3'},
+ {id:'c12',t:'w5',th:'chef',scn:'market',chats:MARKETCHATS,name:'Vegetable Market',goal:'Shop with a list: I need, how much?',icon:'tomato',col:'--w3'},
  {id:'c13',t:'w5',th:'chef',scn:'market',chats:STREETCHATS,name:'Street Food Stall',goal:'Order pani puri, dosa and more.',icon:'panipuri',col:'--w4'},
  {id:'c14',th:'chef',mk:TASTEMK,name:'Taste Test Judge',goal:'Say if you like it, and why: because…',icon:'icecream',col:'--w5'},
  {id:'c15',t:'w4',th:'chef',sto:CHEFSHOW,pre:CHEFNEXT,name:'Chef Show',goal:'Be the TV chef: first, then, last.',icon:'chefhat',col:'--w2'},
