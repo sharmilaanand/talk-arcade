@@ -452,6 +452,8 @@ main,header{position:relative;z-index:1}
 .cstrip .later svg,.cstrip .now svg{filter:brightness(0) opacity(.25)}
 .cstrip .now{border-color:var(--coral);background:#fff}
 .cueOpen .cstrip .now svg{filter:none}
+/* the next slot stays a shape while he is praised for this one */
+.cueTalk.cueYum .cstrip .now svg{filter:brightness(0) opacity(.25)}
 .cstrip .done::after{content:'✓';position:absolute;right:-4px;bottom:-4px;width:17px;height:17px;border-radius:50%;background:#1f8a4c;color:#fff;font:800 12px/17px Nunito,sans-serif;text-align:center}
 .cueOpen .xtree .dg.hint{animation:cueGhost 1.4s ease-in-out infinite}
 .pbFace{opacity:0;transition:opacity .4s}.xtree:has(.dg[data-d=bag].on) .pbFace{opacity:1}
