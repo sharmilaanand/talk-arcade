@@ -180,7 +180,10 @@ async function openAndroid(page) {
       v.Plugins.ParentTools = { shareText: async o => { window.__shared = o; } };
     } });
   });
-  return open(page, { seed: true });
+  const errors = await open(page, { seed: true });
+  // opening the home screen stops any voice, and ignores words, for a moment
+  await expect.poll(() => page.evaluate(() => ignoring())).toBe(false);
+  return errors;
 }
 
 test('the kids talk with the phone’s voice, a boy’s and a girl’s, and it can be stopped', async ({ page }) => {
@@ -199,8 +202,7 @@ test('the kids talk with the phone’s voice, a boy’s and a girl’s, and it c
 test('listens with the phone’s recognizer, and the tips are for Android', async ({ page }) => {
   const errors = await openAndroid(page);
   await page.evaluate(() => { window.__heard = []; onHeard = t => window.__heard.push(t); startMic(); });
-  // words are ignored for a moment after the screen changes
-  await expect.poll(() => page.evaluate(() => __sr.live && listening && !ignoring() && !rec._stale)).toBe(true);
+  await expect.poll(() => page.evaluate(() => __sr.live && listening && !rec._stale)).toBe(true);
   expect(await page.evaluate(() => [micEngine(), NATIVE.hasBoth])).toEqual(['Android speech recognizer', false]);
   await page.evaluate(() => __sr.say('add the lights'));
   await expect.poll(() => page.evaluate(() => window.__heard), { timeout: 8000 }).toEqual(['add the lights']);
