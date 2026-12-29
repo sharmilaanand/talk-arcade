@@ -1,0 +1,29 @@
+# Makes the key that signs the Android app, once. No computer needed: see "Google Play" in ios-app/README.md.
+# The key leaves this workflow only locked with the password in the secret ANDROID_KEYSTORE_PASSWORD.
+name: Android signing key (once)
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      KEY_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      HAVE_KEY: ${{ secrets.ANDROID_KEYSTORE != '' }}
+    steps:
+      - name: Check
+        run: |
+          [ "$HAVE_KEY" = false ] || { echo "::error::There is already a key in the secret ANDROID_KEYSTORE. Google Play only accepts that one, so no new key was made."; exit 1; }
+          [ ${#KEY_PASSWORD} -ge 16 ] || { echo "::error::Add the secret ANDROID_KEYSTORE_PASSWORD first: a strong password of 16 characters or more."; exit 1; }
+      - name: Make the key
+        run: |
+          keytool -genkeypair -storetype PKCS12 -keystore upload.p12 -storepass:env KEY_PASSWORD -alias upload \
+            -keyalg RSA -keysize 4096 -validity 10950 -dname "CN=Speech Mantra"
+          base64 -w0 upload.p12 > ANDROID_KEYSTORE.txt
+          echo "Download **signing-key** below, open the text file in it, and copy all of its text into the repository secret ANDROID_KEYSTORE. The download goes away after 1 day." >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: signing-key
+          path: ANDROID_KEYSTORE.txt
+          retention-days: 1

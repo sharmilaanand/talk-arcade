@@ -424,3 +424,92 @@ main,header{position:relative;z-index:1}
 .fbitem{border-top:2px solid var(--line);padding:10px 0}.fbhead{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.fbhead small{color:var(--soft)}.fbtext{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}.fbctx{overflow-wrap:anywhere;margin:4px 0}
 .fbtag{font-weight:800;font-size:13px;border-radius:999px;padding:3px 10px;background:var(--panel)}.fbtag.t-missing{background:#ffe9a8;color:#5a4300}.fbtag.t-idea{background:#d7f5e5;color:#145c3a}.fbtag.t-complaint{background:#ffe0d2;color:#7a2e0e}.fbtag.t-bug{background:#ffd6de;color:#7d1730}
 .fbbox{display:grid;gap:16px}
+/* ---------- build worlds with picture clues: thought bubble (why), "?" card (what), step row and a bag with a face (js/core/play.js, cueHTML) ---------- */
+.stage.cueSt .prop{inset:0!important}
+.stage.cueSt .xtree{position:absolute;left:24%;top:12%;width:52%;height:65%}
+.cuewhy,.stage .nextdeco.cuepic{position:absolute;top:13%;height:27%;z-index:2;box-sizing:border-box;background:#fff;border-radius:26px;padding:1.2%;box-shadow:0 6px 14px #0003}
+.cuewhy{left:2%;width:22%;border:4px solid #c9b8ff}
+.cuewhy::before,.cuewhy::after{content:'';position:absolute;background:#fff;border:3px solid #c9b8ff;border-radius:50%}
+.cuewhy::before{width:18px;height:18px;left:26%;bottom:-24px}.cuewhy::after{width:10px;height:10px;left:22%;bottom:-40px}
+.cuewhy>svg{width:100%;height:100%;display:block;overflow:hidden}
+.cuewhy.ok>svg{opacity:.35}
+.cuewhy.ok{border-color:#1f8a4c}
+.cuewhy .tk{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(56px,8vw,96px);line-height:1;color:#1f8a4c;animation:cuePop .5s cubic-bezier(.2,1.5,.4,1)}
+.stage.cueSt .you,.stage.cueTalk .you{left:50%;transform:translateX(-50%);top:auto;bottom:132px;z-index:4;width:max-content}
+.stage .nextdeco.cuepic{left:auto;right:2%;width:20%;aspect-ratio:auto;display:block;animation:none;transform-origin:50% 50%;transition:none;z-index:2}
+.cuepic .cp{width:100%;height:100%;filter:brightness(0) opacity(.5);transition:filter .35s}
+.cuepic .q{position:absolute;inset:0;display:grid;place-items:center;font-family:"Baloo 2",Nunito,sans-serif;font-size:clamp(44px,7vw,84px);line-height:1;color:#fff;-webkit-text-stroke:3px #6c4ad6;paint-order:stroke fill;animation:cueHop 1.6s ease-in-out infinite}
+.stage .nextdeco.used{display:none}
+.stage .nextdeco.cuepic.cfly{transition:transform .6s cubic-bezier(.5,-.2,.6,1),opacity .15s .5s}
+.cueOpen .cuepic{border-style:solid}
+.cueOpen .cuepic .cp{filter:none;animation:cuePop .6s cubic-bezier(.2,1.5,.4,1)}
+.cueOpen .cuepic .q{display:none}
+.stage .cuepic.cfly{transition:transform .6s cubic-bezier(.5,-.2,.6,1),opacity .15s .5s,background .2s,border-color .2s;background:none;border-color:transparent;box-shadow:none;opacity:0}
+.cuewhy.new,.stage .cuepic.new{animation:cuePop .6s cubic-bezier(.2,1.5,.4,1)}
+.cstrip{margin-left:auto;display:flex;gap:4px;background:#ffffffe6;border-radius:16px;padding:4px 6px}
+.cstrip span{position:relative;width:40px;height:40px;padding:3px;box-sizing:border-box;border-radius:10px;border:2px solid transparent}
+.cstrip svg{width:100%;height:100%;display:block}
+.cstrip .later svg,.cstrip .now svg{filter:brightness(0) opacity(.25)}
+.cstrip .now{border-color:var(--coral);background:#fff}
+.cueOpen .cstrip .now svg{filter:none}
+/* the next slot stays a shape while he is praised for this one */
+.cueTalk.cueYum .cstrip .now svg{filter:brightness(0) opacity(.25)}
+.cstrip .done::after{content:'✓';position:absolute;right:-4px;bottom:-4px;width:17px;height:17px;border-radius:50%;background:#1f8a4c;color:#fff;font:800 12px/17px Nunito,sans-serif;text-align:center}
+.cueOpen .xtree .dg.hint{animation:cueGhost 1.4s ease-in-out infinite}
+.pbFace{opacity:0;transition:opacity .4s}.xtree:has(.dg[data-d=bag].on) .pbFace{opacity:1}
+.pbAah{opacity:0}.cueOpen:not(.cueYum) .pbAah{opacity:1}.cueOpen:not(.cueYum) .pbSmile{opacity:0}
+.pbEyes{transition:transform .4s}.cueSt:not(.cueYum) .pbEyes{transform:translate(3px,-4px)}
+.cueYum .xtree:has(.pbFace){animation:cueHopBag .5s ease-in-out 2;transform-origin:50% 90%}
+.cwob{transform-box:fill-box;transform-origin:50% 100%;animation:cueWob 1.2s ease-in-out infinite alternate}
+.chop{animation:cueHop 1.2s ease-in-out infinite}.chop.c2{animation-delay:-.5s}
+.cspin{transform-origin:94px 26px;animation:cueSpin 14s linear infinite}
+.cblink{animation:cueBlink 1.6s ease-in-out infinite}
+.cdrip{animation:cueDrip 1.5s ease-in infinite}
+.crain{animation:cueRain .8s linear infinite}
+.cdrive{animation:cueDrive 2.8s ease-out infinite}
+@keyframes cueHop{50%{transform:translateY(-7%)}}
+@keyframes cuePop{0%{transform:scale(.4);opacity:0}100%{transform:none;opacity:1}}
+@keyframes cueGhost{0%,100%{opacity:.18}50%{opacity:.6}}
+@keyframes cueHopBag{50%{transform:translateY(-4%) scale(1.03,.97)}}
+@keyframes cueWob{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+@keyframes cueSpin{to{transform:rotate(360deg)}}
+@keyframes cueBlink{50%{opacity:.25}}
+@keyframes cueDrip{0%{transform:translateY(-5px);opacity:0}30%{opacity:1}100%{transform:translateY(9px);opacity:0}}
+@keyframes cueRain{0%{transform:translate(3px,-8px);opacity:.3}50%{opacity:1}100%{transform:translate(-3px,8px);opacity:.3}}
+@keyframes cueDrive{0%{transform:translateX(-110px)}45%,100%{transform:none}}
+@media(max-width:700px){
+ .stage.cueSt .xtree{left:3%;width:94%;top:30%;height:35%}.stage.cueSt .kid,.stage.cueTalk .kid{width:25%}
+ .stage.cueTalk .prop{top:31%;bottom:34%;left:14%;right:14%}.stage.cueTalk .prop:has(.board){left:3%;right:3%;bottom:40%}.stage.cueTalk .prop:has(.two){left:8%;right:8%;bottom:40%}.cueTalk .prop .board{width:100%}
+ .cuewhy,.stage .nextdeco.cuepic{top:62px;height:17%;border-radius:20px;padding:6px}
+ .cuewhy{width:52%}.stage .nextdeco.cuepic{width:36%}
+ .cuewhy::before{left:14%;bottom:-22px;width:15px;height:15px}.cuewhy::after{left:10%;bottom:-34px}
+ .cstrip{gap:2px;padding:4px;flex:1;margin-left:0;justify-content:space-between}.cstrip span{width:auto;flex:1 1 0;max-width:36px;height:34px;padding:2px}
+}
+@media(max-height:500px){.stage .ttl{display:none}.stage.cueSt .you,.stage.cueTalk .you{top:58px;bottom:auto}}
+.stage.calm .cuewhy *,.stage.calm .cuepic,.stage.calm .cuepic *,.stage.calm .dg.hint,.stage.calm.cueYum .xtree{animation:none!important}.stage.calm.cueOpen .xtree .dg.hint{opacity:.4}
+@media (prefers-reduced-motion:reduce){.cuewhy *,.cuepic,.cuepic *,.stage .dg.hint,.stage.cueYum .xtree{animation:none!important}.cueOpen .xtree .dg.hint{opacity:.4}}
+/* the clue as a row of small pictures */
+.cpics{width:100%;height:100%;display:flex;align-items:center;justify-content:center;gap:4%}
+.cpics span{flex:1 1 0;min-width:0;max-width:62%;height:100%;display:grid;place-items:center}
+.cpics svg{width:100%;height:100%;min-height:0;display:block}
+.cpics .txt text{font:800 40px "Baloo 2",Nunito,sans-serif;fill:#6c4ad6}
+.cuewhy>.cpics{height:100%}.cuewhy.ok>.cpics{opacity:.35}
+.cuewhy .q{display:none}
+.cueTalk:not(.cueOpen) .cuewhy>.cpics{visibility:hidden}
+.cueTalk:not(.cueOpen) .cuewhy .q{position:absolute;inset:0;display:grid;place-items:center;font-family:"Baloo 2",Nunito,sans-serif;font-size:clamp(44px,6vw,76px);line-height:1;color:#9d86f0;animation:cueHop 1.6s ease-in-out infinite}
+.cueTalk.cueOpen .cpics span{animation:cuePop .5s cubic-bezier(.2,1.5,.4,1) backwards;animation-delay:calc(var(--i)*.45s)}
+.cueTalk .cuepic .cp{filter:brightness(0) opacity(.5)!important;animation:none!important}.cueTalk .cuepic .q{display:grid!important}.cueTalk .cuepic{border-style:dashed!important}
+/* the main picture as a "?" shape */
+.stage.mys .prop .obj svg{filter:brightness(0) opacity(.45)!important}
+.stage.mys .prop .one::after{content:'?';position:absolute;inset:0 0 16%;z-index:3;display:grid;place-items:center;font-family:"Baloo 2",Nunito,sans-serif;font-weight:800;font-size:clamp(90px,14vw,170px);line-height:1;color:#fff;-webkit-text-stroke:3px #6c4ad6;paint-order:stroke fill}
+.stage.cueTalk .prop .obj svg{transition:filter .35s}
+.stage.cueTalk.cueYum .prop .obj{animation:cueHopBag .5s ease-in-out 2}
+.prop .two>.right{box-shadow:0 0 0 5px #1f8a4c;animation:cueHopBag .5s ease-in-out 2!important;background:#fff}
+.cueYum .prop .two:has(.right)>div:not(.right){opacity:.4}
+/* story pictures still to come are "?" shapes too */
+.cueTalk .prop .board .pan{min-height:84px;display:grid;align-content:center}
+.cueTalk .prop .board .pan.dim{opacity:1;background:#ffffffb0}.cueTalk .prop .board .pan.dim .row{filter:brightness(0) opacity(.15)}
+.cueTalk .prop .board .pan.dim::after{content:'?';position:absolute;inset:0;display:grid;place-items:center;font-family:"Baloo 2",Nunito,sans-serif;font-weight:800;font-size:clamp(34px,5vw,60px);color:#6c4ad6}
+.hud .rc:not([hidden])+.cstrip{margin-left:0}
+.stage.calm .cpics span,.stage.calm .cuewhy .q,.stage.calm .prop .right{animation:none!important}
+@media (prefers-reduced-motion:reduce){.stage .cpics span,.stage .cuewhy .q,.stage .prop .right,.stage.cueYum .prop .obj{animation:none!important}}

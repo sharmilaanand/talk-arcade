@@ -5,7 +5,7 @@ const GICON='<svg viewBox="0 0 48 48" width="24" height="24" aria-hidden="true">
 const AICON='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M17.05 12.54c-.03-2.6 2.12-3.85 2.22-3.91-1.21-1.77-3.09-2.01-3.76-2.04-1.6-.16-3.12.94-3.93.94-.81 0-2.06-.92-3.39-.89-1.74.03-3.35 1.01-4.25 2.57-1.81 3.14-.46 7.8 1.3 10.35.86 1.25 1.89 2.65 3.24 2.6 1.3-.05 1.79-.84 3.36-.84 1.57 0 2.01.84 3.39.81 1.4-.02 2.29-1.27 3.14-2.53.99-1.45 1.4-2.85 1.42-2.93-.03-.01-2.72-1.04-2.74-4.13zM14.46 4.92c.72-.87 1.2-2.08 1.07-3.28-1.03.04-2.28.69-3.02 1.55-.66.77-1.24 2-1.09 3.17 1.15.09 2.33-.58 3.04-1.44z"/></svg>';
 function authView(msg){show('vAuth');hush();
  $('vAuth').innerHTML='<div class="panel authbox"><div class="authwar">'+veerFull('va')+'</div><h2>Welcome to Speech Mantra</h2><p>A grown-up signs in once. Each child gets their own profile, and progress is saved safely to your account.</p>'+
-  (window.NATIVE?'<button class="go abtn" id="aplIn">'+AICON+'<span>Sign in with Apple</span></button>':'')+
+  (window.NATIVE&&!NATIVE.android?'<button class="go abtn" id="aplIn">'+AICON+'<span>Sign in with Apple</span></button>':'')+
   (!window.NATIVE||NATIVE.hasGoogle?'<button class="go gbtn" id="gIn">'+GICON+'<span>Continue with Google</span></button>':'')+
   '<div class="msg" id="authMsg">'+(msg||'')+'</div>'+
   '<button class="link" id="guestBtn">Try without an account (saves on this device only)</button><a class="link" href="privacy.html">Privacy policy</a></div>';
@@ -31,7 +31,7 @@ function rnd(){const a=new Uint8Array(16);crypto.getRandomValues(a);return [...a
 function googleGo(){const st=rnd(),nonce=rnd();try{sessionStorage.setItem('sm_gstate',st)}catch(e){}
  if($('authMsg'))$('authMsg').textContent='Opening Google…';
  location.href='https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({client_id:GCID,redirect_uri:BACKURL,response_type:'id_token',scope:'openid email profile',nonce,state:st,prompt:'select_account'})}
-/* coming back from Google: the token is in the address after #. In the iPhone app, js/native.js left it for us */
+/* coming back from Google: the token is in the address after #. In the phone apps, js/native.js left it for us */
 const GBACK=(()=>{if(window.NATIVE)return NATIVE.takeToken();if(!/id_token=|error=/.test(location.hash))return null;const h=new URLSearchParams(location.hash.slice(1));
  history.replaceState(null,'',location.pathname+location.search);let ok=false;try{ok=h.get('state')&&h.get('state')===sessionStorage.getItem('sm_gstate');sessionStorage.removeItem('sm_gstate')}catch(e){}
  if(h.get('error'))return {err:h.get('error')==='access_denied'?'Sign-in was cancelled. Tap the button to try again.':'Google said: '+h.get('error')};
