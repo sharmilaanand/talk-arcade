@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Speech Mantra</string>
+    <string name="title_activity_main">Speech Mantra</string>
+    <string name="package_name">in.speechmantra.app</string>
+    <string name="custom_url_scheme">in.speechmantra.app</string>
+</resources>

@@ -1,0 +1,60 @@
+apply plugin: 'com.android.application'
+
+def androidxAppCompatVersion = rootProject.ext.androidxAppCompatVersion
+def androidxCoordinatorLayoutVersion = rootProject.ext.androidxCoordinatorLayoutVersion
+def coreSplashScreenVersion = rootProject.ext.coreSplashScreenVersion
+
+// One version number for both apps: the iPhone project's MARKETING_VERSION
+def appVersion = (file('../../ios/App/App.xcodeproj/project.pbxproj').text =~ /MARKETING_VERSION = ([\d.]+);/)[0][1]
+
+android {
+    namespace = "in.speechmantra.app"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "in.speechmantra.app"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        // Google Play wants a higher number every time; .github/workflows/android.yml gives it one
+        versionCode((System.getenv('SM_VERSION_CODE') ?: '1') as int)
+        versionName appVersion
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    signingConfigs {
+        upload {
+            def key = System.getenv('SM_KEYSTORE')
+            if (key) {
+                storeFile file(key)
+                storeType 'PKCS12'
+                storePassword System.getenv('SM_KEYSTORE_PASSWORD')
+                keyAlias 'upload'
+                keyPassword System.getenv('SM_KEYSTORE_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            // -PtestKey: signed with a throwaway key, to try the real build on a simulated phone
+            signingConfig project.hasProperty('testKey') ? signingConfigs.debug : signingConfigs.upload
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+    // Sign in with Google through Android's account sheet (ParentSignInPlugin)
+    implementation "androidx.credentials:credentials:1.6.0"
+    implementation "androidx.credentials:credentials-play-services-auth:1.6.0"
+    implementation "com.google.android.libraries.identity.googleid:googleid:1.2.1"
+}
+
+apply from: 'capacitor.build.gradle'
