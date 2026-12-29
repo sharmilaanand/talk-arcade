@@ -119,5 +119,5 @@ window.NATIVE=(()=>{
  /* white clock and battery signs on the purple bar at the top */
  if(ANDROID&&P.SystemBars)P.SystemBars.setStyle({style:'DARK'}).catch(()=>{});
 
- return {android:ANDROID,hasApple:!ANDROID,hasGoogle:!!GOOGLE_IOS_CLIENT_ID,hasBoth:!!(AppleSR&&WebSR),engine,setEngine,signIn,token,takeToken,shareFile,pro};
+ return {android:ANDROID,hasGoogle:!!GOOGLE_IOS_CLIENT_ID,hasBoth:!!(AppleSR&&WebSR),engine,setEngine,signIn,token,takeToken,shareFile,pro};
 })();

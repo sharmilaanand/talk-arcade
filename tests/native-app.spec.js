@@ -199,7 +199,8 @@ test('the kids talk with the phone’s voice, a boy’s and a girl’s, and it c
 test('listens with the phone’s recognizer, and the tips are for Android', async ({ page }) => {
   const errors = await openAndroid(page);
   await page.evaluate(() => { window.__heard = []; onHeard = t => window.__heard.push(t); startMic(); });
-  await expect.poll(() => page.evaluate(() => __sr.live)).toBe(true);
+  // words are ignored for a moment after the screen changes
+  await expect.poll(() => page.evaluate(() => __sr.live && listening && !ignoring() && !rec._stale)).toBe(true);
   expect(await page.evaluate(() => [micEngine(), NATIVE.hasBoth])).toEqual(['Android speech recognizer', false]);
   await page.evaluate(() => __sr.say('add the lights'));
   await expect.poll(() => page.evaluate(() => window.__heard), { timeout: 8000 }).toEqual(['add the lights']);
