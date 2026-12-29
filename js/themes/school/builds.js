@@ -28,8 +28,7 @@ const PBSTEPS=[
 ];
 /* the bag has a face: it opens its mouth for the next thing and smiles when it gets it (css/app.css, .pbFace) */
 const PBFACE='<g class="pbFace"><g fill="#fff" stroke="#5c0f1a" stroke-width="2"><circle cx="180" cy="219" r="10"/><circle cx="220" cy="219" r="10"/></g><g class="pbEyes" fill="#1b1f33"><circle cx="181" cy="220" r="5"/><circle cx="221" cy="220" r="5"/></g><path class="pbSmile" d="M185 234q15 15 30 0" stroke="#fff" stroke-width="4.5" fill="none" stroke-linecap="round"/><g class="pbAah"><ellipse cx="200" cy="240" rx="12" ry="9.5" fill="#4a0a14" stroke="#fff" stroke-width="2.5"/><ellipse cx="200" cy="245" rx="7" ry="3.5" fill="#ff8fa0"/></g></g>';
-/* cur = the thing he is asked for now: a faint picture of it blinks in the place where it will go */
-const packbagSVG=(n,cur)=>oScene(PBCLIP+'<ellipse cx="200" cy="270" rx="120" ry="12" fill="#000" opacity=".14"/>'+oLayers(PBSTEPS,PB,n)+(cur&&cur!=='bye'?'<g class="ghost">'+PB[cur]+'</g>':'')+PBFACE);
+const packbagSVG=n=>oScene(PBCLIP+'<ellipse cx="200" cy="270" rx="120" ry="12" fill="#000" opacity=".14"/>'+oLayers(PBSTEPS,PB,n)+PBFACE);
 const PBPIC={bag:'schoolbag',book:'mathsbook',lunch:'dinobox',bottle:'bluebottle',umbrella:'spotumbrella'};
 const pbIcon=id=>PBPIC[id]?svg(PBPIC[id]):id==='pencils'?oIcon(PB,{pencils:'160 148 84 60'})(id):id==='zip'?HSIGN('#e8434f','<path d="M28 34h44q6 0 6 6v32q0 6-6 6H28q-6 0-6-6V40q0-6 6-6z" fill="#fff"/><path d="M38 34q12-22 24 0" stroke="#fff" stroke-width="6" fill="none"/><rect x="43" y="48" width="14" height="16" rx="3" fill="#ffc93c"/>'):HSIGN('#6c4ad6',HTALK);
 /* a moving picture of why each thing is needed, in a thought bubble: it is the clue for what to say next */

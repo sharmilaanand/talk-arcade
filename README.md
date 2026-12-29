@@ -25,7 +25,7 @@ There is no build step. `index.html` loads one style file and a list of plain sc
 2. Add a `<script defer src=...>` line for each new file in `index.html`, before `js/core/themes.js`.
 3. Register the theme in `THEMES` and `ALLW` in `js/core/themes.js`, and its build scene in `js/core/builds.js`. Its place on the home screen is set by `THEME_ROWS` in the same file as `THEMES`. New picture words go in `IT` in `js/core/words.js`, and 2-to-5-word versions of new lines in `js/core/lengths.js` (the 1-word level models the 2-word line).
 4. New worlds are Pro (👑) unless you add their ids to `FREE_WORLDS` in `js/core/pro.js`. Ocean Explorer, Train Explorer and Hero Academy have no free worlds; School Day has two (Pack My Bag and Design a Classroom) and so does My Town (Grocery Store and Shoe Shop).
-   A build-it world can also have picture clues, like Pack My Bag: give its entry `cue:{why:id=>svg,pic:id=>svg}` (why the thing is needed, and a picture of the thing). `cueHTML` in `js/core/play.js` says how they play.
+   Picture clues are in `js/core/cues.js`. A build-it world needs one clue per step in `WHY` (app pictures, emoji or `=short text`), which shows the reason and not the answer. All other worlds make their clue from the words of the sentence; add new words to `SAYSRC` there. `js/core/play.js` says how the clues play.
 5. Add the theme's key to `THEMES` in `tests/smoke.spec.js` and `tests/oneword.spec.js`, then run the tests.
 
 ## Running and testing
