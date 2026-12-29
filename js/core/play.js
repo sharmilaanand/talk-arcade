@@ -10,7 +10,7 @@ let LEFT='Rio',RIGHT='Maya';
 const PHONE=()=>window.matchMedia&&matchMedia('(max-width:700px)').matches;
 function sceneHTML(inner,opts){
  opts=opts||{};const below=false;
- return '<div class="stage'+(ST.calm?' calm':'')+(opts.v?' v'+opts.v:'')+(opts.tree?' treeSt':'')+(opts.map?' mapSt':'')+'" id="stage">'+(opts.bg||BG)+
+ return '<div class="stage'+(ST.calm?' calm':'')+(opts.v?' v'+opts.v:'')+(opts.tree?' treeSt':'')+(opts.map?' mapSt':'')+(opts.cue?' cueSt':'')+'" id="stage">'+(opts.bg||BG)+
   '<div class="prop" id="prop">'+inner+'</div>'+
   '<div class="choices" id="choices" hidden></div>'+
   '<div class="kid L" id="kidL"></div><div class="kid R" id="kidR"></div>'+
@@ -28,6 +28,7 @@ function kidEl(n){return $('kidL')&&$('kidL').dataset.n===n?$('kidL'):$('kidR')}
 async function kid(n,t,o){
  o=o||{};const st=$('stage');if(!st||$('vPlay').hidden)return;
  const el=kidEl(n),cap=$('cap');if(!el||!cap)return;
+ const cd=SES&&!SES.fin&&!SES.fb&&SES.cards[SES.i];if(cd&&cd.kind==='tree'&&t===cd.m)cueOpen();
  const ws=t.split(/\s+/);cap.hidden=false;cap.innerHTML='<b>'+esc(n)+'</b> '+ws.map(w=>'<span>'+esc(w)+'</span>').join(' ');
  const sp=[...cap.querySelectorAll('span')];let i=0;
  document.querySelectorAll('.kid').forEach(k=>k.classList.toggle('talk',k===el));st.classList.add('speak');
@@ -48,12 +49,29 @@ const STANDS=[
 const ENTER=['enPop','enDrop','enSlide','enSpin','enGrow'];
 function propHTML(c,look){
  look=look||{st:0,en:0,tilt:0,sc:1};
- if(c.kind==='tree'){const Bd=BUILDS[c.b],id=Bd.steps[c.step].id,done=(SES.deco||0)>c.step;return '<div class="treewrap">'+Bd.svg(SES.deco||0,done?'':id)+'<div class="nextdeco'+(done?' used':'')+'" id="nextDeco">'+Bd.icon(id)+'</div></div>'}
+ if(c.kind==='tree'){const Bd=BUILDS[c.b],id=Bd.steps[c.step].id,done=(SES.deco||0)>c.step;if(Bd.cue)return cueHTML(Bd,id,done);return '<div class="treewrap">'+Bd.svg(SES.deco||0,done?'':id)+'<div class="nextdeco'+(done?' used':'')+'" id="nextDeco">'+Bd.icon(id)+'</div></div>'}
  if(c.kind==='pic'||c.kind==='chat')return '<div class="one look '+ENTER[look.en]+'" style="--tilt:'+look.tilt+'deg;--sc:'+look.sc+'"><div class="obj">'+svg(c.pic)+'</div>'+(SES&&SES.th==='ocean'?OCEANSTAND:SES&&SES.th==='train'?TRAINSTAND:SES&&SES.th==='hero'?HEROSTAND:SES&&SES.th==='school'?SCHOOLSTAND:SES&&SES.th==='town'?TOWNSTAND:STANDS[look.st])+'<i class="glow"></i></div>';
  if(c.kind==='multi')return '<div class="two look">'+c.pics.map(k=>'<div>'+svg(k)+'</div>').join('')+'</div>';
  if(c.kind==='story')return '<div class="board">'+c.sto.s.map((p,i)=>'<div class="pan'+(c.hl===i?' hl':c.hl>=0&&i>c.hl?' dim':'')+'"><b>'+(i+1)+'</b><div class="row">'+p[0].map(svg).join('')+msvg(p[1])+'</div></div>').join('')+'</div>';
  return '';
 }
+/* ---------- build worlds with picture clues (cue:{why,pic} in BUILDS) ----------
+   For each step: a thought bubble shows why something is needed, and a card holds the answer as a dark "?" shape.
+   The shape turns into the picture when the kids first say the sentence (cueOpen). When he says it, the picture flies to its place (cueFly),
+   gets a tick, and the clue and the "?" shape of the next step come up while he is praised (cueNext), so he sees what is coming.
+   The top row shows every step: done, now, and still to come as shapes. All of it shows and hides through classes on the stage. */
+const cueRow=(Bd,n)=>'<div class="cstrip" role="img" aria-label="Step '+Math.min(n+1,Bd.steps.length)+' of '+Bd.steps.length+'">'+Bd.steps.map((d,i)=>'<span class="'+(i<n?'done':i===n?'now':'later')+'">'+Bd.cue.pic(d.id)+'</span>').join('')+'</div>';
+function cueHTML(Bd,id,done){return '<div class="treewrap cuewrap"><div class="cuewhy" id="cueWhy">'+Bd.cue.why(id)+'</div>'+Bd.svg(SES.deco||0,done?'':id)+'<div class="nextdeco cuepic'+(done?' used':'')+'" id="nextDeco"><div class="cp">'+Bd.cue.pic(id)+'</div><b class="q">?</b></div></div>'}
+function cueOpen(){const s=$('stage');s&&s.classList.contains('cueSt')&&s.classList.add('cueOpen')}
+/* returns how long the flight takes */
+function cueFly(nd){cueOpen();if(!nd)return 0;const gh=document.querySelector('.xtree .ghost'),a=nd.getBoundingClientRect(),b=gh&&gh.getBoundingClientRect();
+ nd.classList.add('cfly');if(ST.calm||!b||!b.width)return ST.calm?0:300;
+ nd.style.transform='translate('+(b.left+b.width/2-a.left-a.width/2)+'px,'+(b.top+b.height/2-a.top-a.height/2)+'px) scale('+Math.min(1,b.width/a.width)+')';return 600}
+function cueNext(c){const Bd=BUILDS[c.b],st=$('stage'),i=SES.i,row=st&&st.querySelector('.cstrip'),d=Bd.steps[c.step+1];if(!row)return;
+ st.classList.add('cueYum');$('cueWhy').classList.add('ok');$('cueWhy').insertAdjacentHTML('beforeend','<b class="tk">✓</b>');row.children[c.step].className='done';
+ if(!d)return;
+ setTimeout(()=>{if(!SES||SES.i!==i||$('stage')!==st)return;st.classList.remove('cueOpen','cueYum');row.outerHTML=cueRow(Bd,c.step+1);
+  const w=$('cueWhy'),nd=$('nextDeco');w.className='cuewhy new';w.innerHTML=Bd.cue.why(d.id);nd.outerHTML='<div class="nextdeco cuepic new" id="nextDeco"><div class="cp">'+Bd.cue.pic(d.id)+'</div><b class="q">?</b></div>'},1500)}
 /* who says what, per card */
 /* two kids model each sentence, then ask "Can you say it?" */
 function modelLines(m,first){const A=LEFT,B=RIGHT,x=first||A,y=x===A?B:A;return[[x,m],[y,m]]}
@@ -77,10 +95,11 @@ function nudge(){const tok=SES.tok=(SES.tok||0)+1;(async()=>{await kid(RIGHT,pic
 function card(){
  const c=SES.cards[SES.i];SES.help=0;SES.retry=false;SES.fb=false;SES.att=0;onHeard=route;
  const w=SES.wl[SES.wi];
- const dots='<div class="dots" aria-label="Turn '+(SES.i+1)+' of '+SES.cards.length+'">'+SES.cards.map((x,i)=>'<i class="'+(i<SES.i?'on':i===SES.i?'now':'')+'"></i>').join('')+'</div>';
+ const cueB=c.kind==='tree'&&BUILDS[c.b].cue&&BUILDS[c.b];
+ const dots=cueB?cueRow(cueB,SES.deco||0):'<div class="dots" aria-label="Turn '+(SES.i+1)+' of '+SES.cards.length+'">'+SES.cards.map((x,i)=>'<i class="'+(i<SES.i?'on':i===SES.i?'now':'')+'"></i>').join('')+'</div>';
  if(SES.look0===undefined)SES.look0=Math.floor(Math.random()*60);
  const lk=SES.look0+SES.i*2+(SES.rep||0),look={st:lk%STANDS.length,en:(lk*3)%ENTER.length,tilt:[-6,0,5,-3,3][lk%5],sc:[1,.9,1.08][lk%3]};
- $('vPlay').innerHTML=sceneHTML(propHTML(c,look),{title:w.name,v:c.kind==='tree'?0:(SES.rep||0)%4,bg:c.kind==='tree'?BUILDS[c.b].bg():sceneFor(c,(SES.rep||0)+SES.i),tree:c.kind==='tree',map:c.b==='map'||c.b==='duck'||c.b==='teddy'||!!(BUILDS[c.b]&&BUILDS[c.b].wide),dots:'<span class="rc" id="repC" hidden></span>'+dots,buttons:'<button class="hb" id="hearBtn" aria-label="Hear it again">'+ICON.replay+'</button><button class="hb" id="helpBtn" aria-label="Help">'+ICON.help+'</button><button class="hb" id="skipBtn" aria-label="Next">'+ICON.skip+'</button>'});
+ $('vPlay').innerHTML=sceneHTML(propHTML(c,look),{title:w.name,v:c.kind==='tree'?0:(SES.rep||0)%4,bg:c.kind==='tree'?BUILDS[c.b].bg():sceneFor(c,(SES.rep||0)+SES.i),tree:c.kind==='tree',cue:!!cueB,map:c.b==='map'||c.b==='duck'||c.b==='teddy'||!!(BUILDS[c.b]&&BUILDS[c.b].wide),dots:'<span class="rc" id="repC" hidden></span>'+dots,buttons:'<button class="hb" id="hearBtn" aria-label="Hear it again">'+ICON.replay+'</button><button class="hb" id="helpBtn" aria-label="Help">'+ICON.help+'</button><button class="hb" id="skipBtn" aria-label="Next">'+ICON.skip+'</button>'});
  if(!SES.cast||SES.rep>0){let p;do{p=shuffle(NAMES).slice(0,2)}while(SES.cast&&p.join()===SES.cast.join());SES.cast=p}
  castIn(SES.cast[0],SES.cast[1]);
  const sc0=script(c);if(sc0.model&&!c.ask&&!c.warm&&c.kind!=='tree'&&!oneWord()){const rc=$('repC');rc.hidden=false;rc.textContent='Try '+((SES.rep||0)+1)+' of '+ST.reps}
@@ -198,7 +217,7 @@ function answer(t,manual){
  $('choices').hidden=true;$('helpBtn').hidden=true;$('hearBtn').hidden=true;$('altRow').hidden=true;if($('typeForm'))$('typeForm').hidden=true;
  (async()=>{
   if(nope){kidEl(A).classList.add('nope');heardMsg('<b>You</b> “'+esc(t)+'” <span class="no">?</span>')}
-  if(addDeco){talking=true;dropInput();setMicUI();await decorate(c.step);if(BUILDS[c.b].wide&&BUILDS[c.b].steps[c.step].s)kitchenSnd(BUILDS[c.b].steps[c.step].s);if(c.b==='duck')await duckEat(DUCKSTEPS[c.step].id);stars(sc.stars);talking=false;quietUntil=Date.now()+500;setMicUI()}
+  if(addDeco){talking=true;dropInput();setMicUI();await decorate(c.step);if(BUILDS[c.b].wide&&BUILDS[c.b].steps[c.step].s)kitchenSnd(BUILDS[c.b].steps[c.step].s);if(c.b==='duck')await duckEat(DUCKSTEPS[c.step].id);if(BUILDS[c.b].cue)cueNext(c);stars(sc.stars);talking=false;quietUntil=Date.now()+500;setMicUI()}
   if(!nope&&(ok||!model)&&ST.sfx!==false){cheer();talking=true;dropInput();setMicUI();await new Promise(r=>setTimeout(r,1200));talking=false;quietUntil=Date.now()+500}
   await kid(first[0],first[1]);
   if(expand&&SES.tok===tok)await kid(expand[0],expand[1]);
@@ -227,12 +246,12 @@ function duckEat(id){const g=document.querySelector('.xtree .dg[data-d="'+id+'"]
  return (async()=>{dk.classList.add('swim');if(flip){T(0,0,F,260);await W(280)}T(dx,dy,F,900);await W(950);
   const n=Math.max(3,Math.min(5,bits.length));for(let k=0;k<n;k++){hd.classList.remove('peck');void hd.getBBox;hd.getBoundingClientRect();hd.classList.add('peck');await W(180);const per=Math.ceil(bits.length/n);bits.slice(k*per,(k+1)*per).forEach(b=>b.classList.add('gone'));nom(k);await W(240)}
   hd.classList.remove('peck');dk.classList.add('yum');await W(500);dk.classList.remove('yum');T(0,0,F,800);await W(820);if(flip){T(0,0,' scale(1,1)',260);await W(280)}dk.style.transition='';dk.style.transform='';dk.classList.remove('swim')})()}
-function decorate(i){SES.deco=i+1;const g=document.querySelector('.xtree .dg[data-d="'+BUILDS[SES.cards[SES.i].b].steps[i].id+'"]');const nd=$('nextDeco');nd&&nd.classList.add('fly');
+function decorate(i){SES.deco=i+1;const g=document.querySelector('.xtree .dg[data-d="'+BUILDS[SES.cards[SES.i].b].steps[i].id+'"]');const nd=$('nextDeco'),cue=BUILDS[SES.cards[SES.i].b].cue;let wait=350;if(cue)wait=Math.max(wait,cueFly(nd));else nd&&nd.classList.add('fly');
  if(!g)return Promise.resolve();const kids=[...g.children],slow=!ST.calm,gap=slow?Math.max(230,Math.min(650,3600/kids.length)):60;
  g.classList.add('seq','on');
  return new Promise(res=>{let k=0;const step=()=>{if(k>=kids.length){const gh=document.querySelector('.xtree .ghost');gh&&gh.remove();setTimeout(()=>{doneSound();g.classList.remove('seq');kids.forEach(x=>x.classList.remove('pin'));setTimeout(res,slow?700:100)},250);return}
    if(k===kids.length-1){const gh=document.querySelector('.xtree .ghost');gh&&gh.remove()}
-   kids[k].classList.add('pin');if(kids[k].tagName!=='path'||kids.length<=2)ding(k);k++;setTimeout(step,gap)};setTimeout(step,350)})}
+   kids[k].classList.add('pin');if(kids[k].tagName!=='path'||kids.length<=2)ding(k);k++;setTimeout(step,gap)};setTimeout(step,wait)})}
 /* Next stays locked until he finishes the sentence (any answer that is accepted, or "I said it").
    Safety valve: it unlocks after 2 taps on Help or 2 tries, so he is never stuck. */
 const nextOpen=()=>!SES||!!(SES.fb&&!SES.canRetry)||(SES.help||0)>=2||(SES.att||0)>=2;
