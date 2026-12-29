@@ -98,3 +98,29 @@ test('a therapist can find every School Day world in the Sentence editor', async
   });
   expect(r).toEqual({ n: 12, empty: [], tells: true, helps: true, mum: true });
 });
+
+test('Pack My Bag: the answer waits as a "?" shape, opens when a kid says it, goes in the bag, then the next clue comes up', async ({ page }) => {
+  const errors = await open(page, { speed: 3 });
+  await page.locator('.thm[data-th="school"]').click();
+  await page.locator('.worlds .world[data-w="0"]').click();
+  await expect(page.locator('#cueWhy svg')).toBeVisible();
+  await expect(page.locator('#nextDeco .q')).toBeVisible();
+  await expect(page.locator('.cstrip span')).toHaveCount(8);
+  await expect(page.locator('#stage')).toHaveClass(/cueOpen/);
+  await expect(page.locator('#nextDeco .q')).toBeHidden();
+  await expect(page.locator('#cap')).toContainText('Can you say');
+  const why = await page.locator('#cueWhy svg').innerHTML();
+  await page.locator('#saidBtn').click();
+  await expect(page.locator('.xtree .dg[data-d="bag"]')).toHaveClass(/on/);
+  // the next clue is there while he is still being praised for this one
+  await expect(page.locator('#cueWhy')).toHaveClass(/new/);
+  expect(await page.evaluate(() => SES.i)).toBe(0);
+  expect(await page.locator('#cueWhy svg').innerHTML()).not.toBe(why);
+  await expect(page.locator('#nextDeco .q')).toBeVisible();
+  await expect(page.locator('.cstrip .done')).toHaveCount(1);
+  await expect.poll(() => page.evaluate(() => SES.i)).toBe(1);
+  await expect(page.locator('.cstrip .now')).toHaveCount(1);
+  // every step has its clue and picture
+  expect(await page.evaluate(() => PBSTEPS.filter(d => !PBWHY[d.id] || !PBCUE.pic(d.id)).length)).toBe(0);
+  expect(errors).toEqual([]);
+});
