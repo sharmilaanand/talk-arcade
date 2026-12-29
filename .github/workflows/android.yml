@@ -52,10 +52,16 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           BIN="$ANDROID_HOME/cmdline-tools/latest/bin"; IMG="system-images;android-36;google_apis;x86_64"
+          # avdmanager and the emulator don't agree on where phones are kept unless told
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"; mkdir -p "$ANDROID_AVD_HOME"; df -h / | tail -1
           (yes || true) | "$BIN/sdkmanager" --install "$IMG" emulator platform-tools > /dev/null
           echo no | "$BIN/avdmanager" create avd -n phone -k "$IMG" -d pixel_6
           nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emulator.log 2>&1 &
-          "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 2; done'
+          EMU=$!
+          until [ "$("$ANDROID_HOME/platform-tools/adb" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; do
+            kill -0 $EMU 2>/dev/null || { echo "::error::The simulated phone stopped."; cat emulator.log; exit 1; }
+            sleep 3
+          done
       - name: Open the app on it
         timeout-minutes: 8
         run: |
@@ -73,6 +79,7 @@ jobs:
           path: |
             ios-app/screen.png
             ios-app/app.log
+            ios-app/emulator.log
           if-no-files-found: ignore
 
   play:
