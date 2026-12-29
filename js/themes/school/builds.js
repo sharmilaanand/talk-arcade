@@ -26,9 +26,25 @@ const PBSTEPS=[
  {id:'zip',k:['close','shut'],s:'clink',i:'Everything is in! What do we do with the bag now?',m:['Close the bag.','Now close the bag.','Now we can close the bag.']},
  {id:'bye',k:['bye','goodbye'],s:'cheerup',i:'Beep beep! The school bus is here. What do you say to Mum?',m:['Bye, Mum!','Bye, Mum! See you later!','Bye, Mum! See you after school!']}
 ];
-const packbagSVG=n=>oScene(PBCLIP+'<ellipse cx="200" cy="270" rx="120" ry="12" fill="#000" opacity=".14"/>'+oLayers(PBSTEPS,PB,n));
+/* the bag has a face: it opens its mouth for the next thing and smiles when it gets it (css/app.css, .pbFace) */
+const PBFACE='<g class="pbFace"><g fill="#fff" stroke="#5c0f1a" stroke-width="2"><circle cx="180" cy="219" r="10"/><circle cx="220" cy="219" r="10"/></g><g class="pbEyes" fill="#1b1f33"><circle cx="181" cy="220" r="5"/><circle cx="221" cy="220" r="5"/></g><path class="pbSmile" d="M185 234q15 15 30 0" stroke="#fff" stroke-width="4.5" fill="none" stroke-linecap="round"/><g class="pbAah"><ellipse cx="200" cy="240" rx="12" ry="9.5" fill="#4a0a14" stroke="#fff" stroke-width="2.5"/><ellipse cx="200" cy="245" rx="7" ry="3.5" fill="#ff8fa0"/></g></g>';
+/* cur = the thing he is asked for now: a faint picture of it blinks in the place where it will go */
+const packbagSVG=(n,cur)=>oScene(PBCLIP+'<ellipse cx="200" cy="270" rx="120" ry="12" fill="#000" opacity=".14"/>'+oLayers(PBSTEPS,PB,n)+(cur&&cur!=='bye'?'<g class="ghost">'+PB[cur]+'</g>':'')+PBFACE);
 const PBPIC={bag:'schoolbag',book:'mathsbook',lunch:'dinobox',bottle:'bluebottle',umbrella:'spotumbrella'};
 const pbIcon=id=>PBPIC[id]?svg(PBPIC[id]):id==='pencils'?oIcon(PB,{pencils:'160 148 84 60'})(id):id==='zip'?HSIGN('#e8434f','<path d="M28 34h44q6 0 6 6v32q0 6-6 6H28q-6 0-6-6V40q0-6 6-6z" fill="#fff"/><path d="M38 34q12-22 24 0" stroke="#fff" stroke-width="6" fill="none"/><rect x="43" y="48" width="14" height="16" rx="3" fill="#ffc93c"/>'):HSIGN('#6c4ad6',HTALK);
+/* a moving picture of why each thing is needed, in a thought bubble: it is the clue for what to say next */
+const PBWHY={
+ bag:'<g class="cwob">'+OPIC('dinobox',30,42,48)+OPIC('mathsbook',36,4,44)+OPIC('bluebottle',72,30,46)+'</g>'+OTXT(20,38,'?',30,'#e8434f'),
+ book:'<rect x="8" y="12" width="104" height="64" rx="5" fill="#2f7a55" stroke="#9a6136" stroke-width="6"/>'+OTXT(50,52,'1 + 2 =',21,'#fff')+'<g class="chop">'+OTXT(97,53,'?',26,'#ffe99a')+'</g>',
+ pencils:'<g transform="rotate(-4 60 45)"><rect x="24" y="5" width="72" height="80" rx="4" fill="#fff" stroke="#8a93a6" stroke-width="3"/><path d="M34 68h52M34 77h34" stroke="#b9d4f5" stroke-width="3"/><path class="cblink" d="'+OSTARP(60,36,22)+'" fill="none" stroke="#6c4ad6" stroke-width="3" stroke-dasharray="5 5"/></g>',
+ lunch:'<path d="M14 18v16q0 8 6 8t6-8V18M20 18v58" stroke="#66738a" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M102 76V18q-10 8-8 30h8" stroke="#66738a" stroke-width="4" fill="#c3cad6" stroke-linejoin="round"/><g class="cwob"><circle cx="60" cy="47" r="32" fill="#fff" stroke="#3a86e0" stroke-width="4"/><circle cx="60" cy="47" r="23" fill="#eef6ff"/><circle cx="51" cy="41" r="4" fill="#1b1f33"/><circle cx="69" cy="41" r="4" fill="#1b1f33"/><ellipse cx="60" cy="56" rx="9" ry="7" fill="#8c1c28"/><path d="M55 58h10v7q-5 5-10 0z" fill="#ff8fa0"/></g>',
+ bottle:'<g class="cspin" stroke="#ff9f1c" stroke-width="5" stroke-linecap="round">'+[0,45,90,135,180,225,270,315].map(a=>'<path d="M94 5v-6" transform="rotate('+a+' 94 26)"/>').join('')+'</g><circle cx="94" cy="26" r="14" fill="#ffd23f" stroke="#ff9f1c" stroke-width="3"/><circle cx="46" cy="52" r="31" fill="#ffb38a" stroke="#c9683a" stroke-width="3"/><path d="M31 46q5-6 10 0M51 46q5-6 10 0" stroke="#1b1f33" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M34 58h24q-2 9-12 9t-12-9z" fill="#8c1c28"/><path d="M42 61h11v12q-5.5 6-11 0z" fill="#ff8fa0" stroke="#d85f74" stroke-width="1.5"/><g class="cdrip" fill="#5db4ee" stroke="#2f86c4" stroke-width="1.5"><path d="M20 28q7 9 0 13q-7-4 0-13z"/><path d="M76 48q7 9 0 13q-7-4 0-13z"/></g>',
+ umbrella:'<g class="crain" stroke="#3a86e0" stroke-width="5" stroke-linecap="round"><path d="M32 54l-4 10M54 56l-4 10M76 54l-4 10M96 56l-4 10M42 70l-4 10M64 72l-4 10M86 70l-4 10"/></g><g fill="#66738a" stroke="#454f63" stroke-width="3"><path d="M26 50q-18 0-16-15t18-13q6-18 26-16t24 16q24-4 28 12t-16 16z"/></g>',
+ zip:'<g transform="translate(-6 -8) scale(.33)"><g transform="translate(0 0)">'+PB.bag+'</g></g><g class="chop">'+OPIC('mathsbook',36,2,28)+'</g><g class="chop c2">'+OPIC('dinobox',60,6,26)+'</g><path class="cdrip" d="M104 18v38m-11-12l11 13l11-13" stroke="#46ab5c" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+ bye:'<path d="M4 81h112" stroke="#8a93a6" stroke-width="5" stroke-linecap="round"/><g class="cdrive">'+OPIC('schoolbus',30,20,70)+'</g><g class="chop">'+OTXT(60,21,'Beep beep!',17,'#e8434f')+'</g>'
+};
+const pbPic=id=>id==='zip'?'<svg viewBox="104 14 192 176">'+PB.zip+'</svg>':id==='bye'?svg('schoolmum'):pbIcon(id);
+const PBCUE={why:id=>'<svg viewBox="0 0 120 90" aria-hidden="true">'+PBWHY[id]+'</svg>',pic:pbPic};
 
 /* ---- Design a Classroom ---- */
 const CDDESK=(x,c)=>'<g><path d="M'+(x+10)+' 214v46M'+(x+82)+' 214v46" stroke="#633a1c" stroke-width="7" stroke-linecap="round"/><path d="M'+(x+6)+' 196h80l8 14H'+(x-2)+'z" fill="#e0a970" stroke="#633a1c" stroke-width="2.5" stroke-linejoin="round"/><rect x="'+(x-2)+'" y="209" width="96" height="12" rx="3" fill="url(#trBrn)" stroke="#633a1c" stroke-width="2.5"/><path d="M'+(x+28)+' 206l3-7h26l3 7z" fill="'+c+'" stroke="#fff" stroke-width="2"/></g>';
@@ -84,7 +100,7 @@ const schoollunchSVG=n=>oScene('<ellipse cx="200" cy="276" rx="170" ry="13" fill
 const ltIcon=id=>id==='chilli'?'<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#fff" stroke="#e8434f" stroke-width="8"/>'+LTCHILLI+'<path d="M22 78L78 22" stroke="#e8434f" stroke-width="8"/></svg>':id==='banana'||id==='water'?svg(id):id==='sit'?HSIGN('#6c4ad6',HTALK+OTXT(50,60,'?',36,'#6c4ad6')):oIcon(LT,LTVB)(id);
 
 const SCHOOLBUILDS={
- packbag:{steps:PBSTEPS,svg:packbagSVG,icon:pbIcon,bg:()=>schoolScene('home'),wide:1,done:[['Hooray! You are ready for school!','Your bag is packed!'],'Have a great day at school!']},
+ packbag:{steps:PBSTEPS,svg:packbagSVG,icon:pbIcon,cue:PBCUE,bg:()=>schoolScene('home'),wide:1,done:[['Hooray! You are ready for school!','Your bag is packed!'],'Have a great day at school!']},
  classdesign:{steps:CDSTEPS,svg:classdesignSVG,icon:cdIcon,bg:()=>schoolScene('class'),wide:1,done:[['Our classroom is ready!','What a lovely classroom!'],'I want to sit in the reading corner!']},
  schoollunch:{steps:LTSTEPS,svg:schoollunchSVG,icon:ltIcon,bg:()=>schoolScene('canteen'),wide:1,done:[['Yum! Your lunch is ready!','What a tasty lunch!'],'Yes, come and sit with me!']}
 };
