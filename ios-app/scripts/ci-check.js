@@ -20,11 +20,17 @@ if (mode === '--inject') {
     out.purchases = !!(P.Purchases && window.NATIVE && NATIVE.pro);
     out.webSpeech = !!window.webkitSpeechRecognition;
     out.engine = window.NATIVE && NATIVE.engine();
+    // Firebase is the last and biggest file, and a busy simulated phone can need far more than those 6 seconds
+    for (let i = 0; i < 120 && !window.FBX; i++) await new Promise(r => setTimeout(r, 500));
     out.firebase = !!window.FBX;
+    out.pageSeconds = Math.round(performance.now() / 1000);
     out.welcome = !!document.getElementById(android ? 'gIn' : 'aplIn');
     if (android) {
       // the kids' voices: the phone's own, behind the browser's speechSynthesis
-      out.voices = await P.KidVoice.voices().then(v => ({ ready: v.ready, count: v.voices.length, names: v.voices.slice(0, 12).map(x => x.name) }));
+      // a phone that has just started can say it is ready before its voices have loaded, and a line said then never ends
+      const voices = () => P.KidVoice.voices().then(v => ({ ready: v.ready, count: v.voices.length, names: v.voices.slice(0, 12).map(x => x.name) }));
+      out.voices = await voices();
+      for (let i = 0; i < 40 && !out.voices.count; i++) { await new Promise(r => setTimeout(r, 1000)); out.voices = await voices(); }
       out.spoke = await Promise.race([P.KidVoice.speak({ text: 'Hello', lang: 'en-US' }).then(r => r.done), new Promise(r => setTimeout(() => r('timeout'), 15000))]);
       out.kidVoice = 'speechSynthesis' in window && out.spoke !== 'timeout';
       out.share = !!P.ParentTools;
