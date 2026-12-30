@@ -456,6 +456,11 @@ main,header{position:relative;z-index:1}
 .cueTalk.cueYum .cstrip .now svg{filter:brightness(0) opacity(.25)}
 .cstrip .done::after{content:'✓';position:absolute;right:-4px;bottom:-4px;width:17px;height:17px;border-radius:50%;background:#1f8a4c;color:#fff;font:800 12px/17px Nunito,sans-serif;text-align:center}
 .cueOpen .xtree .dg.hint{animation:cueGhost 1.4s ease-in-out infinite}
+/* Feelings: one face at a time, so the row at the top is plain dots, and the face on the card has no faint copy in the frame */
+.cstrip.plain span::before{content:'';position:absolute;inset:0;margin:auto;width:12px;height:12px;border-radius:50%;background:#c9c4d8}
+.cstrip.plain .now::before{background:var(--coral)}.cstrip.plain .done::before{display:none}
+.cstrip.plain .done::after{inset:0;margin:auto;right:0;bottom:0}
+.stage .xtree.oneface .dg.hint{animation:none!important;opacity:0!important}
 .pbFace{opacity:0;transition:opacity .4s}.xtree:has(.dg[data-d=bag].on) .pbFace{opacity:1}
 .pbAah{opacity:0}.cueOpen:not(.cueYum) .pbAah{opacity:1}.cueOpen:not(.cueYum) .pbSmile{opacity:0}
 .pbEyes{transition:transform .4s}.cueSt:not(.cueYum) .pbEyes{transform:translate(3px,-4px)}
