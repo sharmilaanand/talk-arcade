@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Speech Test</title>
+<meta name="theme-color" content="#6c4ad6">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Speech Test</h1>
+  <button id="tabTest" class="tab on">Test</button>
+  <button id="tabRes" class="tab">Results</button>
+</header>
+
+<main id="vTest">
+  <section class="setup">
+    <label>Listening engine
+      <select id="mode"></select>
+    </label>
+    <div class="row">
+      <label>Wait after he stops
+        <select id="silence">
+          <option value="1500">1.5 s</option>
+          <option value="2000" selected>2 s</option>
+          <option value="2500">2.5 s</option>
+          <option value="3500">3.5 s</option>
+        </select>
+      </label>
+      <label class="chk"><input type="checkbox" id="hint"> Tell the engine the sentence</label>
+    </div>
+    <p class="note" id="modeNote"></p>
+  </section>
+
+  <section class="card" aria-live="polite">
+    <div class="count" id="count"></div>
+    <p class="target" id="target"></p>
+    <button class="hear" id="hearBtn">Hear it</button>
+    <button class="talk" id="talkBtn">Talk</button>
+    <p class="heard" id="heard"></p>
+    <p class="verdict" id="verdict"></p>
+    <div class="row next">
+      <button id="againBtn" hidden>Try again</button>
+      <button id="nextBtn">Next sentence</button>
+    </div>
+  </section>
+</main>
+
+<main id="vRes" hidden>
+  <section>
+    <h2>How each engine did</h2>
+    <div id="summary"></div>
+    <div class="row">
+      <button id="copyBtn">Copy results</button>
+      <button id="clearBtn" class="alt">Clear results</button>
+    </div>
+    <p class="note" id="copyMsg"></p>
+    <h2>Every try</h2>
+    <div class="scroll"><table id="tries"></table></div>
+  </section>
+</main>
+
+<script src="score.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

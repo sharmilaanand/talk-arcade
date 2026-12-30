@@ -1,0 +1,18 @@
+{
+  "name": "speech-mantra-speech-test",
+  "private": true,
+  "description": "Small iPhone test app: how well Apple's speech recognizers hear him, compared with the web version. Built in the cloud by Codemagic (no Mac needed).",
+  "scripts": {
+    "score": "node scripts/copy-score.js",
+    "serve": "node ../tests/serve.js 8090 www",
+    "sync": "npm run score && npx cap sync ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/ios": "^9.2.0",
+    "@capgo/capacitor-speech-recognition": "^9.0.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.0"
+  }
+}

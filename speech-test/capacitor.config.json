@@ -1,0 +1,6 @@
+{
+  "appId": "in.speechmantra.speechtest",
+  "appName": "Speech Test",
+  "webDir": "www",
+  "ios": { "contentInset": "always" }
+}

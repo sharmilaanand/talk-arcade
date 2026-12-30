@@ -99,3 +99,12 @@ test('all app files load with the same version stamp', async ({ request }) => {
     expect((await request.get('/' + src)).ok(), src).toBe(true);
   }
 });
+
+test('the speech test app scores answers with the same code as the app', async () => {
+  const fs = require('fs'), path = require('path');
+  const root = path.join(__dirname, '..');
+  const score = fs.readFileSync(path.join(root, 'speech-test/www/score.js'), 'utf8');
+  const play = fs.readFileSync(path.join(root, 'js/core/play.js'), 'utf8');
+  const a = play.indexOf('const STOPW='), b = play.indexOf('/* 1-word level');
+  expect(score.includes(play.slice(a, b)), 'run: cd speech-test && npm run score').toBe(true);
+});
