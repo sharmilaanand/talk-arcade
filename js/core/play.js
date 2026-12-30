@@ -77,7 +77,8 @@ function propHTML(c,look){
    Everywhere: he gets a tick, and what comes next pops up as a "?" shape while he is praised (cueNext). The top row shows done, now and still to come.
    All of it shows and hides through classes on the stage: mys, cueOpen, cueYum. */
 const CUE_WAIT=4000;
-const cueRow=(pics,n)=>'<div class="cstrip" role="img" aria-label="Turn '+Math.min(n+1,pics.length)+' of '+pics.length+'">'+pics.map((p,i)=>'<span class="'+(i<n?'done':i===n?'now':'later')+'">'+p+'</span>').join('')+'</div>';
+/* in the Feelings worlds the row is plain dots, so faces he has already done don't stay on the screen */
+const cueRow=(pics,n)=>'<div class="cstrip'+(SES.th==='feelings'?' plain':'')+'" role="img" aria-label="Turn '+Math.min(n+1,pics.length)+' of '+pics.length+'">'+pics.map((p,i)=>'<span class="'+(i<n?'done':i===n?'now':'later')+'">'+(SES.th==='feelings'?'':p)+'</span>').join('')+'</div>';
 const buildPics=Bd=>Bd.steps.map(d=>Bd.cue.pic(d.id)),talkPics=()=>SES.cards.map((c,i)=>cuePic(slotPic(c,SES.cards[i-1])));
 const cueCard=(pic,cls)=>'<div class="nextdeco cuepic'+(cls||'')+'" id="nextDeco"><div class="cp">'+pic+'</div><b class="q">?</b></div>';
 const cueWhy=inner=>'<div class="cuewhy" id="cueWhy">'+inner+'<b class="q">?</b></div>';

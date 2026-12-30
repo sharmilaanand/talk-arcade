@@ -96,3 +96,26 @@ test('in calm mode no picture or clue in the Feelings worlds keeps moving', asyn
     await page.locator('#quit').click();
   }
 });
+
+test('only one face shows at a time, and faces he has done do not stay on the screen', async ({ page }) => {
+  const errors = await open(page, {}, { theme: 'feelings' });
+  for (const b of ['feelchart', 'bodyclues']) {
+    await page.evaluate(b => startWorld(FEELWORLDS.findIndex(w => w.b === b)), b);
+    const on = page.locator('.xtree .dg.on');
+    for (const i of [0, 1, 2]) {
+      const id = await page.evaluate(([b, i]) => BUILDS[b].steps[i].id, [b, i]);
+      await expect.poll(() => page.evaluate(() => SES.i), { timeout: 15000 }).toBe(i);
+      await expect(on).toHaveCount(0);
+      await page.locator('#saidBtn').click();
+      await expect(on).toHaveCount(1);
+      await expect(on).toHaveAttribute('data-d', id);
+      await expect(page.locator('.cstrip svg')).toHaveCount(0);
+    }
+    await page.locator('#quit').click();
+  }
+  // the other worlds of the theme have plain dots at the top too
+  await page.evaluate(() => startWorld(FEELWORLDS.findIndex(w => w.id === 'e2')));
+  await expect(page.locator('.cstrip.plain .now')).toHaveCount(1);
+  await expect(page.locator('.cstrip svg')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
