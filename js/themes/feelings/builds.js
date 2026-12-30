@@ -1,12 +1,14 @@
-/* Speech Mantra: Feelings build worlds: a chart of feelings, what the body feels, and a calm corner
+/* Speech Mantra: Feelings build worlds: the face for each feeling, what the body feels, and a calm corner
    Uses the scene helpers (OPIC, OTXT, oScene, oLayers, oIcon) of js/themes/ocean/builds.js, which loads first.
    Loaded by index.html as a classic script; all files share one global scope, in the order index.html lists them. */
 
-/* ---- Feelings Chart: something happens, and he adds the face that goes with it ---- */
+/* the feelings worlds show one thing at a time: only the step he has just done, and never the ones before it */
+const FELAST=(steps,art,n)=>steps.map((d,i)=>'<g class="dg'+(i===n-1?' on':'')+'" data-d="'+d.id+'">'+art[d.id]+'</g>').join('');
+
+/* ---- Feelings Chart: something happens, and he adds the face that goes with it. One big face at a time ---- */
 const FCAT=[['happy','girl'],['excited','boy'],['sad','girl'],['angry','boy'],['scared','girl'],['tired','boy'],['worried','girl'],['calm','boy']];
 const FC={};
-FCAT.forEach(([f,who],i)=>{const x=14+(i%4)*94,y=48+(i>3?122:0);
- FC[f]='<g>'+OPIC(f+who,x+5,y+3,80)+'</g><g><rect x="'+(x+3)+'" y="'+(y+84)+'" width="84" height="24" rx="12" fill="#fff" stroke="#8a7bc8" stroke-width="2.5"/>'+OTXT(x+45,y+103,f,21)+'</g>'});
+FCAT.forEach(([f,who])=>{FC[f]='<g>'+OPIC(f+who,106,48,188)+'</g><g><rect x="130" y="242" width="140" height="42" rx="21" fill="#fff" stroke="#8a7bc8" stroke-width="3"/>'+OTXT(200,273,f,30)+'</g>'});
 const FCSTEPS=[
  {id:'happy',k:['happy'],s:'pop',i:'Her grandma gave her a present! Which face do we need?',m:['The happy face.','Add the happy face.','We need the happy face.']},
  {id:'excited',k:['excited'],s:'pop',i:'He is going to a theme park today! Which face do we need?',m:['The excited face.','Add the excited face.','We need the excited face.']},
@@ -17,8 +19,9 @@ const FCSTEPS=[
  {id:'worried',k:['worried'],s:'pop',i:'She can’t find her school bag. Which face do we need?',m:['The worried face.','Add the worried face.','We need the worried face.']},
  {id:'calm',k:['calm'],s:'ding',i:'He is resting and listening to soft music. Which face do we need?',m:['The calm face.','Add the calm face.','We need the calm face.']}
 ];
-const feelchartSVG=n=>oScene('<rect x="4" y="4" width="392" height="292" rx="20" fill="#fffaf0" stroke="#a99bd6" stroke-width="6"/>'+OTXT(200,36,'How do I feel?',25,'#5a4a9c')+
- FCAT.map((_,i)=>'<circle cx="'+(59+(i%4)*94)+'" cy="'+(91+(i>3?122:0))+'" r="37" fill="#f1edf9" stroke="#c3b7e8" stroke-width="3" stroke-dasharray="7 7"/>').join('')+oLayers(FCSTEPS,FC,n));
+/* cur: the step he is on, when its face is not there yet. Then the place for the face is empty */
+const feelchartSVG=(n,cur)=>oScene('<rect x="4" y="4" width="392" height="292" rx="20" fill="#fffaf0" stroke="#a99bd6" stroke-width="6"/>'+OTXT(200,36,'How do I feel?',25,'#5a4a9c')+
+ '<circle cx="200" cy="140" r="88" fill="#f1edf9" stroke="#c3b7e8" stroke-width="4" stroke-dasharray="10 10"/>'+FELAST(FCSTEPS,FC,cur?0:n)).replace('class="xtree','class="xtree oneface');
 
 /* ---- Body Clues: a boy, and what each part of his body feels ---- */
 const BCK=[60,12,1.4],BCON=d=>'<g>'+SCHAT(BCK[0],BCK[1],BCK[2],d)+'</g>';
@@ -45,7 +48,7 @@ const BCSTEPS=[
  {id:'eyes',k:['eyes','eye','sleepy'],s:'pop',i:'It is late, and you want to go to bed. How do your eyes feel?',m:['My sleepy eyes.','My eyes feel sleepy.','My eyes feel sleepy and heavy.']},
  {id:'breath',k:['breath','breaths','breathe'],s:'ding',i:'Now let’s help your body feel calm. What can you take?',m:['Take slow breaths.','I take slow breaths.','I can take three slow breaths.']}
 ];
-const bodycluesSVG=n=>oScene('<rect x="1" y="1" width="398" height="298" rx="18" fill="#eef6f8"/><path d="M1 240h398v41q0 18-18 18H19q-18 0-18-18z" fill="#cfe3dc"/><ellipse cx="200" cy="268" rx="84" ry="13" fill="#b9d3ca"/>'+SCHAT(BCK[0],BCK[1],BCK[2],HFIG(Object.assign({suit:'trBlue',plain:1,arms:'down'},SCHA)))+oLayers(BCSTEPS,BC,n));
+const bodycluesSVG=(n,cur)=>oScene('<rect x="1" y="1" width="398" height="298" rx="18" fill="#eef6f8"/><path d="M1 240h398v41q0 18-18 18H19q-18 0-18-18z" fill="#cfe3dc"/><ellipse cx="200" cy="268" rx="84" ry="13" fill="#b9d3ca"/>'+SCHAT(BCK[0],BCK[1],BCK[2],HFIG(Object.assign({suit:'trBlue',plain:1,arms:'down'},SCHA)))+FELAST(BCSTEPS,BC,cur?0:n));
 /* a cut-out of the boy for the "what comes next" card */
 const BCVB={heart:'130 124 140 90',face:'144 32 112 108',ears:'122 32 156 108',hands:'122 150 156 74',tummy:'136 148 128 84',legs:'120 190 160 90',eyes:'150 48 100 76',breath:'254 4 104 46'};
 const bcIcon=id=>id==='breath'?'<svg viewBox="'+BCVB.breath+'">'+BC.breath+'</svg>':'<svg viewBox="'+BCVB[id]+'">'+SCHAT(BCK[0],BCK[1],BCK[2],HFIG(Object.assign({suit:'trBlue',plain:1,arms:'down'},SCHA)))+BC[id].replace(/<g><rect.*$/,'')+'</svg>';
@@ -77,7 +80,7 @@ const CSPIC={tent:'calmcorner',pillow:'softpillow',headphones:'headphones',water
 const csIcon=id=>CSPIC[id]?svg(CSPIC[id]):oIcon(CS,{light:'314 70 76 92'})(id);
 
 const FEELBUILDS={
- feelchart:{steps:FCSTEPS,svg:feelchartSVG,icon:id=>svg(id+FCAT.find(x=>x[0]===id)[1]),bg:()=>feelScene('room'),wide:1,done:[['We finished the feelings chart!','Look, all our feelings are here!'],'All of these feelings are okay.']},
+ feelchart:{steps:FCSTEPS,svg:feelchartSVG,icon:id=>svg(id+FCAT.find(x=>x[0]===id)[1]),bg:()=>feelScene('room'),wide:1,done:[['We finished the feelings chart!','You found a face for every feeling!'],'All of these feelings are okay.']},
  bodyclues:{steps:BCSTEPS,svg:bodycluesSVG,icon:bcIcon,bg:()=>feelScene('garden'),wide:1,done:[['You listened to your whole body!','Your body told us so much!'],'Slow breaths help us feel calm.']},
  calmspace:{steps:CSSTEPS,svg:calmspaceSVG,icon:csIcon,bg:()=>feelScene('corner'),wide:1,done:[['Your calm corner is ready!','What a nice, quiet place!'],'You can ask for a break any time.']}
 };
