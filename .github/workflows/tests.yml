@@ -18,6 +18,16 @@ jobs:
       - run: npm test
         env:
           CI: '1'
+  # Builds the public website the way GitHub Pages does, and checks that it has its pages and not the game
+  website:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/jekyll-build-pages@v1
+        with:
+          destination: ./_site
+      - run: bash scripts/check-website.sh _site
   rules:
     runs-on: ubuntu-latest
     timeout-minutes: 10
