@@ -67,7 +67,7 @@ window.NATIVE=(()=>{
  async function signIn(p,say){if(ANDROID&&!await grownUp()){say('Please ask a grown-up to sign in. You can play without an account.');return}
   say(p==='apple'?'Opening Sign in with Apple…':'Opening Google…');
   try{const t=await token(p);sessionStorage.setItem(TKEY,JSON.stringify({p,tok:t.idToken,nonce:t.nonce||''}));location.reload()}
-  catch(e){say(e&&e.code==='cancelled'?'Sign-in was cancelled. Tap the button to try again.':'Sign-in didn’t work: '+((e&&e.message)||'unknown error'))}}
+  catch(e){say(e&&e.code==='cancelled'?'Sign-in was cancelled. Tap the button to try again.'+(ANDROID&&e.message?' (Google said: '+e.message+')':''):'Sign-in didn’t work: '+((e&&e.message)||'unknown error'))}}
  function takeToken(){try{const t=JSON.parse(sessionStorage.getItem(TKEY)||'null');sessionStorage.removeItem(TKEY);return t}catch(e){return null}}
 
  /* Google Play: a children's app may offer Google sign-in only to grown-ups, so Android asks for a birth year first.

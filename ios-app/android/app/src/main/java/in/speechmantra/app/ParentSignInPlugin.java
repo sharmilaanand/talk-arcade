@@ -1,5 +1,9 @@
 package in.speechmantra.app;
 
+import android.content.pm.PackageManager;
+import android.content.pm.Signature;
+import android.content.pm.SigningInfo;
+import android.os.Build;
 import android.os.CancellationSignal;
 import androidx.core.content.ContextCompat;
 import androidx.credentials.Credential;
@@ -17,6 +21,9 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.Locale;
 
 /**
  * Grown-up sign-in with Google, through Android's own account sheet (Google refuses sign-in inside an app's web view).
@@ -62,11 +69,37 @@ public class ParentSignInPlugin extends Plugin {
 
                 @Override
                 public void onError(GetCredentialException e) {
-                    boolean cancelled = e instanceof GetCredentialCancellationException;
+                    // Google also reports set-up problems as "cancelled", such as "[16] Account reauth failed." when the
+                    // app's SHA-1 isn't in Firebase. js/native.js shows the message, so it isn't mistaken for a change of mind.
                     String message = e.getMessage() == null ? "Couldn’t open Google sign-in." : e.getMessage();
-                    call.reject(message, cancelled ? "cancelled" : "failed");
+                    boolean setup = message.matches("(?s).*(\\[\\d+]|reauth).*") && !message.toLowerCase(Locale.ROOT).contains("by user");
+                    boolean cancelled = e instanceof GetCredentialCancellationException && !setup;
+                    call.reject(message + signedWith(), cancelled ? "cancelled" : "failed");
                 }
             }
         );
+    }
+
+    /** For setting up sign-in: the SHA-1 of the key this very copy of the app is signed with, which must be in Firebase. */
+    private String signedWith() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
+            return "";
+        }
+        try {
+            SigningInfo info = getContext()
+                .getPackageManager()
+                .getPackageInfo(getContext().getPackageName(), PackageManager.GET_SIGNING_CERTIFICATES).signingInfo;
+            StringBuilder text = new StringBuilder(" App SHA-1:");
+            for (Signature key : info.getApkContentsSigners()) {
+                text.append(' ');
+                byte[] sha1 = MessageDigest.getInstance("SHA-1").digest(key.toByteArray());
+                for (int i = 0; i < sha1.length; i++) {
+                    text.append(String.format(Locale.ROOT, i == 0 ? "%02X" : ":%02X", sha1[i]));
+                }
+            }
+            return text.toString();
+        } catch (PackageManager.NameNotFoundException | NoSuchAlgorithmException | RuntimeException e) {
+            return "";
+        }
     }
 }
