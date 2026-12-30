@@ -69,7 +69,11 @@ jobs:
           "$ADB" install android/app/build/outputs/apk/release/app-release.apk
           "$ADB" logcat -G 8M; "$ADB" logcat -c
           "$ADB" shell am start -W -n in.speechmantra.app/.MainActivity
-          for i in $(seq 90); do "$ADB" logcat -d > app.log; grep -q SMEND app.log && break; sleep 2; done
+          # one dropped connection to the phone isn't a failure: say so, connect again and keep reading until the app has reported
+          for i in $(seq 90); do
+            "$ADB" logcat -d > app.log || { echo "Lost the simulated phone, connecting again:"; tail -5 emulator.log; timeout 30 "$ADB" wait-for-device || true; }
+            grep -q SMEND app.log && break; sleep 2
+          done
           "$ADB" exec-out screencap -p > screen.png || true
           node scripts/ci-check.js --read app.log --android
       - uses: actions/upload-artifact@v4
