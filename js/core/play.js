@@ -26,16 +26,28 @@ function sceneHTML(inner,opts){
 }
 function castIn(l,r){LEFT=l;RIGHT=r;const L=$('kidL'),R=$('kidR');L.innerHTML=CAST[l].svg+'<b class="tag">'+l+'</b>';R.innerHTML=CAST[r].svg+'<b class="tag">'+r+'</b>';L.dataset.n=l;R.dataset.n=r;L.classList.toggle('photo',!!CAST[l].photo);R.classList.toggle('photo',!!CAST[r].photo);requestAnimationFrame(()=>requestAnimationFrame(()=>{L.classList.add('in');R.classList.add('in')}))}
 function kidEl(n){return $('kidL')&&$('kidL').dataset.n===n?$('kidL'):$('kidR')}
+/* ---------- speech bubbles, in every chat world ----------
+   What is said shows in a bubble that points at whoever says it. His own bubble (the picture clue) sits above the Talk button:
+   faded while somebody else talks, and marked "Your turn" when it is his turn.
+   In most chats a kid is the one he talks to. In these pictures the person in the picture is: they talk, and the two kids only help.
+   A chat can name one that is not its own picture, with who:'newkid'. */
+const TALKERS={newkid:['New kid','the new kid'],teacher:['Teacher','the teacher'],barber:['Barber','the barber'],doctor:['Doctor','the doctor'],schoolmum:['Mum','Mum'],classmates:['Friend','your friend']};
+/* Feelings: the child in the picture says how they feel (angryboy and kidloud show him, so there a kid talks) */
+for(const k of ['happyboy','sadgirl','worriedboy','sadboy','angrygirl','excitedboy'])TALKERS[k]=TALKERS.classmates;
+const talker=c=>c.kind==='chat'&&!c.warm&&TALKERS[c.pic]||null;
+function sayFrom(n){const st=$('stage');if(!st)return;st.classList.remove('myTurn');st.dataset.say=!CAST[n]?'who':n===LEFT?'L':'R'}
+function myTurn(on){const st=$('stage');if(st&&st.matches('.chatSt'))st.classList.toggle('myTurn',on)}
 async function kid(n,t,o){
  o=o||{};const st=$('stage');if(!st||$('vPlay').hidden)return;
- const el=kidEl(n),cap=$('cap');if(!el||!cap)return;
+ const who=!CAST[n],el=who?$('prop'):kidEl(n),cap=$('cap'),vo=CAST[who?LEFT:n];if(!el||!cap)return;
+ sayFrom(n);
  const cd=SES&&!SES.fin&&!SES.fb&&SES.cards[SES.i];if(cd&&cd.m&&(t===cd.m||cd.ask&&t.endsWith(cd.m)))cueOpen();
  const ws=t.split(/\s+/);cap.hidden=false;cap.innerHTML='<b>'+esc(n)+'</b> '+ws.map(w=>'<span>'+esc(w)+'</span>').join(' ');
  const sp=[...cap.querySelectorAll('span')];let i=0;
  document.querySelectorAll('.kid').forEach(k=>k.classList.toggle('talk',k===el));st.classList.add('speak');
  const per=Math.max(260,400/ST.rate);const iv=o.lit===false?null:setInterval(()=>{sp.forEach((x,j)=>x.classList.toggle('lit',j===i));i++;if(i>sp.length){clearInterval(iv);sp.forEach(x=>x.classList.remove('lit'))}},per);
  const t0=Date.now();
- if(ST.voiceOn)await say(t,{kid:CAST[n].g,pitch:CAST[n].pitch,rate:CAST[n].rate,ask:o.ask});
+ if(ST.voiceOn)await say(t,{kid:vo.g,pitch:vo.pitch,rate:vo.rate,ask:o.ask});
  const rest=(o.lit===false?600:sp.length*per)-(Date.now()-t0);if(rest>0)await new Promise(r=>setTimeout(r,Math.min(rest,4000)));
  if(iv)clearInterval(iv);sp.forEach(x=>x.classList.remove('lit'));el.classList.remove('talk');st.classList.remove('speak');
 }
@@ -92,15 +104,16 @@ function canSay(c){const short=W(c.m).length<=10;return short?'Can you say: '+c.
 function script(c){
  const A=LEFT,B=RIGHT,t=tier(SES.w);
  if(c.kind==='chat'){
+  const tk=talker(c),P=tk?tk[0]:A,to=tk?tk[1]:A;
   if(c.warm)return{L:[[A,'Hi! I’m '+A+'. '+c.q.replace('Say hello to start!','')],[B,'Hello! I’m '+B+'.'],[A,'Can you say hello?']],ask:[A,'Can you say hello?']};
-  if(c.ask){const p=[B,'Can you ask '+A+': '+c.m];return{L:[[B,'Let’s ask '+A+' a question.'],[B,c.m],[A,'Yes, ask me: '+c.m],p],ask:p,model:1}}
-  return{L:[[A,c.q]],ask:[A,c.q]};
+  if(c.ask){const p=[B,'Can you ask '+to+': '+c.m];return{L:[[B,'Let’s ask '+to+' a question.'],[B,c.m],[P,'Yes, ask me: '+c.m],p],ask:p,model:1}}
+  return{L:[[P,c.q]],ask:[P,c.q]};
  }
  const dbl=c.peer||(t===1&&(c.kind==='pic'||(c.kind==='story'&&c.hl>=0)));
  if(dbl){const intro=SES.rep?[[A,pick(['Let’s say it again!','One more time!','Again, together!','Say it with us again!'])]]:c.peer?[[A,c.intro]]:c.kind==='pic'?[[A,'Look at this '+IT[c.pic].n+'!']]:[[A,c.q]];const p=[A,canSay(c)];return{L:intro.concat(modelLines(c.m,B===RIGHT?A:B),[p]),ask:p,model:1}}
  return{L:[[A,c.q]],ask:[A,c.q]};
 }
-function holdCap(line){const cap=$('cap');if(!cap||!line)return;cap.hidden=false;cap.innerHTML='<b>'+esc(line[0])+'</b> '+esc(line[1]);armNudge()}
+function holdCap(line){const cap=$('cap');if(!cap||!line)return;sayFrom(line[0]);myTurn(true);cap.hidden=false;cap.innerHTML='<b>'+esc(line[0])+'</b> '+esc(line[1]);armNudge()}
 /* if he says nothing for 8 seconds, the kids ask again */
 let NUDGE=null;
 function armNudge(){clearTimeout(NUDGE);if(!SES||SES.fin)return;const tok=SES.tok;NUDGE=setTimeout(()=>{if(!SES||SES.fin||SES.tok!==tok||!$('stage'))return;if(!micOn||ignoring()||heardText||partial||(SES.fb&&!SES.canRetry)){armNudge();return}nudge()},8000)}
@@ -111,8 +124,8 @@ function card(){
  const tree=c.kind==='tree',prev=SES.cards[SES.i-1],again=SES.rep>0;
  const dots=cueRow(tree?buildPics(BUILDS[c.b]):talkPics(),SES.i);
  /* the main picture starts as a "?" shape the first time it comes; clues he doesn't have to wait for are open from the start */
- const mys=!tree&&!again&&(c.kind==='pic'||c.warm)&&!(prev&&prev.pic===c.pic),open=!tree&&(again||c.warm||rightPic(c)>=0);
- const cue=tree?'cueSt':'cueTalk'+(mys?' mys':'')+(open?' cueOpen':''),clue=tree?'':cueWhy(cuePics(cardPics(c)));
+ const chat=c.kind==='chat',mys=!tree&&!again&&(c.kind==='pic'||c.warm)&&!(prev&&prev.pic===c.pic),open=!tree&&(again||c.warm||rightPic(c)>=0);
+ const cue=tree?'cueSt':'cueTalk'+(mys?' mys':'')+(open?' cueOpen':'')+(chat?' chatSt'+(talker(c)?' whoSt':''):''),clue=tree?'':cueWhy((chat?'<b class="yt">Your turn</b>':'')+cuePics(cardPics(c)));
  if(SES.look0===undefined)SES.look0=Math.floor(Math.random()*60);
  const lk=SES.look0+SES.i*2+(SES.rep||0),look={st:lk%STANDS.length,en:(lk*3)%ENTER.length,tilt:[-6,0,5,-3,3][lk%5],sc:[1,.9,1.08][lk%3]};
  $('vPlay').innerHTML=sceneHTML(propHTML(c,look),{title:w.name,v:c.kind==='tree'?0:(SES.rep||0)%4,bg:c.kind==='tree'?BUILDS[c.b].bg():sceneFor(c,(SES.rep||0)+SES.i),tree:c.kind==='tree',cue,clue,map:c.b==='map'||c.b==='duck'||c.b==='teddy'||!!(BUILDS[c.b]&&BUILDS[c.b].wide),dots:'<span class="rc" id="repC" hidden></span>'+dots,buttons:'<button class="hb" id="hearBtn" aria-label="Hear it again">'+ICON.replay+'</button><button class="hb" id="helpBtn" aria-label="Help">'+ICON.help+'</button><button class="hb" id="skipBtn" aria-label="Next">'+ICON.skip+'</button>'});
@@ -211,11 +224,11 @@ function answer(t,manual){
  bumpDay();const d=today();const dd=ST.days[d]||(ST.days[d]={tries:0,words:0,heard:0,stars:0});dd.tries++;dd.stars+=sc.stars;if(t){dd.words+=sc.n;dd.heard++}
  ST.log.unshift({d,w:SES.w,q:c.m&&modelCard?c.m:c.q,a:t||'(said it)',n:t?sc.n:0,ok:modelCard?(ok?1:0):undefined});ST.log=ST.log.slice(0,200);
  save();header();
- const A=LEFT,B=RIGHT;
+ const A=LEFT,B=RIGHT,tk=talker(c),P=tk?tk[0]:A;myTurn(false);
  let first=[A,modelCard&&ok&&t?pick(['Yay! You said it!','Yes! You said it!','Woohoo! Perfect!','Yay! That’s it!']):pick(PRAISE)];
- if(c.ask)first=[A,'Great question! '+c.reply];
+ if(c.ask)first=[P,'Great question! '+c.reply];
  else if(c.warm)first=[A,'Hello! I’m happy to chat with you.'];
- else if(c.kind==='chat'||c.r)first=[A,(c.r?c.r(t):'Nice!')];
+ else if(c.kind==='chat'||c.r)first=[P,(c.r?c.r(t):'Nice!')];
  const longer=c.m&&(!t||sc.n<W(c.m).length-1);
  const left=SES.att<=ST.retries;
  const model=(left&&!c.ask&&!c.warm&&(modelCard?!ok:(!bonus&&longer)))?c.m:'';
