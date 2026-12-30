@@ -11,6 +11,7 @@ What's different inside the app:
 | Firebase and fonts | Packed in, not loaded from Google's servers (`scripts/build-www.js`). The `firebase` version here must match `V` in `js/firebase.js` |
 | Sign-in | Sign in with Apple, and Google in Apple's sign-in sheet (`ios/App/App/ParentSignInPlugin.swift`). No Google or Facebook code in the app |
 | Listening | Safari's engine, as on the website, or Apple's own recognizer: Parent corner › Settings › How the phone listens. If the phone blocks Safari's engine in the app, it switches by itself |
+| Daily reminder | Booked on the phone with `@capacitor/local-notifications` (Parent corner › Settings › Daily reminder), 30 days ahead, rebooked on every visit. No server, works without an account. The website uses web push instead |
 | Privacy | `privacy.html` at the root of the repo, also on the website; `PrivacyInfo.xcprivacy` is Apple's machine-readable version. Keep both true when the app starts to save something new |
 
 `js/native.js` holds the app-only code. The website doesn't load it.
@@ -22,6 +23,7 @@ On Android:
 | Voices | The web view has none, so `KidVoicePlugin.java` uses the phone's own, behind the browser's `speechSynthesis` |
 | Listening | Android's speech recognizer (usually the Google app), with the same plugin as Apple's |
 | Sign-in | Google only, through Android's account sheet (`ParentSignInPlugin.java`), after asking for a birth year: Google Play lets a children's app offer it only to grown-ups. Playing without an account always works |
+| Daily reminder | The same as on iPhone. It asks for notification permission (Android 13 and later) and may arrive a few minutes off the chosen time: the app doesn't ask for exact alarms, which Google Play allows only for alarm and calendar apps |
 | Privacy | No advertising ID, and no copy of the app's data in Google's phone backup |
 
 ## Send a new version to TestFlight

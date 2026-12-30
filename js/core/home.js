@@ -103,6 +103,7 @@ function home(){
  header();show('vHome');
  const box=$('vHome').querySelector('.themes');
  if(box)[[box,themesX],[$('vHome').querySelector('.garage'),shelfX]].forEach(([el,x])=>{el.scrollLeft=x;el.parentNode.querySelector('.swipe').classList.toggle('on',el.scrollWidth>el.clientWidth+1)})
+ if(typeof remindSeen==='function')remindSeen();
 }
 
 let SES=null;

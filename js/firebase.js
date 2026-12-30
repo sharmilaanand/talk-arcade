@@ -1,5 +1,8 @@
 /* Speech Mantra: Firebase sign-in and cloud save (an ES module, loaded after the app scripts) */
 const cfg={apiKey:"AIzaSyAkW7gYJSs-LSkTUM6p6rHC4HnaQQDi_vM",authDomain:"speech-mantra.firebaseapp.com",projectId:"speech-mantra",storageBucket:"speech-mantra.firebasestorage.app",messagingSenderId:"25953478202",appId:"1:25953478202:web:449f622fc29294a102b703"};
+/* Web push key: Firebase console > Project settings > Cloud Messaging > Web Push certificates > Key pair.
+   It is a public key, safe to keep here. Empty means daily reminders aren't set up yet. */
+const VAPID='';
 const V='13.5.1',B='https://www.gstatic.com/firebasejs/'+V+'/';
 try{
  const {initializeApp}=await import(B+'firebase-app.js');
@@ -47,6 +50,13 @@ try{
   saveScripts:async(data,ver,by,logs)=>{const b=F.writeBatch(db);b.set(F.doc(db,'config','scripts'),{data,ver,by,updated:Date.now()});
    logs.forEach(l=>b.set(F.doc(F.collection(db,'scriptLog')),Object.assign({},l,{ver})));await b.commit()},
   scriptLog:async n=>{const q=await F.getDocs(F.query(F.collection(db,'scriptLog'),F.orderBy('at','desc'),F.limit(n||200)));return q.docs.map(d=>Object.assign({key:d.id},d.data()))},
+  /* daily practice reminders: one document per phone or browser, under the parent's own record */
+  pushReady:!!VAPID,
+  pushToken:async reg=>{const M=await import(B+'firebase-messaging.js');if(!(await M.isSupported()))throw new Error('unsupported');return M.getToken(M.getMessaging(app),{vapidKey:VAPID,serviceWorkerRegistration:reg})},
+  pushOff:async()=>{try{const M=await import(B+'firebase-messaging.js');if(await M.isSupported())await M.deleteToken(M.getMessaging(app))}catch(e){}},
+  getDevice:async(uid,id)=>{const d=await F.getDoc(F.doc(db,'users',uid,'devices',id));return d.exists()?d.data():null},
+  saveDevice:(uid,id,data)=>F.setDoc(F.doc(db,'users',uid,'devices',id),Object.assign({},data,{updated:Date.now()}),{merge:true}),
+  deleteDevice:(uid,id)=>F.deleteDoc(F.doc(db,'users',uid,'devices',id)),
   /* feedback from families: anyone signed in can send; admins read it and mark it done */
   /* the message's id holds the day and a number from 1 to 5; a number already used today is refused, so try the next */
   sendFeedback:async d=>{const day=Math.floor(Date.now()/864e5);
@@ -66,6 +76,7 @@ try{
     if(window.NATIVE&&!NATIVE.android){const t=await NATIVE.token('apple');await A.reauthenticateWithCredential(u,cred(t.idToken,t.nonce));appleLeft=!await revokeApple(u,t.code)}}
    const q=await F.getDocs(kidsCol(uid));for(const d of q.docs)await F.deleteDoc(d.ref);
    try{const s=await F.getDocs(slotsCol(uid));for(const d of s.docs)await F.deleteDoc(d.ref)}catch(e){if(!denied(e))throw e}
+   const dv=await F.getDocs(F.collection(db,'users',uid,'devices'));for(const d of dv.docs)await F.deleteDoc(d.ref);
    await F.deleteDoc(F.doc(db,'users',uid));
    try{await A.deleteUser(u)}catch(e){if(e&&e.code==='auth/requires-recent-login'){await reauth(u);await A.deleteUser(u)}else throw e}
    return {appleLeft}}

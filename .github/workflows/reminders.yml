@@ -1,0 +1,21 @@
+name: Daily practice reminders
+# Every 30 minutes: send the reminder to each parent whose chosen time has come (see scripts/reminders).
+# Free for a public repository. GitHub can start scheduled runs a few minutes late.
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+concurrency: reminders
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --prefix scripts/reminders --no-package-lock --no-audit --no-fund
+      - run: node scripts/reminders/send.mjs
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}

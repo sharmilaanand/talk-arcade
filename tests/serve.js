@@ -2,7 +2,7 @@
 const http = require('http'), fs = require('fs'), path = require('path');
 const port = +(process.argv[2] || process.env.PORT || 8080);
 const root = path.resolve(process.argv[3] || process.env.SITE_DIR || path.join(__dirname, '..'));
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json' };
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json', '.webmanifest': 'application/manifest+json' };
 http.createServer((req, res) => {
   let p = decodeURIComponent(req.url.split('?')[0].split('#')[0]);
   if (p.endsWith('/')) p += 'index.html';
